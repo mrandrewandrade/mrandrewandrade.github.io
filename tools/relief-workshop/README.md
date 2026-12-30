@@ -1,16 +1,16 @@
 # Relief Workshop
 
-A small, dependency-free, MIT-licensed SVG relief editor. Runs locally in a browser. Fusion is not required. Kiri:Moto remains a separate CAM application; this version exports an STL and does not embed Kiri:Moto or generate G-code.
+A small, dependency-free, MIT-licensed SVG relief editor. Runs locally in a browser. Fusion is not required. Sienci CAMLab is the agreed CAM application for the first carving. This editor exports an STL and does not generate G-code.
 
 ## Run locally
 
-Download `relief-workshop.html` using the Offline copy link, then open it directly in a browser. It includes the editor code and styles, with no server, installation or network connection required for editing and STL export. Kiri:Moto remains a separate application.
+Download `relief-workshop.html` using the Offline copy link, then open it directly in a browser. It includes the editor code and styles, with no server, installation or network connection required for editing and STL export. CAMLab remains a separate online application.
 
 For source development, unzip `source.zip`, run `python3 -m http.server 8080` from its folder and open `http://localhost:8080`. Run `python3 build.py` after editing source to regenerate the standalone offline HTML and source archive.
 
 ## Workflow
 
-Import plain SVG artwork, choose regions, set heights and edge profiles, and export a closed binary STL. Import that STL into Kiri:Moto in CNC / CAM mode. Configure stock, tools, work origin and cutting operations for the actual machine. Simulate and review before running through gSender.
+Import plain SVG artwork, choose regions, set heights and edge profiles, and export a closed binary STL. Import that STL into [Sienci CAMLab](https://camlab.sienci.com/) in millimetres. Configure stock, tools, work origin and cutting operations for the actual machine. Simulate and review before running through gSender.
 
 Widths, heights, transition widths and STL coordinates use millimetres. STL does not encode a unit declaration; confirm millimetres in CAM. Base thickness is the underside-to-background distance. Region heights are measured above that background. Maximum total model height is the base thickness plus the highest visible region. Stock thickness and work zero are set in CAM, not in this editor.
 
@@ -32,9 +32,11 @@ Save a project JSON to retain artwork and settings. Projects are downloaded, not
 
 Published as a static tool at https://andrewandrade.ca/tools/relief-workshop/ . No ChatGPT runtime or account is required. The parent website retains its existing licence; this self-contained tool has its own MIT licence.
 
-The source has no build step. `core.js` contains the heightfield and closed STL export. `app.js` contains SVG import, project persistence and the canvas preview. Geometry tests use Node's built-in runner: `node --test tests/*.test.mjs`.
+The website source runs without a build step. Regenerate the offline HTML and source ZIP with `python3 build.py` after source edits. `core.js` contains the heightfield and closed STL export. `app.js` contains SVG import, project persistence and the canvas preview. Geometry tests use Node's built-in runner: `node --test tests/*.test.mjs`.
 
-Next useful addition: embed upstream Kiri:Moto using its documented frame API, with explicit machine, cutter and stock settings. Upstream: https://github.com/GridSpace/grid-apps . CAMLab is a fork of an earlier Kiri:Moto version. This application is independent and does not claim affiliation with Sienci Labs or Grid.Space.
+First milestone: make one relief model, export the STL, prepare roughing and finishing in CAMLab, and review it with the Sienci operator before carving. Confirm the imported model dimensions against those shown in this editor. Stock size, work origin, cutters and cutting parameters must match the actual setup. Evaluate the result before expanding the editor or integrating CAM.
+
+CAMLab is a fork of an earlier Kiri:Moto version. Kiri:Moto is another compatible CAM option: https://grid.space/kiri/ . This application is independent and does not claim affiliation with Sienci Labs or Grid.Space.
 
 ## Licence
 

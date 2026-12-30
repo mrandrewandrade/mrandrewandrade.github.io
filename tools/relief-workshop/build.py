@@ -1,4 +1,4 @@
-"""Build a self-contained offline HTML and a reproducible source archive."""
+"""Build a self-contained offline HTML and a source archive."""
 from pathlib import Path
 import re
 import zipfile
