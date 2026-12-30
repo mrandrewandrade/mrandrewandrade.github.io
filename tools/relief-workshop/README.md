@@ -1,43 +1,49 @@
 # Relief Workshop
 
-A small, dependency-free, MIT-licensed SVG relief editor. Runs locally in a browser. Fusion is not required. Sienci CAMLab is the agreed CAM application for the first carving. This editor exports an STL and does not generate G-code.
+Turn a filled SVG into a closed binary STL in a browser. The editor uses plain HTML, CSS and JavaScript. It works on GitHub Pages and as a standalone file. All modelling happens locally. There are no runtime dependencies, accounts or automatic uploads.
 
-## Run locally
+## Try a relief
 
-Download `relief-workshop.html` using the Offline copy link, then open it directly in a browser. It includes the editor code and styles, with no server, installation or network connection required for editing and STL export. CAMLab remains a separate online application.
+Open [Relief Workshop](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser.
 
-For source development, unzip `source.zip`, run `python3 -m http.server 8080` from its folder and open `http://localhost:8080`. Run `python3 build.py` after editing source to regenerate the standalone offline HTML and source archive.
+1. Start with **Alpine lake** or choose **Import SVG**. For lettering or a badge, convert type and strokes to filled paths first. Check the holes inside letters in **2D artwork**.
+2. Click a region in either view or the list. The top of the list is the front of the artwork. Use the eye buttons to uncover overlapping regions. Drag the 3D model or use the arrow keys to rotate it. Use the zoom and fit buttons to inspect small details.
+3. Set the width, border and base thickness in millimetres. The border is included in the width. Set each region's height above the base. A zero-height fill goes back to the base. Hiding it reveals the underlying region instead.
+4. Choose a flat, bevelled or rounded profile. Edge width is measured inward. Thin shapes may never reach the full requested height. The dimensions below the preview give width, height and actual maximum thickness.
+5. Choose a surface detail level. Compare the displayed sample spacing with the smallest features. Check both views again, then use **Save project** for editable JSON and **Export STL** for the solid.
 
-## Workflow
+Use **Open project** to resume a downloaded project. The undo and redo buttons track up to 32 edits in the current session. If browser storage is available, **Recover last edit** restores one local backup after reloading. A new edit replaces that backup. On shared devices, download the JSON and uncheck **Keep a local recovery copy** to clear the backup and stop saving for this session. File-based storage can vary across browsers. Keep a separate copy of important work.
 
-Import plain SVG artwork, choose regions, set heights and edge profiles, and export a closed binary STL. Import that STL into [Sienci CAMLab](https://camlab.sienci.com/) in millimetres. Configure stock, tools, work origin and cutting operations for the actual machine. Simulate and review before running through gSender.
+## First carving with Sienci CAMLab
 
-Widths, heights, transition widths and STL coordinates use millimetres. STL does not encode a unit declaration; confirm millimetres in CAM. Base thickness is the underside-to-background distance. Region heights are measured above that background. Maximum total model height is the base thickness plus the highest visible region. Stock thickness and work zero are set in CAM, not in this editor.
+The editor exports the design. Import it manually into [Sienci CAMLab](https://camlab.sienci.com/). Opening the link does not transfer any files.
 
-## Supported SVG
+- Confirm millimetres and check all three dimensions against Relief Workshop. STL has no standard unit declaration. At Standard detail, the unmodified example should measure **160 × 121 × 11 mm**, including the base.
+- With the operator, identify the exact machine, controller, usable travel, material, measured stock, fixture locations and work zero. Confirm cutter geometry, stickout, feeds, speeds, depths and clearances for that setup.
+- Prepare roughing and finishing in CAMLab. Inspect the toolpath preview for missed detail, collisions, stock removal and remaining base thickness. Generate G-code for the confirmed setup there. Review it with the operator before running it through gSender.
 
-Filled paths, rectangles, circles, ellipses, polygons, polylines and group transforms. Compound paths with holes work through SVG fill rules. Artwork regions retain painter order; a later region replaces earlier heights wherever it is filled. A height of zero returns a region to the base height. Hidden regions have no effect.
+A closed mesh does not establish that a cutter fits the design. The preview shows model geometry with illustrative shading. It does not simulate machining, workholding, tool access or machine limits.
 
-Convert text and strokes to filled paths. CSS stylesheets, gradients, images, use references, clipping paths, masks and filters are not supported. Unsupported elements are discarded. Files are sanitized to supported vector elements and attributes before rasterization. The editor has no external runtime dependencies or network requests; only opening external links accesses another service.
+## SVG and geometry limits
 
-## Geometry and limitations
+Use a viewBox or absolute width and height, proportions between 1:10 and 10:1, up to 160 regions and an SVG under 2 MB. Filled paths, rectangles, circles, ellipses, polygons, polylines, group transforms, solid fills and compound fill rules are supported. The import keeps visible fills with nonzero opacity. Opacity is not a height control. Each element is one region, including disconnected parts of a compound path.
 
-Geometry is a regular sampled heightfield with a rectangular base, a triangulated bottom and closed side walls. Resolution is the sample count along the longest dimension. Preview uses a coarser sample grid. Flat tops have a sampled edge transition, not exact vertical vector walls. Details smaller than the sample spacing may vanish. Dome and bevel profiles use an approximate distance field. Narrow features may not reach the requested full height.
+Expand use references and flatten styles before import. Text, strokes, stylesheets, gradients, images, clipping paths, masks, filters and nested SVG viewports are unsupported. Unsupported content may be skipped or look different. Review the 2D fills. Later fills replace earlier heights. A hole exposes the next visible region or the base. Holes do not cut through the underside.
 
-The editor does not account for cutter radius, shank or holder collisions, undercuts, workholding, machine limits, feeds, speeds or stock removal. These belong in CAM. The STL output is a design model, not validated machining instructions.
-
-Save a project JSON to retain artwork and settings. Projects are downloaded, not automatically stored in this browser. Treat browser refreshes as potentially discarding unsaved work.
+The model is a single-valued heightfield on a rectangular base. The longest side has 128, 256 or 384 intervals. The preview and STL use the same surface samples and diagonal directions. Even flat tops have sampled transitions. Curves and edge distances are approximate. Details below the grid spacing can disappear. There are no undercuts. Side walls and a triangulated bottom close the mesh.
 
 ## Development
 
-Published as a static tool at https://andrewandrade.ca/tools/relief-workshop/ . No ChatGPT runtime or account is required. The parent website retains its existing licence; this self-contained tool has its own MIT licence.
+The static site serves `index.html` and its relative modules. From this directory, run `python3 -m http.server 8080` and open `http://localhost:8080/`. On Windows, use `python` if that is the installed Python 3 command.
 
-The website source runs without a build step. Regenerate the offline HTML and source ZIP with `python3 build.py` after source edits. `core.js` contains the heightfield and closed STL export. `app.js` contains SVG import, project persistence and the canvas preview. Geometry tests use Node's built-in runner: `node --test tests/*.test.mjs`.
+- `app.js` handles interaction, history and project files. `art.js` contains the example and icons.
+- `svg.js` rebuilds supported SVG geometry and renders per-region masks. `preview.js` draws the depth-buffered model and maps clicks to regions.
+- `core.js` computes dimensions, distance fields, surface heights and binary STL facets.
 
-First milestone: make one relief model, export the STL, prepare roughing and finishing in CAMLab, and review it with the Sienci operator before carving. Confirm the imported model dimensions against those shown in this editor. Stock size, work origin, cutters and cutting parameters must match the actual setup. Evaluate the result before expanding the editor or integrating CAM.
+Run `npm test` with Node 22 for geometry and binary mesh checks. Run `python3 build.py` after edits. Commit both generated files, `relief-workshop.html` and `source.zip`. The archive includes source, tests, documentation and the MIT licence. Add new source files to the build list.
 
-CAMLab is a fork of an earlier Kiri:Moto version. Kiri:Moto is another compatible CAM option: https://grid.space/kiri/ . This application is independent and does not claim affiliation with Sienci Labs or Grid.Space.
+For the optional browser test, install Python Playwright in a development environment, run `python3 -m playwright install chromium`, then run `python3 tests/workflow.py`. Set `BROWSER_CHANNEL=chrome` to use installed Chrome. The test checks the ZIP, serves a local Pages-style path and opens the offline file. It tests selection, transformed holes, overlay order, dimensions, project recovery, old projects, mobile layouts, external requests and the downloaded mesh. It does not contact CAMLab or operate hardware.
 
 ## Licence
 
-MIT. See LICENSE. No third-party runtime code is bundled.
+[MIT](LICENSE). The surrounding personal website keeps its existing licence. Relief Workshop is independent of Sienci Labs.

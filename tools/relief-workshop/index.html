@@ -1,8 +1,123 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101c29"><title>Relief Workshop</title><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="brand" href="./"><span class="brandmark">R</span><span>Relief Workshop<small>OPEN SOURCE / BROWSER LOCAL</small></span></a><nav><a href="relief-workshop.html" download>Offline copy</a><button id="demo">Load example</button><button id="save">Save project</button><label class="button">Open project<input id="project" aria-label="Open project" type="file" accept=".json" hidden></label><a href="source.zip" download>Source code</a></nav></header>
-<main><section class="intro"><div><p class="eyebrow">FROM OUTLINE TO DEPTH</p><h1>Give your artwork a surface.</h1><p>Choose a region. Set its height. Shape its edges. Export the shape for Sienci CAMLab.</p></div><label class="import button primary">Import SVG<input id="file" aria-label="Import SVG" type="file" accept=".svg,image/svg+xml" hidden></label></section>
-<div class="workspace"><aside class="panel"><div class="paneltitle"><h2>Artwork regions</h2><span id="regionCount"></span></div><p class="hint">Topmost SVG shapes appear first. Later shapes cover earlier ones.</p><div id="layers"></div><div class="regionedit"><h3 id="selectedName">Selected region</h3><label>Height above base <span><input id="height" aria-label="Height above base" type="number" min="0" max="100" step="0.25"> mm</span></label><label>Surface<select id="shape" aria-label="Surface"><option value="flat">Flat top</option><option value="bevel">Bevelled edge</option><option value="round">Rounded edge</option></select></label><label>Edge transition <span><input id="edge" aria-label="Edge transition" type="number" min="0.25" max="100" step="0.25"> mm</span></label><p class="hint">The transition runs inward from the outline. Narrow details may not reach full height.</p></div></aside>
-<section class="preview panel"><div class="previewtop"><div class="tabs"><button id="view3d" class="active">3D relief</button><button id="view2d">Select on artwork</button></div><button id="resetView">Reset view</button></div><div id="stage"><canvas id="preview" aria-label="Interactive relief preview, drag to rotate"></canvas><canvas id="artwork" hidden aria-label="Click artwork to select a region"></canvas><span class="stagebadge">MODEL PREVIEW</span><p class="stagehelp" id="stagehelp">Drag to rotate · Scroll to zoom</p></div><div class="previewbottom"><span id="dimensions"></span><span id="status" role="status" aria-live="polite">Preparing example...</span></div></section>
-<aside class="panel settings"><h2>Relief size</h2><label>Width <span><input id="width" type="number" value="160" min="10" max="1000" step="1"> mm</span></label><label>Height <span id="physicalHeight"></span></label><label>Base thickness <span><input id="base" type="number" value="4" min="0.5" max="100" step="0.5"> mm</span></label><label>Border margin <span><input id="margin" type="number" value="5" min="0" max="100" step="1"> mm</span></label><label>Export detail<select id="resolution" aria-label="Export detail"><option value="128">Quick, 128 samples</option><option value="256" selected>Standard, 256 samples</option><option value="384">Fine, 384 samples</option></select></label><p id="sampling" class="hint"></p><div class="export"><button class="primary" id="export">Export STL</button><a class="button" href="https://camlab.sienci.com/" target="_blank" rel="noopener">Open Sienci CAMLab</a><p class="hint">STL units: millimetres. Includes the base and a closed underside.</p></div><details open><summary>Take it to the CNC</summary><ol><li>Export your relief as an STL.</li><li>Open Sienci CAMLab and import the STL in millimetres.</li><li>Set stock, origin, cutters and roughing / finishing operations.</li><li>Preview and simulate before exporting machine-specific G-code.</li><li>Run through gSender with the operator's machine setup.</li></ol><p class="hint">For the first carving, confirm the machine, stock, origin and cutters with the Sienci operator. CAMLab determines tool access, remaining material and cutter movements.</p><p class="hint">CAMLab is a separate online application. The offline copy keeps relief editing and STL export available without internet access.</p></details></aside></div>
-<section class="footnotes"><p><strong>Designed for clean vector artwork.</strong> Filled paths and basic shapes work best. Convert text to outlines first. This is a sampled relief, so very small details and vertical edges depend on export resolution.</p><p><strong>Your design stays in this browser.</strong> Save a project to keep your work. No account, cloud processing or external libraries are needed by the editor. <a href="LICENSE" target="_blank">MIT licence</a> · <a href="README.md" target="_blank">Documentation</a></p></section></main><script type="module" src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <title>Relief Workshop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
+      <path fill="#16795f" d="M17 1 34 10 17 19 0 10Z M0 14 17 23 34 14V20L17 29 0 20Z"/>
+      <path fill="#123f36" d="M0 23 17 32 34 23V27L17 36 0 27Z"/>
+    </svg>
+    Relief Workshop
+  </div>
+  <nav aria-label="Project">
+    <button id="recover" hidden>Recover last edit</button>
+    <button id="demo">Load example</button>
+    <button id="open" data-icon="folder">Open project</button>
+    <button id="save" data-icon="save">Save project</button>
+    <button id="import" data-icon="upload" class="primary">Import SVG</button>
+    <input id="file" type="file" accept=".svg,image/svg+xml" hidden>
+    <input id="project" type="file" accept=".json,application/json" hidden>
+  </nav>
+</header>
+<main>
+  <div class="title">
+    <div><h1 id="title">Alpine lake</h1><span id="origin">Example</span></div>
+    <div class="tools">
+      <span id="backup"></span>
+      <button id="undo" data-icon="undo" aria-label="Undo edit" title="Undo edit" disabled></button>
+      <button id="redo" data-icon="redo" aria-label="Redo edit" title="Redo edit" disabled></button>
+    </div>
+  </div>
+  <p id="notice" role="alert" hidden></p>
+  <div class="workspace">
+    <aside class="regions">
+      <h2 data-icon="layers">Regions <span id="regionCount"></span></h2>
+      <div id="layers" aria-label="Artwork regions"></div>
+      <section class="edit">
+        <h3 id="selectedName"></h3>
+        <label>Relief height <span class="unit"><input id="height" type="number" min="0" max="100" step="0.25" aria-label="Relief height">mm</span></label>
+        <input id="rise" type="range" min="0" max="12" step="0.25" aria-label="Adjust relief height">
+        <fieldset>
+          <legend>Edge profile</legend>
+          <div id="profiles">
+            <button data-shape="flat"><svg viewBox="0 0 40 22"><path d="M2 19h5V4h26v15h5"/></svg>Flat</button>
+            <button data-shape="bevel"><svg viewBox="0 0 40 22"><path d="M2 19h3L14 4h12l9 15h3"/></svg>Bevel</button>
+            <button data-shape="round"><svg viewBox="0 0 40 22"><path d="M2 19h3a15 15 0 0 1 30 0h3"/></svg>Round</button>
+          </div>
+        </fieldset>
+        <label id="edgeRow">Edge width <span class="unit"><input id="edge" type="number" min="0.25" max="100" step="0.25" aria-label="Edge width">mm</span></label>
+        <p id="profileHelp" class="hint"></p>
+      </section>
+    </aside>
+    <section class="preview" aria-label="Design preview">
+      <div class="viewport">
+        <div class="tabs">
+          <button id="view3d" aria-pressed="true" data-icon="cube">3D relief</button>
+          <button id="view2d" aria-pressed="false" data-icon="art">2D artwork</button>
+        </div>
+        <div id="stage">
+          <canvas id="preview" aria-label="Relief. Drag to rotate or click to select a region. Use arrow keys to rotate." tabindex="0"></canvas>
+          <canvas id="artwork" hidden aria-label="Select a filled region on the artwork"></canvas>
+        </div>
+        <div class="viewtools">
+          <button id="minus" aria-label="Zoom out" title="Zoom out" data-icon="minus"></button>
+          <button id="plus" aria-label="Zoom in" title="Zoom in" data-icon="plus"></button>
+          <button id="resetView" aria-label="Fit model" title="Fit model" data-icon="fit"></button>
+        </div>
+        <p id="stagehelp">Click to select · Drag to rotate · Scroll to zoom</p>
+      </div>
+      <div class="info"><strong id="dimensions"></strong><span id="status" role="status">Preparing example...</span></div>
+    </section>
+    <aside class="settings">
+      <section>
+        <h2 data-icon="size">Model size</h2>
+        <label>Width <span class="unit"><input id="width" type="number" min="10" max="1000" step="1" aria-label="Width">mm</span></label>
+        <div class="row">Height <span id="physicalHeight"></span></div>
+        <label>Border <span class="unit"><input id="margin" type="number" min="0" max="100" step="1" aria-label="Border">mm</span></label>
+        <label>Base thickness <span class="unit"><input id="base" type="number" min="0.5" max="100" step="0.5" aria-label="Base thickness">mm</span></label>
+        <p class="hint">Height follows the SVG proportions. Each region rises above the base.</p>
+      </section>
+      <section>
+        <h2 data-icon="cube">STL export</h2>
+        <label for="resolution">Surface detail</label>
+        <select id="resolution">
+          <option value="128">Quick · 128</option>
+          <option value="256" selected>Standard · 256</option>
+          <option value="384">Fine · 384</option>
+        </select>
+        <p id="sampling" class="hint"></p>
+        <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
+        <p class="hint">Closed solid with a flat underside. Confirm millimetres on import.</p>
+      </section>
+      <section class="cam">
+        <h2>First carving</h2>
+        <a href="https://camlab.sienci.com/" target="_blank" rel="noopener noreferrer" data-icon="external">Open Sienci CAMLab</a>
+        <details>
+          <summary>How to use your STL</summary>
+          <ol>
+            <li>Import the downloaded STL into CAMLab. Compare width, height and total depth in mm with the preview.</li>
+            <li>Confirm machine, stock, origin, workholding and cutters with your operator.</li>
+            <li>Set up roughing and finishing in CAMLab. Check clearances and preview the toolpaths before generating G-code.</li>
+            <li>Review with the operator before using gSender.</li>
+          </ol>
+        </details>
+      </section>
+    </aside>
+  </div>
+  <footer>
+    <div><span data-icon="lock">Artwork stays in this browser</span>
+      <label class="local" title="Uncheck to clear the recovery copy on this device"><input id="autosave" type="checkbox" checked>Keep a local recovery copy</label>
+    </div>
+    <div><a href="relief-workshop.html" download>Offline copy</a><a href="source.zip" download>Source code</a><a href="LICENSE">MIT licence</a><a href="README.md">Guide</a></div>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

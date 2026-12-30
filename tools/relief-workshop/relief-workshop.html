@@ -1,14 +1,284 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101c29"><title>Relief Workshop</title><style>:root{color-scheme:dark;--bg:#101923;--panel:#182532;--border:#304150;--text:#e9f0f5;--muted:#a9bac7;--accent:#8cf1bd}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}button,input,select,.button{font:inherit}button,.button,nav a{border:1px solid var(--border);border-radius:7px;color:var(--text);background:#203140;padding:9px 13px;cursor:pointer;text-decoration:none;text-align:center}button:hover,.button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:wait}.primary{background:var(--accent);color:#10261a;border-color:var(--accent);font-weight:650}header{padding:20px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:20px}.brand{color:inherit;text-decoration:none;font-size:20px;font-weight:650;display:flex;align-items:center;gap:12px}.brandmark{width:40px;height:40px;background:var(--accent);color:#10261a;display:grid;place-items:center;border-radius:11px;font-size:27px}.brand small{display:block;font-size:11px;letter-spacing:1.3px;color:var(--muted);font-weight:500}nav{display:flex;gap:8px;align-items:center}nav a{font-size:14px;background:transparent}main{max-width:1660px;margin:auto;padding:30px 32px}.intro{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:27px}.eyebrow{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:650;margin:0 0 7px}h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px;line-height:1.2;margin:0 0 9px}.intro p:last-child{color:var(--muted);margin:0}.import{padding:13px 22px;white-space:nowrap}.workspace{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;gap:15px;align-items:stretch}.panel{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:19px;min-width:0}h2{font-size:17px;margin:0 0 13px}h3{font-size:16px;margin:0 0 15px}.paneltitle{display:flex;justify-content:space-between;align-items:baseline}.paneltitle span{color:var(--muted);font-size:13px}.hint{font-size:13px;color:var(--muted);line-height:1.6;margin:8px 0 15px}#layers{display:flex;flex-direction:column;gap:6px;max-height:285px;overflow:auto;padding:2px}.layer{display:flex;gap:9px;align-items:center;min-height:43px;padding:6px 8px;border:1px solid transparent;border-radius:6px;background:#12202c}.layer.selected{border-color:var(--accent);background:#213c3a}.layer input{accent-color:var(--accent);flex:none;width:17px;height:17px}.layer button{background:none;border:0;padding:1px;text-align:left;display:flex;align-items:center;gap:9px;min-width:0;width:100%;font-size:14px}.layer .swatch{width:15px;height:15px;flex:none;border-radius:3px;border:1px solid #8899aa}.layer .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.regionedit{border-top:1px solid var(--border);margin-top:19px;padding-top:18px}label:not(.button){display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;font-size:14px}label span{white-space:nowrap}input[type=number]{width:75px;color:var(--text);padding:6px 7px;background:#0f1c27;border:1px solid #415768;border-radius:5px}select{color:var(--text);background:#0f1c27;border:1px solid #415768;border-radius:5px;padding:7px 24px 7px 9px;max-width:145px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23b0c3d0' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}.preview{padding:0;display:flex;flex-direction:column;overflow:hidden}.previewtop{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:14px}.tabs{display:flex;gap:4px}.tabs button{border-color:transparent;background:transparent;font-size:14px;padding:8px 10px}.tabs .active{color:var(--accent);background:#23413e}#resetView{font-size:13px;background:transparent;padding:7px}#stage{position:relative;min-height:460px;flex:1;background:radial-gradient(ellipse at 50% 35%,#2c4051,#101d29 80%);overflow:hidden}canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}canvas[hidden]{display:none}.stagebadge{position:absolute;left:19px;top:14px;pointer-events:none;color:#92a9b9;font-size:10px;letter-spacing:1.8px}.stagehelp{position:absolute;bottom:9px;width:100%;text-align:center;color:var(--muted);font-size:12px;pointer-events:none}.previewbottom{display:flex;justify-content:space-between;gap:15px;padding:14px 17px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}#status{max-width:65%;text-align:right}.export{border-top:1px solid var(--border);padding-top:20px;margin-top:18px}.export button,.export a{width:100%;display:block;margin-bottom:10px}.settings summary{font-size:14px;cursor:pointer}.settings ol{font-size:13px;color:var(--muted);padding-left:20px}.settings li{margin-bottom:7px}.footnotes{display:grid;grid-template-columns:1fr 1fr;gap:35px;font-size:13px;color:var(--muted);margin-top:18px}.footnotes p{margin:0}.footnotes strong{color:#d2dfe7}a{color:var(--accent)}@media(max-width:1150px){.workspace{grid-template-columns:220px minmax(280px,1fr)}.settings{grid-column:1/-1;display:block}.settings label{max-width:360px}.settings .export{max-width:360px}.settings details{max-width:650px}.previewtop{flex-wrap:wrap}header{flex-wrap:wrap}#stage{min-height:480px}}@media(max-width:680px){header{padding:16px}nav{flex-wrap:wrap}main{padding:22px 14px}.intro{align-items:flex-start;flex-direction:column}.workspace{display:flex;flex-direction:column}.preview{order:-1}#stage{min-height:360px}.footnotes{grid-template-columns:1fr;gap:12px}#layers{max-height:180px}.brand small{font-size:10px}nav button,nav .button{font-size:13px;padding:7px}input[type=number]{width:85px}.previewbottom{flex-direction:column;gap:5px}#status{max-width:100%;text-align:left}}
-</style></head>
-<body><header><a class="brand" href="./"><span class="brandmark">R</span><span>Relief Workshop<small>OPEN SOURCE / BROWSER LOCAL</small></span></a><nav><a href="relief-workshop.html" download>Offline copy</a><button id="demo">Load example</button><button id="save">Save project</button><label class="button">Open project<input id="project" aria-label="Open project" type="file" accept=".json" hidden></label><a href="https://andrewandrade.ca/tools/relief-workshop/source.zip" download>Source code</a></nav></header>
-<main><section class="intro"><div><p class="eyebrow">FROM OUTLINE TO DEPTH</p><h1>Give your artwork a surface.</h1><p>Choose a region. Set its height. Shape its edges. Export the shape for Sienci CAMLab.</p></div><label class="import button primary">Import SVG<input id="file" aria-label="Import SVG" type="file" accept=".svg,image/svg+xml" hidden></label></section>
-<div class="workspace"><aside class="panel"><div class="paneltitle"><h2>Artwork regions</h2><span id="regionCount"></span></div><p class="hint">Topmost SVG shapes appear first. Later shapes cover earlier ones.</p><div id="layers"></div><div class="regionedit"><h3 id="selectedName">Selected region</h3><label>Height above base <span><input id="height" aria-label="Height above base" type="number" min="0" max="100" step="0.25"> mm</span></label><label>Surface<select id="shape" aria-label="Surface"><option value="flat">Flat top</option><option value="bevel">Bevelled edge</option><option value="round">Rounded edge</option></select></label><label>Edge transition <span><input id="edge" aria-label="Edge transition" type="number" min="0.25" max="100" step="0.25"> mm</span></label><p class="hint">The transition runs inward from the outline. Narrow details may not reach full height.</p></div></aside>
-<section class="preview panel"><div class="previewtop"><div class="tabs"><button id="view3d" class="active">3D relief</button><button id="view2d">Select on artwork</button></div><button id="resetView">Reset view</button></div><div id="stage"><canvas id="preview" aria-label="Interactive relief preview, drag to rotate"></canvas><canvas id="artwork" hidden aria-label="Click artwork to select a region"></canvas><span class="stagebadge">MODEL PREVIEW</span><p class="stagehelp" id="stagehelp">Drag to rotate · Scroll to zoom</p></div><div class="previewbottom"><span id="dimensions"></span><span id="status" role="status" aria-live="polite">Preparing example...</span></div></section>
-<aside class="panel settings"><h2>Relief size</h2><label>Width <span><input id="width" type="number" value="160" min="10" max="1000" step="1"> mm</span></label><label>Height <span id="physicalHeight"></span></label><label>Base thickness <span><input id="base" type="number" value="4" min="0.5" max="100" step="0.5"> mm</span></label><label>Border margin <span><input id="margin" type="number" value="5" min="0" max="100" step="1"> mm</span></label><label>Export detail<select id="resolution" aria-label="Export detail"><option value="128">Quick, 128 samples</option><option value="256" selected>Standard, 256 samples</option><option value="384">Fine, 384 samples</option></select></label><p id="sampling" class="hint"></p><div class="export"><button class="primary" id="export">Export STL</button><a class="button" href="https://camlab.sienci.com/" target="_blank" rel="noopener">Open Sienci CAMLab</a><p class="hint">STL units: millimetres. Includes the base and a closed underside.</p></div><details open><summary>Take it to the CNC</summary><ol><li>Export your relief as an STL.</li><li>Open Sienci CAMLab and import the STL in millimetres.</li><li>Set stock, origin, cutters and roughing / finishing operations.</li><li>Preview and simulate before exporting machine-specific G-code.</li><li>Run through gSender with the operator's machine setup.</li></ol><p class="hint">For the first carving, confirm the machine, stock, origin and cutters with the Sienci operator. CAMLab determines tool access, remaining material and cutter movements.</p><p class="hint">CAMLab is a separate online application. The offline copy keeps relief editing and STL export available without internet access.</p></details></aside></div>
-<section class="footnotes"><p><strong>Designed for clean vector artwork.</strong> Filled paths and basic shapes work best. Convert text to outlines first. This is a sampled relief, so very small details and vertical edges depend on export resolution.</p><p><strong>Your design stays in this browser.</strong> Save a project to keep your work. No account, cloud processing or external libraries are needed by the editor. <a href="https://andrewandrade.ca/tools/relief-workshop/LICENSE" target="_blank">MIT licence</a> · <a href="https://andrewandrade.ca/tools/relief-workshop/README.md" target="_blank">Documentation</a></p></section></main><script>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <title>Relief Workshop</title>
+  <style>
+:root {
+  --ink:#202e2c; --muted:#566965; --line:#dae1de; --green:#096c53; --wash:#e3f3eb;
+  color:var(--ink); background:#f6f7f5; font:14px/1.45 system-ui,sans-serif;
+  accent-color:var(--green);
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body,h1,h2,h3,p,fieldset { margin:0 }
+button,a,[data-icon],.brand,nav,header,.title,.title>div,.row,label,.unit,.info,footer,footer div,h2,.layer {
+  display:flex; align-items:center; gap:8px
+}
+button,input,select { font:inherit; color:inherit; min-width:0 }
+button,select,summary { cursor:pointer }
+button,select,.unit {
+  padding:0 12px; min-height:38px; border:1px solid #cdd7d3; border-radius:8px;
+  background:white; justify-content:center; font-size:13px; font-weight:550
+}
+button:enabled:hover,select:hover,.unit:focus-within { border-color:var(--green); color:var(--green) }
+button:disabled { opacity:.4; cursor:default }
+button.primary { background:var(--green); color:white; border-color:transparent }
+button.primary:enabled:hover { background:#06533f; color:white }
+a { color:var(--green); text-decoration:none; font-weight:600 }
+a:hover { text-decoration:underline }
+:focus-visible { outline:2px solid #139878; outline-offset:2px }
+svg { flex:none }
+header,.title,.info,footer,.row,label { justify-content:space-between }
+header { background:white; padding:15px 3vw; border-bottom:1px solid var(--line); flex-wrap:wrap }
+.brand { font-size:20px; letter-spacing:-.7px; font-weight:710; gap:12px }
+nav,.title,footer,footer div,.info { flex-wrap:wrap }
+#demo { border-color:transparent }
+main { margin:auto; max-width:1840px; padding:0 3vw 18px }
+.title { padding:19px 0 16px }
+.title>div { min-width:0; gap:12px }
+h1 { font-size:21px; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#origin,#regionCount { background:#e3eae6; color:#47605a; font-size:12px; padding:3px 9px; border-radius:15px; font-weight:550 }
+#backup,footer,footer a,.hint,details,#status,#stagehelp { font-size:12px; color:var(--muted); font-weight:400 }
+.tools button,.viewtools button { min-height:33px; width:34px; padding:0 }
+#notice { padding:10px 16px; background:#fff3d9; color:#784709; margin-bottom:12px; border-radius:8px }
+.workspace { display:grid; grid-template-columns:clamp(260px,21vw,315px) minmax(0,1fr) clamp(250px,20vw,305px); gap:16px; align-items:start }
+aside,.preview { background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden; min-width:0; box-shadow:0 2px 3px #183b2c04 }
+h2 { font-size:16px; letter-spacing:-.3px; gap:10px }
+h2 svg { color:var(--green) }
+.regions>h2,.settings section,.edit { padding:18px 19px }
+#regionCount { margin-left:auto }
+#layers { max-height:clamp(240px,34vh,420px); overflow:auto; padding:0 10px 10px }
+.layer { border-radius:8px; gap:2px; margin-bottom:2px; border:1px solid transparent }
+.layer:hover { background:#f6f8f7 }
+.layer.selected { background:var(--wash); border-color:#b7dfce; color:#03563f }
+.layer button { background:transparent; border:none; padding:0 9px; font-weight:500; min-height:40px }
+.layer button:first-child { flex:1; justify-content:start; gap:9px }
+.layer .name { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.layer .level { margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums }
+.layer.off { opacity:.6 }
+.swatch { width:13px; height:13px; flex:none; border-radius:4px; border:1px solid #132e2328 }
+.edit,.settings section+section { border-top:1px solid var(--line) }
+h3 { font-size:16px; overflow-wrap:anywhere }
+label,.row,legend { font-size:13px; font-weight:500; margin:13px 0 0 }
+.unit,#physicalHeight { color:var(--muted); font-size:12px; font-weight:400; font-variant-numeric:tabular-nums }
+.unit { padding:0 9px; gap:5px; min-height:34px }
+#physicalHeight { padding-right:10px; font-size:13px }
+input[type=number] { border:none; background:none; width:58px; color:var(--ink); font-size:14px; font-weight:550; padding:0 }
+input[type=range],select,#export { width:100%; margin:9px 0 0 }
+fieldset { border:none; min-width:0; padding:0; margin-top:13px }
+legend { padding:0 }
+#profiles { display:flex; gap:6px; margin-top:8px }
+#profiles button { flex-direction:column; flex:1; padding:9px 0 6px; gap:4px; font-size:12px }
+#profiles svg { width:36px; stroke:currentColor; stroke-width:1.8; fill:#749c8d21; stroke-linejoin:round }
+#profiles [aria-pressed=true] { background:var(--wash); border-color:var(--green); color:var(--green) }
+.hint { line-height:1.55; margin:10px 0 0 }
+#export { min-height:43px; font-size:14px; margin-top:15px }
+.cam a { margin:10px 0; flex-direction:row-reverse; justify-content:flex-end; font-size:13px }
+ol { padding-left:18px }
+li { margin-bottom:6px }
+.preview { align-self:stretch; display:flex; flex-direction:column }
+.viewport {
+  flex:1; position:relative; min-height:520px;
+  background:radial-gradient(circle,#bcc8c4a1 .8px,transparent 1px) center/18px 18px,linear-gradient(#f0f4f3,#e6ebe9);
+}
+#stage { position:absolute; inset:66px 0 52px }
+canvas { width:100%; height:100%; touch-action:none; cursor:pointer; position:absolute; inset:0 }
+#preview { cursor:grab; filter:drop-shadow(0 13px 12px #492f142b) drop-shadow(0 3px 2px #37261024) }
+#preview:active { cursor:grabbing }
+.tabs,.viewtools { position:absolute; display:flex; padding:4px; background:white; box-shadow:0 2px 6px #15261f12; border-radius:10px; border:1px solid var(--line) }
+.tabs { left:16px; top:16px }
+.tabs button,.viewtools button { border:none; min-height:32px; border-radius:6px }
+.tabs button[aria-pressed=true] { background:#213e37; color:white }
+.viewtools { right:16px; top:16px }
+#stagehelp { position:absolute; bottom:18px; left:0; right:0; text-align:center; pointer-events:none }
+.info { padding:15px 18px; border-top:1px solid var(--line); font-size:13px; font-variant-numeric:tabular-nums }
+#status { color:var(--green) }
+footer { padding-top:17px }
+footer div { gap:18px }
+.local { font-size:12px; font-weight:400; margin:0; gap:4px; cursor:pointer }
+#status { overflow-wrap:anywhere }
+@media(max-width:1100px){
+  .workspace { grid-template-columns:270px minmax(0,1fr) }
+  .settings { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,1fr) }
+  .settings section+section { border-top:0; border-left:1px solid var(--line) }
+}
+@media(max-width:850px){
+  header,nav { gap:6px }
+  nav button { padding:0 8px }
+  .settings { grid-template-columns:1fr 1fr }
+  .cam { grid-column:1/-1 }
+  .workspace { gap:10px }
+  .tabs button { font-size:12px; padding:0 8px }
+  .tabs svg { display:none }
+  .tabs,.viewtools { top:10px }
+  .tabs { left:9px }
+  .viewtools { right:9px }
+}
+@media(max-width:720px){
+  .workspace { display:flex; flex-direction:column; align-items:stretch }
+  .preview { order:-1 }
+  .viewport { min-height:clamp(310px,48vh,500px) }
+  #stage { inset:58px 0 40px }
+  #layers { max-height:190px }
+  .title { padding:12px 0 }
+  #backup { display:none }
+  footer div { row-gap:6px }
+  .title>div:first-child { max-width:calc(100% - 94px) }
+  .info { padding:10px }
+  header { gap:12px }
+  nav button { font-size:12px }
+  .tabs svg { display:none }
+  .viewtools button { width:28px }
+  #stagehelp { bottom:10px; font-size:11px }
+  footer div { gap:10px }
+}
+@media(max-width:540px){
+  .settings { display:block }
+  .settings section+section { border:0; border-top:1px solid var(--line) }
+  .brand { font-size:18px }
+  #demo { order:4 }
+  nav button { flex:auto }
+}
+@media(max-width:355px){
+  .tabs button { padding:0 5px }
+  .viewtools button { width:25px }
+  .viewtools { right:4px }
+  .tabs { left:4px }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
+      <path fill="#16795f" d="M17 1 34 10 17 19 0 10Z M0 14 17 23 34 14V20L17 29 0 20Z"/>
+      <path fill="#123f36" d="M0 23 17 32 34 23V27L17 36 0 27Z"/>
+    </svg>
+    Relief Workshop
+  </div>
+  <nav aria-label="Project">
+    <button id="recover" hidden>Recover last edit</button>
+    <button id="demo">Load example</button>
+    <button id="open" data-icon="folder">Open project</button>
+    <button id="save" data-icon="save">Save project</button>
+    <button id="import" data-icon="upload" class="primary">Import SVG</button>
+    <input id="file" type="file" accept=".svg,image/svg+xml" hidden>
+    <input id="project" type="file" accept=".json,application/json" hidden>
+  </nav>
+</header>
+<main>
+  <div class="title">
+    <div><h1 id="title">Alpine lake</h1><span id="origin">Example</span></div>
+    <div class="tools">
+      <span id="backup"></span>
+      <button id="undo" data-icon="undo" aria-label="Undo edit" title="Undo edit" disabled></button>
+      <button id="redo" data-icon="redo" aria-label="Redo edit" title="Redo edit" disabled></button>
+    </div>
+  </div>
+  <p id="notice" role="alert" hidden></p>
+  <div class="workspace">
+    <aside class="regions">
+      <h2 data-icon="layers">Regions <span id="regionCount"></span></h2>
+      <div id="layers" aria-label="Artwork regions"></div>
+      <section class="edit">
+        <h3 id="selectedName"></h3>
+        <label>Relief height <span class="unit"><input id="height" type="number" min="0" max="100" step="0.25" aria-label="Relief height">mm</span></label>
+        <input id="rise" type="range" min="0" max="12" step="0.25" aria-label="Adjust relief height">
+        <fieldset>
+          <legend>Edge profile</legend>
+          <div id="profiles">
+            <button data-shape="flat"><svg viewBox="0 0 40 22"><path d="M2 19h5V4h26v15h5"/></svg>Flat</button>
+            <button data-shape="bevel"><svg viewBox="0 0 40 22"><path d="M2 19h3L14 4h12l9 15h3"/></svg>Bevel</button>
+            <button data-shape="round"><svg viewBox="0 0 40 22"><path d="M2 19h3a15 15 0 0 1 30 0h3"/></svg>Round</button>
+          </div>
+        </fieldset>
+        <label id="edgeRow">Edge width <span class="unit"><input id="edge" type="number" min="0.25" max="100" step="0.25" aria-label="Edge width">mm</span></label>
+        <p id="profileHelp" class="hint"></p>
+      </section>
+    </aside>
+    <section class="preview" aria-label="Design preview">
+      <div class="viewport">
+        <div class="tabs">
+          <button id="view3d" aria-pressed="true" data-icon="cube">3D relief</button>
+          <button id="view2d" aria-pressed="false" data-icon="art">2D artwork</button>
+        </div>
+        <div id="stage">
+          <canvas id="preview" aria-label="Relief. Drag to rotate or click to select a region. Use arrow keys to rotate." tabindex="0"></canvas>
+          <canvas id="artwork" hidden aria-label="Select a filled region on the artwork"></canvas>
+        </div>
+        <div class="viewtools">
+          <button id="minus" aria-label="Zoom out" title="Zoom out" data-icon="minus"></button>
+          <button id="plus" aria-label="Zoom in" title="Zoom in" data-icon="plus"></button>
+          <button id="resetView" aria-label="Fit model" title="Fit model" data-icon="fit"></button>
+        </div>
+        <p id="stagehelp">Click to select · Drag to rotate · Scroll to zoom</p>
+      </div>
+      <div class="info"><strong id="dimensions"></strong><span id="status" role="status">Preparing example...</span></div>
+    </section>
+    <aside class="settings">
+      <section>
+        <h2 data-icon="size">Model size</h2>
+        <label>Width <span class="unit"><input id="width" type="number" min="10" max="1000" step="1" aria-label="Width">mm</span></label>
+        <div class="row">Height <span id="physicalHeight"></span></div>
+        <label>Border <span class="unit"><input id="margin" type="number" min="0" max="100" step="1" aria-label="Border">mm</span></label>
+        <label>Base thickness <span class="unit"><input id="base" type="number" min="0.5" max="100" step="0.5" aria-label="Base thickness">mm</span></label>
+        <p class="hint">Height follows the SVG proportions. Each region rises above the base.</p>
+      </section>
+      <section>
+        <h2 data-icon="cube">STL export</h2>
+        <label for="resolution">Surface detail</label>
+        <select id="resolution">
+          <option value="128">Quick · 128</option>
+          <option value="256" selected>Standard · 256</option>
+          <option value="384">Fine · 384</option>
+        </select>
+        <p id="sampling" class="hint"></p>
+        <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
+        <p class="hint">Closed solid with a flat underside. Confirm millimetres on import.</p>
+      </section>
+      <section class="cam">
+        <h2>First carving</h2>
+        <a href="https://camlab.sienci.com/" target="_blank" rel="noopener noreferrer" data-icon="external">Open Sienci CAMLab</a>
+        <details>
+          <summary>How to use your STL</summary>
+          <ol>
+            <li>Import the downloaded STL into CAMLab. Compare width, height and total depth in mm with the preview.</li>
+            <li>Confirm machine, stock, origin, workholding and cutters with your operator.</li>
+            <li>Set up roughing and finishing in CAMLab. Check clearances and preview the toolpaths before generating G-code.</li>
+            <li>Review with the operator before using gSender.</li>
+          </ol>
+        </details>
+      </section>
+    </aside>
+  </div>
+  <footer>
+    <div><span data-icon="lock">Artwork stays in this browser</span>
+      <label class="local" title="Uncheck to clear the recovery copy on this device"><input id="autosave" type="checkbox" checked>Keep a local recovery copy</label>
+    </div>
+    <div><a href="https://andrewandrade.ca/tools/relief-workshop/relief-workshop.html" download>Offline copy</a><a href="https://andrewandrade.ca/tools/relief-workshop/source.zip" download>Source code</a><a href="https://andrewandrade.ca/tools/relief-workshop/LICENSE">MIT licence</a><a href="https://andrewandrade.ca/tools/relief-workshop/README.md">Guide</a></div>
+  </footer>
+</main>
+<script>
 (()=>{
 // MIT License. Copyright (c) 2026 Andrew Andrade.
+function modelGrid({width, margin, base, resolution}, aspect) {
+  if (![width,margin,base,aspect].every(Number.isFinite) || width<10 || width>1000 ||
+      base<.5 || base>100 || margin<0 || margin>100 || 2*margin>=width ||
+      aspect<.1 || aspect>10 || ![128,256,384].includes(resolution))
+    throw Error('Check dimensions. The border must be less than half the width.');
+  const height = (width - 2*margin)*aspect + 2*margin;
+  const scale = resolution/Math.max(width,height);
+  const nx = Math.round(width*scale), ny = Math.round(height*scale);
+  const pitch = Math.max(width/nx,height/ny);
+  return {width,height,margin,nx,ny,pitch,bytes:84+50*faceCount(nx,ny)};
+}
+
+function faceCount(nx,ny) { return 4*(nx*ny+nx+ny); }
+
 function distanceField(mask, nx, ny) {
   const d = new Float32Array(mask.length), inf = nx + ny + 10;
   for (let y=0;y<ny;y++) for(let x=0;x<nx;x++) {
@@ -26,9 +296,8 @@ function makeField(layers, nx, ny, width, height, base) {
     const reach=Math.max(.001,layer.edge), pitch=Math.min(width/nx,height/ny);
     for(let y=0;y<=ny;y++) for(let x=0;x<=nx;x++) {
       const k=y*(nx+1)+x;if(!layer.mask[k])continue;
-      let t=Math.min(1,Math.max(0,(layer.distance[k]-.5)*pitch/reach));
-      if(layer.shape==='flat')t=1;
-      else if(layer.shape==='round')t=Math.sqrt(Math.max(0,1-(1-t)*(1-t)));
+      let t=layer.shape==='flat' ? 1 : Math.min(1,Math.max(0,(layer.distance[k]-.5)*pitch/reach));
+      if(layer.shape==='round')t=Math.sqrt(Math.max(0,1-(1-t)*(1-t)));
       z[k]=base+Math.max(0,layer.height)*t;
     }
   }
@@ -56,7 +325,11 @@ function normal(t) {
   return n.map(x=>x/len);
 }
 function binarySTL(z,nx,ny,width,height) {
-  const count=4*nx*ny+4*nx+4*ny,buffer=new ArrayBuffer(84+count*50),d=new DataView(buffer);
+  if (![nx,ny].every(n=>Number.isSafeInteger(n)&&n>0) ||
+      ![width,height].every(v=>Number.isFinite(v)&&v>0) ||
+      z.length!==(nx+1)*(ny+1) || z.some(v=>!Number.isFinite(v)||v<=0))
+    throw Error('A closed relief needs a complete grid above a positive base.');
+  const count=faceCount(nx,ny),buffer=new ArrayBuffer(84+count*50),d=new DataView(buffer);
   new Uint8Array(buffer,0,80).set(new TextEncoder().encode('Relief Workshop | millimetres | MIT | model only, not machine code'));
   d.setUint32(80,count,true);let offset=84;
   for(const t of triangles(z,nx,ny,width,height)) {
@@ -67,129 +340,666 @@ function binarySTL(z,nx,ny,width,height) {
 }
 
 // MIT License. Copyright (c) 2026 Andrew Andrade.
-const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
-const demo=`<svg xmlns="${NS}" viewBox="0 0 160 180"><path id="Shield" fill="#40647d" d="M10 10H150V85Q150 138 80 171Q10 138 10 85Z"/><path id="Inset" fill="#9ebbc9" d="M23 23H137V85Q137 126 80 156Q23 126 23 85Z"/><path id="Gear" fill="#314c60" fill-rule="evenodd" d="M67 44h26l4 11 12 5 11-4 18 18-5 11 5 12 11 4v26l-11 4-5 12 5 11-18 18-11-5-12 5-4 11H67l-4-11-12-5-11 5-18-18 5-11-5-12-11-4v-26l11-4 5-12-5-11 18-18 11 4 12-5Z M80 75a39 39 0 1 0 0 78a39 39 0 1 0 0-78Z" transform="translate(20 5) scale(.75)"/><circle id="Centre" fill="#d3e1e6" cx="80" cy="91" r="25"/><path id="Spark" fill="#547d80" d="M84 70L66 94h12l-3 18 20-27H82Z"/><path id="Banner" fill="#a8ceb6" d="M29 126Q80 140 131 126v17Q80 157 29 143Z"/></svg>`;
-let state={width:160,base:4,margin:5,resolution:256,source:demo,layers:[]},svg=null,aspect=1,selected=0,view='3d',field=null,nx=0,ny=0,physicalH=180,maskKey='',generation=0,scene=[],yaw=-.42,pitch=.79,zoom=1,busy=false;
-const allowed=new Set(['path','rect','circle','ellipse','polygon','polyline']);
-function cleanSVG(source) {
-  if(source.length>2000000)throw Error('SVG is too large. Keep the artwork under 2 MB.');
-  const doc=new DOMParser().parseFromString(source,'image/svg+xml');
-  if(doc.querySelector('parsererror')||doc.documentElement.localName!=='svg')throw Error('Choose a valid SVG file.');
-  const original=doc.documentElement,root=document.createElementNS(NS,'svg');
-  let box=(original.getAttribute('viewBox')||'').trim().split(/[ ,]+/).map(Number);
-  if(box.length!==4||!box.every(Number.isFinite)||box[2]<=0||box[3]<=0) {
-    const w=parseFloat(original.getAttribute('width')),h=parseFloat(original.getAttribute('height'));
-    if(!(w>0&&h>0))throw Error('The SVG needs a viewBox or numeric width and height.');
-    box=[0,0,w,h];
+const demo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 148">
+  <path id="Frame" fill="#3b6155" fill-rule="evenodd" d="M8 0H192Q200 0 200 8V140Q200 148 192 148H8Q0 148 0 140V8Q0 0 8 0Z M10 6Q6 6 6 10V138Q6 142 10 142H190Q194 142 194 138V10Q194 6 190 6Z"/>
+  <circle id="Sun" cx="132" cy="43" r="23" fill="#edab50"/>
+  <path id="Distant peaks" fill="#acbcb9" d="M8 72L34 47 44 53 65 33 91 57 115 39 141 62 168 38 192 57V86H8Z"/>
+  <path id="Mountain" fill="#788e88" d="M8 86L42 61 52 64 86 20 112 52 120 50 155 86Z"/>
+  <path id="Snowcaps" fill="#faf6e8" d="M61 53L86 20 112 52 94 41 89 47 82 38 75 49 73 44Z M146 58L168 38 188 54 171 48 165 53 163 47Z"/>
+  <path id="Shoreline" fill="#527966" d="M8 67Q38 73 56 83L89 88 58 92 23 93 8 111Z M192 64Q164 68 150 79L112 87 143 90 172 92 192 109Z"/>
+  <path id="Ripples" fill="#78a1aa" d="M61 99L109 97 143 99 109 101Z M81 107L131 105 152 107 131 109Z M47 110L70 108 94 110 70 112Z M73 118L111 116 130 118 111 120Z M96 127L122 125 142 127 122 129Z"/>
+  <path id="Pines" fill="#204d43" d="M8 140V107L26 99H21L33 80H26L37 63H31L42 41 53 63H47L58 80H51L63 99H46V107Q69 114 91 140Z M8 104L15 89H11L20 69 29 89H25L31 101Z M192 140H127Q137 129 157 119V111H143L153 94H147L157 78H152L163 56 174 78H169L179 94H173L183 111H166V116L177 112 187 93H182L192 74Z"/>
+</svg>`;
+
+const icons = {
+  layers:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+  folder:'M2 19V5h8l2 3h10v11z M2 11h20',
+  save:'M4 3h13l4 4v14H3V3z M8 3v6h8V3 M8 21v-8h8v8',
+  upload:'M12 16V3m-5 5 5-5 5 5 M3 15v6h18v-6',
+  download:'M12 3v13m-5-5 5 5 5-5 M3 15v6h18v-6',
+  plus:'M4 12h16M12 4v16',minus:'M4 12h16',
+  undo:'M9 5 3 11l6 6M4 11h10q7 0 7 8',redo:'M15 5l6 6-6 6M20 11H10q-7 0-7 8',
+  eye:'M2 12Q12-3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  off:'M2 2l20 20 M4 10l-2 2q6 9 14 6 M9 6q7-2 13 6l-2 3',
+  size:'M2 16 16 2l6 6L8 22Z M6 12l3 3m1-7 3 3m1-7 3 3',
+  cube:'M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5m-9 5v10',
+  art:'M3 3h18v18H3z M3 17l6-6 5 5 3-3 4 4 M17 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  fit:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2',
+  external:'M14 3h7v7 M21 3 10 14 M10 5H4v15h15v-6'
+};
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
+const NS = 'http://www.w3.org/2000/svg';
+const shapes = new Set(['path','rect','circle','ellipse','polygon','polyline']);
+const geometry = ['d','x','y','width','height','rx','ry','cx','cy','r','points','transform'];
+const presentation = ['fill','fill-rule','fill-opacity','opacity','display','visibility','color'];
+const element = name => document.createElementNS(NS, name);
+const serialize = root => new XMLSerializer().serializeToString(root);
+
+function lengthInPixels(text) {
+  const match = /^([\d.]+)(px|mm|cm|in|pt|pc)?$/i.exec(text?.trim());
+  if (!match) return NaN;
+  const units = {px:1, mm:96/25.4, cm:96/2.54, in:96, pt:96/72, pc:16};
+  return Number(match[1]) * units[match[2]?.toLowerCase() || 'px'];
+}
+
+function cleanSVG(source, legacy = false) {
+  if (source.length > 2000000 || /<!ENTITY/i.test(source))
+    throw Error('Use a plain SVG under 2 MB without entity declarations.');
+  const doc = new DOMParser().parseFromString(source,'image/svg+xml');
+  const original = doc.documentElement;
+  if (doc.querySelector('parsererror') || original.localName !== 'svg')
+    throw Error('Choose a valid SVG file.');
+  let box = (original.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  if (box.length !== 4)
+    box = [0,0,...['width','height'].map(k => lengthInPixels(original.getAttribute(k)))];
+  if (!box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0)
+    throw Error('Provide a valid SVG viewBox or absolute width and height.');
+  const aspect = box[3]/box[2];
+  if (aspect < .1 || aspect > 10) throw Error('Use proportions between 1:10 and 10:1.');
+
+  const root = element('svg'), leaves = [];
+  root.setAttribute('viewBox', box.join(' '));
+  const paint = document.createElement('canvas');
+  paint.width=paint.height=1;
+  const probe=paint.getContext('2d',{willReadFrequently:true});
+  let skipped = false;
+  function copy(node, parent, inherited, depth) {
+    if (depth > 64) throw Error('Simplify nested SVG groups before import.');
+    const tag = node.localName, isRoot = node === original;
+    if (['title','desc','metadata','defs'].includes(tag)) return;
+    if (!isRoot && tag !== 'g' && !shapes.has(tag)) { skipped = true; return; }
+    const attrs = Object.fromEntries(presentation.map(k => [k,node.getAttribute(k)]));
+    for (const pair of (node.getAttribute('style') || '').split(';')) {
+      const [key,value] = pair.split(':').map(s => s.trim());
+      if (presentation.includes(key) && value) attrs[key] = value.replace(/\s*!important$/i,'');
+      else if (['mask','clip-path','filter','transform','stroke'].includes(key)) skipped = true;
+    }
+    if (['mask','clip-path','filter','stroke'].some(k => node.hasAttribute(k) && node.getAttribute(k)!=='none'))
+      skipped = true;
+    const prop = (k, fallback) => attrs[k]?.trim() && attrs[k].trim() !== 'inherit' ? attrs[k].trim() : fallback;
+    const color = prop('color',inherited.color);
+    let fill = prop('fill',inherited.fill);
+    if (fill.toLowerCase() === 'currentcolor') fill = color;
+    const rule = prop('fill-rule',inherited.rule);
+    const visibility = prop('visibility',inherited.visibility);
+    const opacity = prop('fill-opacity',inherited.opacity);
+    const hidden = inherited.hidden || attrs.display === 'none' || parseFloat(attrs.opacity) <= 0;
+    const out = isRoot ? root : element(tag);
+    for (const attr of geometry) {
+      if (!shapes.has(tag) && attr !== 'transform') continue;
+      const value = node.getAttribute(attr);
+      if (value && !/[<>\\]|url\s*\(/i.test(value)) out.setAttribute(attr,value);
+    }
+    if (!shapes.has(tag)) {
+      if (!isRoot) parent.append(out);
+      for (const child of node.children) copy(child,out,{color,fill,rule,visibility,opacity,hidden},depth+1);
+      return;
+    }
+    // Only solid colours reach the image renderer or a region swatch.
+    const solid = CSS.supports('color',fill) && !/var\(|[\\;]/i.test(fill);
+    if (!solid && fill !== 'none') skipped = true;
+    probe.clearRect(0,0,1,1);
+    probe.fillStyle=solid ? fill : 'transparent';
+    probe.fillRect(0,0,1,1);
+    const rgba=probe.getImageData(0,0,1,1).data;
+    const empty = hidden || visibility !== 'visible' || parseFloat(opacity) <= 0 || !rgba[3];
+    if (empty && !legacy) return;
+    if (leaves.length >= 160) throw Error('Combine shapes to keep the SVG at 160 regions or fewer.');
+    out.setAttribute('fill',empty ? 'none' : fill);
+    out.setAttribute('fill-rule',rule === 'evenodd' ? 'evenodd' : 'nonzero');
+    out.setAttribute('data-region',leaves.length);
+    parent.append(out);
+    const name = (node.getAttribute('id') || node.getAttribute('aria-label') || tag + ' ' + (leaves.length+1)).slice(0,100);
+    leaves.push({name, color:solid ? fill : '#555', rgb:rgba.slice(0,3)});
   }
-  if(box[3]/box[2]<.1||box[3]/box[2]>10)throw Error('Use artwork with an aspect ratio between 1:10 and 10:1.');
-  root.setAttribute('viewBox',box.join(' '));
-  const attrs=['d','x','y','width','height','rx','ry','cx','cy','r','points','transform','fill','fill-rule','opacity','fill-opacity','display','visibility'];
-  const leaves=[];let skipped=false;
-  function copy(node,parent){
-    const tag=node.localName;if(!['svg','g',...allowed].includes(tag)){skipped=true;return;}
-    const out=document.createElementNS(NS,tag==='svg'?'g':tag);
-    for(const attr of attrs){let value=node.getAttribute(attr);if(value&&!/url\s*\(|javascript:|[<>]/i.test(value))out.setAttribute(attr,value);}
-    for(const entry of (node.getAttribute('style')||'').split(';')){const pos=entry.indexOf(':');if(pos<0)continue;const key=entry.slice(0,pos).trim(),value=entry.slice(pos+1).trim();if(['fill','fill-rule','fill-opacity','opacity','display','visibility'].includes(key)&&value&&!/url\s*\(|javascript:|[<>]/i.test(value))out.setAttribute(key,value);}
-    parent.appendChild(out);
-    if(allowed.has(tag)) {out.setAttribute('data-region',String(leaves.length));leaves.push({node:out,name:node.getAttribute('id')||`${tag} ${leaves.length+1}`,color:out.getAttribute('fill')||'#6da6a0'});}
-    else for(const child of node.children)copy(child,out);
+  copy(original,null,{color:'black',fill:'black',rule:'nonzero',visibility:'visible',opacity:'1',hidden:false},0);
+  if (!leaves.length) throw Error('No visible fills. Convert strokes and text to filled paths first.');
+  const safe = serialize(root);
+  if (safe.length > 2000000) throw Error('Simplify this SVG to fit the project file.');
+  return {root, leaves, aspect, source:safe, skipped};
+}
+
+async function drawSVG(svg, ctx) {
+  const url = URL.createObjectURL(new Blob([serialize(svg)],{type:'image/svg+xml'}));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    ctx.drawImage(image,0,0);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function rasterize(art, {nx,ny,width,height,margin}, cancelled) {
+  const canvas = document.createElement('canvas');
+  canvas.width = nx+1;
+  canvas.height = ny+1;
+  const ctx = canvas.getContext('2d',{willReadFrequently:true});
+  const outer = element('svg');
+  outer.setAttribute('width',nx+1);
+  outer.setAttribute('height',ny+1);
+  const masks = [];
+  // One path and its ancestors per pass. Pixel centres coincide with STL vertices.
+  for (const leaf of art.root.querySelectorAll('[data-region]')) {
+    let clone = leaf.cloneNode(false);
+    clone.setAttribute('fill','none' === leaf.getAttribute('fill') ? 'none' : 'black');
+    for (let node=leaf.parentNode; node; node=node.parentNode) {
+      const parent = node.cloneNode(false);
+      parent.append(clone);
+      clone = parent;
+    }
+    clone.setAttribute('preserveAspectRatio','none');
+    clone.setAttribute('x',.5+margin*nx/width);
+    clone.setAttribute('y',.5+margin*ny/height);
+    clone.setAttribute('width',nx*(1-2*margin/width));
+    clone.setAttribute('height',ny*(1-2*margin/height));
+    outer.replaceChildren(clone);
+    ctx.clearRect(0,0,nx+1,ny+1);
+    await drawSVG(outer,ctx);
+    if (cancelled()) return null;
+    const pixels = ctx.getImageData(0,0,nx+1,ny+1).data;
+    const mask = new Uint8Array((nx+1)*(ny+1));
+    for (let i=0; i<mask.length; i++) {
+      const x=i%(nx+1), y=Math.floor(i/(nx+1));
+      const boundary = margin === 0 && (x===0 || x===nx || y===0 || y===ny);
+      mask[i] = pixels[4*i+3] >= (boundary ? 60 : 127);
+    }
+    masks.push(mask);
   }
-  copy(original,root);
-  if(!leaves.length)throw Error('No filled vector shapes found. Convert text and strokes to filled paths first.');
-  if(leaves.length>160)throw Error('Use 160 or fewer shapes. Simplify or combine paths first.');
-  return {root,leaves,aspect:box[3]/box[2],skipped};
+  return masks;
 }
-function status(message){$('status').textContent=message;}
-function imageFromSVG(root){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'})),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Could not render this SVG. Convert it to plain filled paths.'));};img.src=url;});}
-function dimensions(res=state.resolution){
-  physicalH=(state.width-2*state.margin)*aspect+2*state.margin;
-  const x=Math.max(8,Math.round(res*state.width/Math.max(state.width,physicalH))),y=Math.max(8,Math.round(res*physicalH/Math.max(state.width,physicalH)));
-  return {x,y};
-}
-async function rasterize(ticket){
-  const dims=dimensions(),key=JSON.stringify([state.source,dims,state.margin,state.width]);
-  if(maskKey===key)return true;
-  const newMasks=[],localLayers=state.layers,localRoot=svg.root,localWidth=state.width,localMargin=state.margin,localHeight=physicalH;
-  for(let k=0;k<localLayers.length;k++){
-    if(ticket!==generation)return false;
-    const clone=localRoot.cloneNode(true);
-    for(const el of clone.querySelectorAll('[data-region]'))if(+el.getAttribute('data-region')!==k)el.setAttribute('display','none');
-    const outer=document.createElementNS(NS,'svg');outer.setAttribute('width',dims.x+1);outer.setAttribute('height',dims.y+1);
-    clone.setAttribute('x',localMargin/localWidth*dims.x);clone.setAttribute('y',localMargin/localHeight*dims.y);
-    clone.setAttribute('width',(localWidth-2*localMargin)/localWidth*dims.x);clone.setAttribute('height',(localHeight-2*localMargin)/localHeight*dims.y);
-    outer.appendChild(clone);
-    const img=await imageFromSVG(outer),c=document.createElement('canvas');c.width=dims.x+1;c.height=dims.y+1;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
-    const pixels=ctx.getImageData(0,0,c.width,c.height).data,mask=new Uint8Array(c.width*c.height);for(let i=0;i<mask.length;i++)mask[i]=pixels[i*4+3]>127?1:0;
-    newMasks.push({mask,distance:distanceField(mask,c.width,c.height)});
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
+// Orthographic software renderer. The depth buffer also records the visible region for picking.
+function makePreview(grid, field, layers) {
+  const {nx,ny,width,height} = grid, stride = nx+1, count = field.length;
+  const palette = layers.map(layer=>layer.rgb);
+  const owners = new Int16Array(count).fill(-1);
+  layers.forEach(({visible,mask},id) => {
+    if (visible) for (let i=0;i<count;i++) if (mask[i]) owners[i]=id;
+  });
+  const occlusion = new Float32Array(count);
+  const dx=width/nx, dy=height/ny;
+  for (let y=0;y<=ny;y++) for (let x=0;x<=nx;x++) {
+    const i=y*stride+x;
+    let shadow=0;
+    for (let d=1;d<=8;d*=2) {
+      const left=x>=d ? field[i-d] : 0;
+      const back=y>=d ? field[i-stride*d] : 0;
+      shadow+= Math.max(0,Math.min(1,(Math.max(left,back)-field[i])/(d*dx)));
+    }
+    occlusion[i]=shadow*.084;
   }
-  if(ticket!==generation)return false;
-  nx=dims.x;ny=dims.y;newMasks.forEach((m,i)=>Object.assign(localLayers[i],m));maskKey=key;return true;
+  return {...grid,field,owners,palette,occlusion,dx,dy,top:field.reduce((a,b)=>Math.max(a,b),0)};
 }
-function buildScene(){
-  scene=[];const sx=Math.min(64,nx),sy=Math.min(64,ny),sample=new Float32Array((sx+1)*(sy+1));
-  for(let y=0;y<=sy;y++)for(let x=0;x<=sx;x++)sample[y*(sx+1)+x]=field[Math.round(y*ny/sy)*(nx+1)+Math.round(x*nx/sx)];
-  for(const t of triangles(sample,sx,sy,state.width,physicalH)){
-    const n=normal(t);if(n[2]<-.9)continue;
-    scene.push({t,n});
+
+function drawModel(canvas, model, camera, selection, flat) {
+  const {nx,ny,width,height,field,owners,occlusion,dx,dy,top}=model;
+  const ratio=Math.min(devicePixelRatio||1,2,1400/Math.max(1,canvas.clientWidth,canvas.clientHeight));
+  const w=canvas.width=Math.max(1,Math.round(canvas.clientWidth*ratio));
+  const h=canvas.height=Math.max(1,Math.round(canvas.clientHeight*ratio));
+  const ctx=canvas.getContext('2d'), frame=ctx.createImageData(w,h), pixels=frame.data;
+  const picks=new Int16Array(w*h).fill(-1);
+  const yaw=flat?0:camera.yaw, tilt=flat?0:camera.tilt;
+  const ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
+  const spanX=width*Math.abs(ca)+height*Math.abs(sa);
+  const spanY=(height*Math.abs(ca)+width*Math.abs(sa))*ct+top*st;
+  const scale=.9*Math.min(w/spanX,h/spanY)*(flat?1:camera.zoom);
+  const count=field.length, stride=nx+1;
+  const X=new Float32Array(count*2),Y=new Float32Array(count*2),Z=new Float32Array(count*2);
+  const depth=new Float32Array(w*h).fill(-Infinity);
+  for (let i=0;i<count;i++) {
+    const x=(i%stride)*dx-width/2, y=Math.floor(i/stride)*dy-height/2;
+    const a=x*ca-y*sa, b=x*sa+y*ca;
+    for (const j of [i,i+count]) {
+      const z=(j===i?field[i]:0)-top/2;
+      X[j]=w/2+a*scale;
+      Y[j]=h/2+(b*ct-z*st)*scale;
+      Z[j]=b*st+z*ct;
+    }
+  }
+
+  function triangle(a,b,c,light,side=false) {
+    const ax=X[a],ay=Y[a],u=X[b]-ax,v=Y[b]-ay,r=X[c]-ax,s=Y[c]-ay;
+    const det=u*s-v*r;
+    if (Math.abs(det)<1e-7) return;
+    const x0=Math.max(0,Math.ceil(Math.min(ax,X[b],X[c]))),x1=Math.min(w-1,Math.max(ax,X[b],X[c]));
+    const y0=Math.max(0,Math.ceil(Math.min(ay,Y[b],Y[c]))),y1=Math.min(h-1,Math.max(ay,Y[b],Y[c]));
+    for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++) {
+      const B=((x-ax)*s-(y-ay)*r)/det, C=((y-ay)*u-(x-ax)*v)/det, A=1-B-C;
+      if (A<-.00001 || B<-.00001 || C<-.00001) continue;
+      const p=y*w+x, z=A*Z[a]+B*Z[b]+C*Z[c];
+      if (depth[p]>=z) continue;
+      depth[p]=z;
+      const id=side ? -1 : owners[A>B && A>C?a:B>C?b:c];
+      picks[p]=id;
+      const k=p*4;
+      if (flat) {
+        if (id<0) {
+          pixels[k]=251; pixels[k+1]=250; pixels[k+2]=243;
+        } else {
+          pixels.set(model.palette[id],k);
+        }
+      } else {
+        const row=(y-h/2)/scale, col=(x-w/2)/scale;
+        const along=row*ct+z*st;
+        const grain=(along*ca-col*sa)*2.4 + 1.3*Math.sin(col*.09+along*.11)+.4*Math.sin(along*.8);
+        const texture=3*Math.sin(grain)+2*Math.sin(grain*2.3)+1.8*Math.sin(grain*5.9);
+        const shade=side ? light : light*(1-A*occlusion[a]-B*occlusion[b]-C*occlusion[c]);
+        pixels[k]=235*shade+texture;
+        pixels[k+1]=183*shade+texture-6;
+        pixels[k+2]=124*shade+texture-9;
+      }
+      pixels[k+3]=255;
+    }
+  }
+  // Same diagonal as the STL. A light from the upper left reveals each edge profile.
+  function light(x,y,i) {
+    if (flat) return 1;
+    return .52+.43*(.85+.5*x+.48*y)/Math.hypot(1,x,y)+.12*field[i]/top;
+  }
+  for (let y=0;y<ny;y++) for (let x=0;x<nx;x++) {
+    const i=y*stride+x, j=i+stride;
+    triangle(i,i+1,j,light((field[i+1]-field[i])/dx,(field[j]-field[i])/dy,i));
+    triangle(j,j+1,i+1,light((field[j+1]-field[j])/dx,(field[j+1]-field[i+1])/dy,j+1));
+  }
+  function wall(a,b,l) {
+    triangle(a,b,b+count,l,true);
+    triangle(a,b+count,a+count,l,true);
+  }
+  if (!flat) {
+    for (let x=0;x<nx;x++) {
+      wall(x,x+1,.66);
+      wall(ny*stride+x,ny*stride+x+1,.61);
+    }
+    for (let i=0;i<ny*stride;i+=stride) {
+      wall(i,i+stride,.77);
+      wall(i+nx,i+nx+stride,.48);
+    }
+  }
+  // Outline the selected fill without replacing the artwork colours.
+  if (flat) {
+    const radius=Math.max(2,Math.round(2*ratio));
+    for (let p=0;p<picks.length;p++) {
+      if (picks[p]!==selection) continue;
+      if (picks[p-radius]!==selection || picks[p+radius]!==selection ||
+          picks[p-w*radius]!==selection || picks[p+w*radius]!==selection) {
+        pixels.set([0,237,183],p*4);
+      }
+    }
+  }
+  ctx.putImageData(frame,0,0);
+  return (x,y) => {
+    const rect=canvas.getBoundingClientRect();
+    return picks[Math.floor((y-rect.top)*h/rect.height)*w+Math.floor((x-rect.left)*w/rect.width)];
+  };
+}
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
+const $ = id => document.getElementById(id);
+const sizes = ['width','base','margin','resolution'];
+const defaults = {width:160,base:4,margin:5,resolution:256};
+const profiles = [...document.querySelectorAll('[data-shape]')];
+const storageKey = 'relief-workshop:backup:v1';
+const initialView = () => ({yaw:-.32,tilt:.69,zoom:1});
+const undo = [], redo = [];
+let state, art, model, cached, selected=0, flat=false, camera=initialView();
+let revision=0, animation, pick, drag, backup, request=0;
+
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('width',17);
+  svg.setAttribute('height',17);
+  svg.setAttribute('fill','none');
+  svg.setAttribute('stroke','currentColor');
+  svg.setAttribute('stroke-width',1.8);
+  svg.setAttribute('stroke-linecap','round');
+  svg.setAttribute('stroke-linejoin','round');
+  svg.setAttribute('aria-hidden','true');
+  const path = document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',icons[name]);
+  svg.append(path);
+  return svg;
+}
+for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon));
+
+function notice(message='') {
+  $('notice').hidden=!message;
+  $('notice').textContent=message;
+}
+function status(message) { $('status').textContent=message; }
+const mm = n => Number(n.toFixed(2))+' mm';
+const validNumber = (n,min,max) => Number.isFinite(n) && n>=min && n<=max;
+
+function projectFromSVG(source,title,example=false) {
+  const parsed=cleanSVG(source);
+  const layers=parsed.leaves.map(({name,color},i)=>({
+    name,color,visible:true,height:example?[3,2,2,4,5,5,2,7][i]:3,
+    shape:example?['round','round','bevel','bevel','flat','round','round','bevel'][i]:'flat',
+    edge:example?[2,6,2,3,1,3,2,1.5][i]:2
+  }));
+  return {parsed,project:{format:'relief-workshop',version:1,...defaults,title:title.slice(0,120),
+    example,source:parsed.source,skipped:parsed.skipped,layers}};
+}
+
+function readProject(p) {
+  if (p?.format!=='relief-workshop' || p.version!==1 || typeof p.source!=='string' || !Array.isArray(p.layers))
+    throw Error('Choose a Relief Workshop project JSON.');
+  const parsed=cleanSVG(p.source,true);
+  modelGrid(p,parsed.aspect);
+  if (parsed.leaves.length!==p.layers.length) throw Error('Project region count does not match.');
+  const layers=p.layers.map((l,i)=>{
+    if (typeof l?.name!=='string' || !validNumber(l.height,0,100) || !validNumber(l.edge,.25,100) ||
+        !['flat','bevel','round'].includes(l.shape) || typeof l.visible!=='boolean')
+      throw Error('Invalid region settings.');
+    return {name:l.name.slice(0,100),color:parsed.leaves[i].color,height:l.height,edge:l.edge,shape:l.shape,visible:l.visible};
+  });
+  return {parsed,project:{format:p.format,version:1,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
+    example:p.example===true,source:parsed.source,layers,skipped:parsed.skipped||p.skipped===true,
+    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution}};
+}
+
+function snapshot() {
+  // Exclude render caches and share the immutable source string between edits.
+  return {project:{...state,layers:state.layers.map(l=>({...l}))},parsed:art,index:selected};
+}
+function remember() {
+  undo.push(snapshot());
+  if (undo.length>32) undo.shift();
+  redo.length=0;
+}
+function persist() {
+  if (!$('autosave').checked) return;
+  try {
+    localStorage.setItem(storageKey,JSON.stringify(state));
+    $('backup').textContent='Saved in this browser';
+  } catch {
+    $('backup').textContent='Download a project to save';
   }
 }
-function canvasSize(c){const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);}return {w:c.width,h:c.height};}
-function draw3d(){
-  if(!scene.length||view!=='3d')return;
-  const c=$('preview'),{w,h}=canvasSize(c),ctx=c.getContext('2d');ctx.clearRect(0,0,w,h);
-  const cy=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),scale=Math.min(w/(state.width+physicalH),h/(.75*(state.width+physicalH)))*1.2*zoom;
-  function rotate(p){const x=p[0]-state.width/2,y=p[1]-physicalH/2,z=p[2]-state.base/2,a=x*cy-y*sn,b=x*sn+y*cy;return [a,b*cp-z*sp,b*sp+z*cp];}
-  const polys=scene.map(s=>{const v=s.t.map(rotate);return {v,depth:v.reduce((a,p)=>a+p[2],0)/3,n:s.n};}).sort((a,b)=>a.depth-b.depth);
-  for(const {v,n} of polys){const light=Math.max(.18,.40+.52*(n[0]*-.3+n[1]*.4+n[2]*.86)),r=Math.round(124*light+30),g=Math.round(184*light+25),b=Math.round(163*light+28);ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.beginPath();v.forEach((p,i)=>{const x=w/2+p[0]*scale,y=h/2-p[1]*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.65;ctx.stroke();}
+function install({project,parsed,index},save=true) {
+  state=project;
+  art=parsed;
+  selected=index??state.layers.length-1;
+  if (save) persist();
+  $('title').textContent=state.title;
+  $('origin').textContent=state.example?'Example':'SVG';
+  for (const k of sizes) $(k).value=state[k];
+  renderLayers();
+  update();
 }
-function draw2d(){
-  if(!field||view!=='2d')return;const c=$('artwork'),{w,h}=canvasSize(c),ctx=c.getContext('2d'),scale=Math.min((w-50)/state.width,(h-65)/physicalH),dw=state.width*scale,dh=physicalH*scale,left=(w-dw)/2,top=(h-dh)/2;
-  ctx.clearRect(0,0,w,h);const off=document.createElement('canvas');off.width=nx+1;off.height=ny+1;const oc=off.getContext('2d'),data=oc.createImageData(nx+1,ny+1);
-  for(let i=0;i<field.length;i++){
-    let region=-1;for(let j=0;j<state.layers.length;j++)if(state.layers[j].visible&&state.layers[j].mask[i])region=j;
-    const active=region===selected,level=field[i]-state.base;const color=active?[124,235,179]:region<0?[223,230,235]:[80+level*12,116+level*10,132+level*8];
-    data.data.set([...color.map(x=>Math.min(255,x)),255],i*4);
+function replaceProject(next) {
+  request++;
+  if (state) remember();
+  camera=initialView();
+  install(next);
+}
+function travel(from,to) {
+  if (!from.length) return;
+  request++;
+  to.push(snapshot());
+  install(from.pop());
+}
+$('undo').onclick=()=>travel(undo,redo);
+$('redo').onclick=()=>travel(redo,undo);
+document.addEventListener('keydown',e=>{
+  if (e.target.matches('input,select') || !(e.ctrlKey||e.metaKey) || e.key.toLowerCase()!=='z') return;
+  e.preventDefault();
+  (e.shiftKey?$('redo'):$('undo')).click();
+});
+
+function edit(object,key,value) {
+  if (object[key]===value) return;
+  remember();
+  object[key]=value;
+  persist();
+  updateControls();
+  update();
+}
+function updateControls() {
+  const layer=state.layers[selected];
+  $('selectedName').textContent=layer.name;
+  $('height').value=layer.height;
+  $('rise').max=Math.max(12,Math.ceil(layer.height));
+  $('rise').value=layer.height;
+  $('edge').value=layer.edge;
+  $('edgeRow').hidden=layer.shape==='flat';
+  $('profileHelp').textContent=!layer.visible?'Show this region to see it in the model.':
+    layer.shape==='flat'?'Set the height to 0 to recess this fill to the base.':
+    'The edge slopes inward. Narrow details may rise less than the chosen height.';
+  for (const b of profiles) b.setAttribute('aria-pressed',b.dataset.shape===layer.shape);
+  for (const row of $('layers').children) {
+    const i=Number(row.dataset.index), l=state.layers[i];
+    row.classList.toggle('selected',i===selected);
+    row.classList.toggle('off',!l.visible);
+    row.firstChild.setAttribute('aria-pressed',i===selected);
+    row.querySelector('.level').textContent=mm(l.height);
+    const eye=row.lastChild;
+    if (eye.getAttribute('aria-pressed')!==String(l.visible)) {
+      eye.replaceChildren(icon(l.visible?'eye':'off'));
+      eye.setAttribute('aria-pressed',l.visible);
+      eye.setAttribute('aria-label','Visibility of '+l.name);
+      eye.title=l.visible?'Hide region':'Show region';
+    }
   }
-  oc.putImageData(data,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,left,top,dw,dh);c.dataset.rect=JSON.stringify({left,top,dw,dh});
 }
-function draw(){view==='3d'?draw3d():draw2d();}
-let timer;
-function schedule(){clearTimeout(timer);timer=setTimeout(()=>update(),90);}
-async function update(){
-  const ticket=++generation;busy=true;$('export').disabled=true;status('Updating relief...');
-  try{if(!await rasterize(ticket)||ticket!==generation)return;field=makeField(state.layers,nx,ny,state.width,physicalH,state.base);buildScene();draw();const tallest=field.reduce((a,b)=>Math.max(a,b),0);$('physicalHeight').textContent=physicalH.toFixed(1)+' mm';$('dimensions').textContent=`${state.width.toFixed(1)} × ${physicalH.toFixed(1)} × ${tallest.toFixed(1)} mm`;$('sampling').textContent=`Sample spacing: ${Math.max(state.width/nx,physicalH/ny).toFixed(2)} mm. Finer detail increases STL size.`;status('Ready to export');}
-  catch(e){field=null;status(e.message);}
-  finally{if(ticket===generation){busy=false;$('export').disabled=!field;}}
+function selectRegion(i) {
+  selected=i;
+  updateControls();
+  const wrap=$('layers'), row=wrap.querySelector('.selected');
+  const diff=row.getBoundingClientRect().top-wrap.getBoundingClientRect().top;
+  if (diff<0 || diff+row.offsetHeight>wrap.clientHeight) wrap.scrollTop+=diff;
+  if (flat) draw();
+  else status('Selected '+state.layers[i].name);
 }
-function select(index){selected=index;renderLayers();const l=state.layers[index];$('selectedName').textContent=l.name;$('height').value=l.height;$('shape').value=l.shape;$('edge').value=l.edge;$('edge').disabled=l.shape==='flat';draw2d();}
-function renderLayers(){
-  const wrap=$('layers');wrap.replaceChildren();$('regionCount').textContent=state.layers.length+' shapes';
-  for(let i=state.layers.length-1;i>=0;i--){const l=state.layers[i],row=document.createElement('div');row.className='layer'+(selected===i?' selected':'');const box=document.createElement('input');box.type='checkbox';box.checked=l.visible;box.setAttribute('aria-label','Show '+l.name);box.onchange=()=>{l.visible=box.checked;schedule();};const b=document.createElement('button'),sw=document.createElement('span'),name=document.createElement('span');sw.className='swatch';sw.style.background=l.color;name.className='name';name.textContent=l.name;b.append(sw,name);b.onclick=()=>select(i);row.append(box,b);wrap.append(row);}
+function renderLayers() {
+  $('layers').replaceChildren();
+  $('regionCount').textContent=state.layers.length;
+  for (let i=state.layers.length-1;i>=0;i--) {
+    const l=state.layers[i],row=document.createElement('div');
+    row.className='layer';
+    row.dataset.index=i;
+    const button=document.createElement('button'),eye=document.createElement('button');
+    const swatch=document.createElement('span'),label=document.createElement('span'),level=document.createElement('span');
+    swatch.className='swatch';
+    swatch.style.backgroundColor=art.leaves[i].color;
+    label.className='name';
+    label.textContent=l.name;
+    level.className='level';
+    button.title=l.name;
+    button.append(swatch,label,level);
+    button.onclick=()=>selectRegion(i);
+    eye.onclick=()=>edit(l,'visible',!l.visible);
+    row.append(button,eye);
+    $('layers').append(row);
+  }
+  updateControls();
 }
-async function load(source,settings=null){
-  const parsed=cleanSVG(source);svg=parsed;aspect=parsed.aspect;state.source=new XMLSerializer().serializeToString(parsed.root);maskKey='';field=null;
-  state.layers=parsed.leaves.map((l,i)=>({name:l.name,color:l.color,height:[2,3,5,6,8,6.5][i%6],shape:i<2?'round':'flat',edge:3,visible:true}));
-  if(settings){state.width=settings.width;state.base=settings.base;state.margin=settings.margin;state.resolution=settings.resolution;state.layers.forEach((l,i)=>Object.assign(l,settings.layers[i]));}
-  for(const k of ['width','base','margin','resolution'])$(k).value=state[k];
-  select(state.layers.length-1);await update();
-  if(parsed.skipped)status('Some SVG features were skipped. Use plain filled paths.');
+for (const b of profiles) b.onclick=()=>edit(state.layers[selected],'shape',b.dataset.shape);
+for (const key of ['height','edge','rise']) $(key).onchange=()=>{
+  const value=$(key).valueAsNumber, min=key==='edge'?.25:0;
+  if (!validNumber(value,min,100)) {
+    notice('Enter a value from '+min+' to 100 mm.');
+    updateControls();
+    return;
+  }
+  edit(state.layers[selected],key==='rise'?'height':key,value);
+};
+$('rise').oninput=()=>{ $('height').value=$('rise').value; };
+for (const k of sizes) $(k).onchange=()=>{
+  const value=k==='resolution'?Number($(k).value):$(k).valueAsNumber;
+  try {
+    modelGrid({...state,[k]:value},art.aspect);
+    edit(state,k,value);
+  } catch (err) {
+    $(k).value=state[k];
+    notice(err.message);
+  }
+};
+
+function draw() {
+  cancelAnimationFrame(animation);
+  animation=requestAnimationFrame(()=>{
+    if (!model) return;
+    pick=drawModel($(flat?'artwork':'preview'),model,camera,selected,flat);
+  });
 }
-function download(data,type,name){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await load(await f.text());}catch(err){status(err.message);}e.target.value='';};
-$('demo').onclick=()=>load(demo);
-for(const id of ['height','edge'])$(id).onchange=()=>{const v=Number($(id).value),minimum=id==='edge'?.25:0;if(!Number.isFinite(v)||v<minimum||v>100){$(id).value=state.layers[selected][id];return;}state.layers[selected][id]=v;schedule();};
-$('shape').onchange=()=>{state.layers[selected].shape=$('shape').value;$('edge').disabled=$('shape').value==='flat';schedule();};
-for(const id of ['width','base','margin','resolution'])$(id).onchange=()=>{const value=Number($(id).value),next={...state,[id]:value};if(!Number.isFinite(value)||next.width<10||next.width>1000||next.base<.5||next.base>100||next.margin<0||next.margin>100||next.margin*2>=next.width||![128,256,384].includes(next.resolution)){status('Check dimensions. The border must be less than half the width.');$(id).value=state[id];return;}state[id]=value;schedule();};
-$('export').onclick=async()=>{if(busy)return;clearTimeout(timer);await update();if(!field)return;download(binarySTL(field,nx,ny,state.width,physicalH),'model/stl','relief.stl');status('STL exported in millimetres');};
-$('save').onclick=()=>{const project={format:'relief-workshop',version:1,width:state.width,base:state.base,margin:state.margin,resolution:state.resolution,source:state.source,layers:state.layers.map(({name,color,height,shape,edge,visible})=>({name,color,height,shape,edge,visible}))};download(JSON.stringify(project,null,2),'application/json','relief-project.json');status('Project saved');};
-$('project').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>3000000)throw Error('Project is too large.');const p=JSON.parse(await f.text());if(p.format!=='relief-workshop'||p.version!==1||typeof p.source!=='string'||!Array.isArray(p.layers))throw Error('Choose a Relief Workshop project.');if(!Number.isFinite(p.width)||p.width<10||p.width>1000||!Number.isFinite(p.base)||p.base<.5||p.base>100||!Number.isFinite(p.margin)||p.margin<0||p.margin>100||p.margin*2>=p.width||![128,256,384].includes(p.resolution))throw Error('Invalid project dimensions.');const parsed=cleanSVG(p.source);if(parsed.leaves.length!==p.layers.length)throw Error('Project region count does not match.');for(const l of p.layers)if(typeof l.name!=='string'||typeof l.color!=='string'||!Number.isFinite(l.height)||l.height<0||l.height>100||!Number.isFinite(l.edge)||l.edge<.25||l.edge>100||!['flat','bevel','round'].includes(l.shape)||typeof l.visible!=='boolean')throw Error('Invalid region settings.');await load(p.source,p);}catch(err){status(err.message);}e.target.value='';};
-function setView(v){view=v;$('preview').hidden=v!=='3d';$('artwork').hidden=v!=='2d';$('view3d').classList.toggle('active',v==='3d');$('view2d').classList.toggle('active',v==='2d');$('stagehelp').textContent=v==='3d'?'Drag to rotate · Scroll to zoom':'Click a filled region to select it';draw();}
-$('view3d').onclick=()=>setView('3d');$('view2d').onclick=()=>setView('2d');$('resetView').onclick=()=>{yaw=-.42;pitch=.79;zoom=1;draw();};
-let pointer=null;const canvas=$('preview');canvas.onpointerdown=e=>{pointer={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);};canvas.onpointermove=e=>{if(!pointer)return;yaw+=(e.clientX-pointer.x)*.008;pitch=Math.max(.12,Math.min(1.5,pitch+(e.clientY-pointer.y)*.008));pointer={x:e.clientX,y:e.clientY};requestAnimationFrame(draw3d);};canvas.onpointerup=canvas.onpointercancel=()=>pointer=null;canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));draw3d();};
-$('artwork').onclick=e=>{const c=$('artwork');if(!c.dataset.rect)return;const r=c.getBoundingClientRect(),{left,top,dw,dh}=JSON.parse(c.dataset.rect),x=Math.round(((e.clientX-r.left)*c.width/r.width-left)/dw*nx),y=Math.round(((e.clientY-r.top)*c.height/r.height-top)/dh*ny);if(x<0||y<0||x>nx||y>ny)return;for(let i=state.layers.length-1;i>=0;i--)if(state.layers[i].visible&&state.layers[i].mask[y*(nx+1)+x]){select(i);return;}};
-new ResizeObserver(()=>draw()).observe($('stage'));
-load(demo).catch(e=>status(e.message));
+async function update() {
+  const ticket=++revision;
+  $('undo').disabled=!undo.length;
+  $('redo').disabled=!redo.length;
+  $('export').disabled=true;
+  status('Building relief...');
+  model=pick=null;
+  notice();
+  try {
+    const grid=modelGrid(state,art.aspect);
+    const {width,height,nx,ny,pitch,bytes}=grid;
+    const key=[width,state.margin,nx,ny].join('/');
+    if (cached?.art!==art || cached.key!==key) {
+      const masks=await rasterize(art,grid,()=>ticket!==revision);
+      if (ticket!==revision) return;
+      cached={art,key,masks,distances:[]};
+    }
+    const layers=state.layers.map((l,i)=>{
+      const mask=cached.masks[i];
+      if (l.visible && l.shape!=='flat') cached.distances[i]??=distanceField(mask,nx+1,ny+1);
+      return {...l,mask,rgb:art.leaves[i].rgb,distance:cached.distances[i]};
+    });
+    const field=makeField(layers,nx,ny,width,height,state.base);
+    model=makePreview(grid,field,layers);
+    draw();
+    $('physicalHeight').textContent=mm(height);
+    $('dimensions').textContent=[width,height,model.top].map(n=>Number(n.toFixed(2))).join(' × ')+' mm';
+    $('sampling').textContent=pitch.toFixed(2)+' mm spacing · '+(bytes/1e6).toFixed(1)+' MB STL';
+    const warnings=[];
+    if (state.skipped) warnings.push('Some SVG styling or objects were skipped. Check the 2D artwork before export.');
+    const missing=layers.filter(l=>l.visible && !l.mask.includes(1));
+    if (missing.length) warnings.push(missing.length+' region(s) have no samples. Increase detail or simplify the SVG.');
+    if (model.top===Math.fround(state.base)) warnings.push('Only a flat base is visible. Check region heights and visibility.');
+    notice(warnings.join(' '));
+    $('export').disabled=false;
+    status('Ready to export');
+  } catch (e) {
+    if (ticket!==revision) return;
+    notice(e.message);
+    status('Could not build relief');
+    for (const id of ['preview','artwork']) $(id).getContext('2d').clearRect(0,0,$(id).width,$(id).height);
+  }
+}
+
+function download(data,type,name) {
+  const url=URL.createObjectURL(new Blob([data],{type})), link=document.createElement('a');
+  link.href=url;
+  const stem=state.title.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();
+  link.download=(stem || 'relief')+name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('export').onclick=()=>{
+  if (!model) return;
+  const {field,nx,ny,width,height}=model;
+  try {
+    download(binarySTL(field,nx,ny,width,height),'model/stl','.stl');
+    status('STL exported in millimetres');
+  } catch (err) { notice(err.message); }
+};
+$('save').onclick=()=>{
+  download(JSON.stringify(state,null,2),'application/json','-project.json');
+  status('Project downloaded');
+};
+$('import').onclick=()=>$('file').click();
+$('open').onclick=()=>$('project').click();
+$('demo').onclick=()=>replaceProject(projectFromSVG(demo,'Alpine lake',true));
+for (const id of ['file','project']) $(id).onchange=async e=>{
+  const file=e.target.files[0];
+  if (!file) return;
+  e.target.value='';
+  const current=++request;
+  try {
+    if (file.size>(id==='file'?2000000:10000000)) throw Error('File too large. Use an SVG under 2 MB or a project under 10 MB.');
+    const text=await file.text();
+    if (current!==request) return;
+    replaceProject(id==='file'?projectFromSVG(text,file.name.replace(/\.svg$/i,'')):readProject(JSON.parse(text)));
+  } catch (err) { notice(err instanceof SyntaxError?'Choose a valid project JSON.':err.message); }
+};
+
+function setView(isFlat) {
+  flat=isFlat;
+  $('preview').hidden=flat;
+  $('artwork').hidden=!flat;
+  $('view3d').setAttribute('aria-pressed',!flat);
+  $('view2d').setAttribute('aria-pressed',flat);
+  document.querySelector('.viewtools').hidden=flat;
+  $('stagehelp').textContent=flat?'Click a fill to select its region':'Click to select · Drag to rotate · Scroll to zoom';
+  pick=null;
+  draw();
+}
+$('view2d').onclick=()=>setView(true);
+$('view3d').onclick=()=>setView(false);
+$('resetView').onclick=()=>{camera=initialView(); draw();};
+function zoom(factor) {
+  camera.zoom=Math.min(4,Math.max(.4,camera.zoom*factor));
+  draw();
+}
+$('plus').onclick=()=>zoom(1.2);
+$('minus').onclick=()=>zoom(1/1.2);
+function rotate(x,y) {
+  camera.yaw+=x;
+  camera.tilt=Math.min(1.48,Math.max(0,camera.tilt+y));
+  draw();
+}
+const canvas=$('preview');
+canvas.onkeydown=e=>{
+  const vector={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
+  if (vector) { e.preventDefault(); rotate(...vector); }
+};
+canvas.onwheel=e=>{ e.preventDefault(); zoom(Math.exp(-e.deltaY*.001)); };
+canvas.onpointerdown=e=>{
+  drag={x:e.clientX,y:e.clientY,moved:false};
+  canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{
+  if (!drag) return;
+  const x=e.clientX-drag.x,y=e.clientY-drag.y;
+  if (!drag.moved && Math.hypot(x,y)<4) return;
+  drag={x:e.clientX,y:e.clientY,moved:true};
+  rotate(x*.008,y*.008);
+};
+function choose(e) {
+  const id=pick?.(e.clientX,e.clientY);
+  if (id>=0) selectRegion(id);
+}
+canvas.onpointerup=e=>{ if (drag && !drag.moved) choose(e); drag=null; };
+canvas.onpointercancel=()=>{drag=null;};
+$('artwork').onclick=choose;
+new ResizeObserver(draw).observe($('stage'));
+
+try {
+  backup=localStorage.getItem(storageKey);
+  $('recover').hidden=!backup;
+} catch { $('backup').textContent='Local storage unavailable'; }
+$('autosave').onchange=()=>{
+  if ($('autosave').checked) { persist(); return; }
+  try {
+    localStorage.removeItem(storageKey);
+    backup=null;
+    $('recover').hidden=true;
+    $('backup').textContent='Recovery off';
+    status('Local backup cleared');
+  } catch { notice('Storage is unavailable. Download a project to keep your work.'); }
+};
+$('recover').onclick=()=>{
+  try {
+    replaceProject(readProject(JSON.parse(backup)));
+    $('recover').hidden=true;
+  } catch { notice('Could not recover the last edit. Open a downloaded project.'); }
+};
+install(projectFromSVG(demo,'Alpine lake',true),false);
 
 })();
-</script></body></html>
+</script>
+</body>
+</html>

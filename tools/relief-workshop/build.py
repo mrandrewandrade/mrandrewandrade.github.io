@@ -1,20 +1,35 @@
-"""Build a self-contained offline HTML and a source archive."""
+"""Assemble the offline editor and deterministic, allowlisted source archive."""
 from pathlib import Path
 import re
 import zipfile
 
 root = Path(__file__).resolve().parent
-html = (root / 'index.html').read_text()
-css = (root / 'style.css').read_text()
-core = re.sub(r'\bexport (?=function)', '', (root / 'core.js').read_text())
-app = re.sub(r'^import .*?;\s*', '', (root / 'app.js').read_text(), count=1, flags=re.MULTILINE)
-standalone = html.replace('<link rel="stylesheet" href="style.css">', '<style>' + css + '</style>')
-standalone = standalone.replace('<script type="module" src="app.js"></script>', '<script>\n(()=>{\n' + core + '\n' + app + '\n})();\n</script>')
-# Optional navigation remains available when the offline file has no sibling assets.
-for name in ['source.zip', 'LICENSE', 'README.md']:
-    standalone = standalone.replace('href="' + name + '"', 'href="https://andrewandrade.ca/tools/relief-workshop/' + name + '"')
-(root / 'relief-workshop.html').write_text(standalone)
-with zipfile.ZipFile(root / 'source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
-    for path in sorted(root.rglob('*')):
-        if path.is_file() and path.name != 'source.zip' and '__pycache__' not in path.parts:
-            archive.write(path, path.relative_to(root).as_posix())
+modules = ['core.js', 'art.js', 'svg.js', 'preview.js', 'app.js']
+
+
+def read(name):
+    return (root / name).read_text(encoding='utf-8')
+
+
+def inline(name):
+    source = re.sub(r'^import .*?;\s*', '', read(name), flags=re.MULTILINE)
+    return re.sub(r'^export ', '', source, flags=re.MULTILINE)
+
+
+html = read('index.html').replace('<link rel="stylesheet" href="style.css">',
+                                  '<style>\n' + read('style.css') + '\n</style>')
+script = '\n'.join(inline(name) for name in modules)
+html = html.replace('<script type="module" src="app.js"></script>',
+                    '<script>\n(()=>{\n' + script + '\n})();\n</script>')
+for name in ['source.zip', 'LICENSE', 'README.md', 'relief-workshop.html']:
+    html = html.replace('href="' + name + '"',
+                        'href="https://andrewandrade.ca/tools/relief-workshop/' + name + '"')
+(root / 'relief-workshop.html').write_bytes(html.encode('utf-8'))
+
+sources = ['index.html', 'style.css', 'build.py', 'package.json', 'LICENSE', 'README.md',
+           'CODEX_HANDOFF.md', 'relief-workshop.html', 'tests/core.test.mjs', 'tests/workflow.py']
+with zipfile.ZipFile(root / 'source.zip', 'w') as archive:
+    for path in sorted(sources + modules):
+        info = zipfile.ZipInfo(path)
+        info.external_attr = 0o100644 << 16
+        archive.writestr(info, read(path).encode('utf-8'), compress_type=zipfile.ZIP_DEFLATED)
