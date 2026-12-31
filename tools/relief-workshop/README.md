@@ -1,8 +1,8 @@
-# LayerCarve by TechEd Commons
+# LayerCarve by TechEdu Commons
 
 **Turn layered artwork into 3D reliefs.**
 
-Import an SVG or transparent PNG layers, set heights and export a closed binary STL in a browser. The editor uses plain HTML, CSS and JavaScript. It works on GitHub Pages and as a standalone file. All modelling happens locally. There are no runtime dependencies, accounts or automatic uploads.
+Start with a photo, heightmap, SVG or transparent PNG layers. Set heights and export a closed binary STL in a browser. The editor uses plain HTML, CSS and JavaScript. It works on GitHub Pages and as a standalone file. All modelling happens locally. Only the optional AI depth estimator needs an external download. Your images stay on your device.
 
 Existing Relief Workshop links, recovery copies and saved project files remain compatible.
 
@@ -17,6 +17,25 @@ Open [LayerCarve](https://andrewandrade.ca/tools/relief-workshop/) or download [
 5. Choose surface detail and compare sample spacing with the smallest features. **Save project** downloads editable JSON including the artwork and unit preference. **Export STL** downloads geometry in millimetres. The completed export reports its dimensions.
 
 Use **Open project** to resume a downloaded project. The undo and redo buttons track up to 32 edits in the current session. If browser storage is available, **Recover last edit** restores one local backup after reloading. A new edit replaces that backup. On shared devices, download the JSON and uncheck **Keep a local recovery copy** to clear the backup and stop saving for this session. File-based storage can vary across browsers. Keep a separate copy of important work.
+
+## Experiment with depth
+
+Open [the scallop example](https://andrewandrade.ca/tools/relief-workshop/#scallop) or choose **Photo or heightmap** and **Try a scallop**. Drag the model and change its height. Try **Invert heights** to turn the raised shell into an impression.
+
+| Method | What to use | How it works |
+| --- | --- | --- |
+| Heightmap | A painted, scanned or rendered grayscale PNG | Black sits on the base. White reaches the selected height. With a 6 mm height setting, middle gray rises about 3 mm. |
+| Photo | One PNG or JPEG | Brightness sets height. A dark eyebrow or a shadow can become a groove. |
+| Four lights | Four matching photos of a stationary matte object | Lock the camera, focus and exposure. Move a single lamp left, right, above and below the lens at equal distances and 45° to the camera axis. The editor estimates slopes from opposite light pairs and combines them into a surface. Reflections, hard shadows and movement cause errors. |
+| AI depth | One photo with a clear subject | An existing monocular depth model estimates which surfaces are closer. Fine lettering may disappear. This gives relative depth. Choose the physical height yourself. |
+
+Use **Smoothing** to soften noise and **Contrast** to adjust the height range. For crisp letters, choose **Add SVG on top** with the same canvas proportions. You can also start with an SVG and fit a map behind it. Visible layers replace the heights underneath, so choose a high enough setting for raised text. One map can be combined with up to 160 SVG regions. Importing another map replaces it. PNG stacks use their own canvas.
+
+**Save heightmap PNG** flattens the preview to a 16-bit grayscale PNG at preview resolution, with black at the base and white at the highest point. Record the width and height range to reproduce the scale. **Save project** keeps the editable map and layers in a version 3 JSON file. A saved estimate reopens offline. Older projects still open.
+
+Use images under 24 MB each. Non-interlaced 16-bit grayscale PNGs retain their depth in Heightmap mode up to 4.2 megapixels. Other images use browser decoding and are scaled down if needed to 2,048 pixels on the long side, or 800 for Four lights. Try Fine or Carving detail for continuous surfaces. Very dense Precision exports can exceed the face limit.
+
+**AI depth** only requests files when you choose **Download and estimate**. A current browser with WebAssembly and Web Crypto downloads about 39 MB from Hugging Face and jsDelivr, subject to browser caching. The app checks the files against pinned SHA-256 digests and runs inference in a local worker. Other modes work entirely offline.
 
 ## First carving with Sienci CAMLab
 
@@ -42,7 +61,7 @@ Quick, Standard and Fine use 128, 256 and 384 intervals on the long side. Carvin
 
 ## Website style and checks
 
-Use the [TechEd Commons Technical palette](https://andrewandrade.ca/tech-edu-resources/brand-assets.html), the website colour accessibility contract and the student tutorial style guide. Keep instructions near the relevant controls. Use written states and visible keyboard focus. Interface colours are independent of the imported artwork and simulated wood.
+Use the [TechEdu Commons Technical palette](https://andrewandrade.ca/tech-edu-resources/brand-assets.html), the website colour accessibility contract and the student tutorial style guide. Keep instructions near the relevant controls. Use written states and visible keyboard focus. Interface colours are independent of the imported artwork and simulated wood.
 
 The editor is a separate static tool with one screen. Apply the Commons UX checks at 1440 × 900, 1280 × 800, 1024 × 768, 390 × 844 and 320 × 568 to both the hosted layout and standalone HTML. Check keyboard navigation, readable labels, overflow, artwork selection, warnings, saved projects and STL export. Inspect the screen captures before publishing.
 
@@ -54,11 +73,14 @@ The static site serves `index.html` and its relative modules. From this director
 - `svg.js` rebuilds supported SVG geometry and renders per-region masks. `preview.js` draws the depth-buffered model and maps clicks to regions.
 - `core.js` handles dimensions and rectangular grid export. `surface.js` estimates distances to antialiased boundaries, composes heights and builds compact closed solids.
 - `layers.js` handles PNG stacks and full-resolution export.
+- `depth.js` processes heightfields and reconstructs shape from light pairs. `map-io.js` reads and writes images and project data. `estimate.js` handles optional single-photo depth estimation.
 
 Run `npm test` with Node 22 for geometry and binary mesh checks. Run `python3 build.py` after edits. Commit both generated files, `relief-workshop.html` and `source.zip`. The archive includes source, tests, documentation and the MIT licence. Add new source files to the build list.
 
 For the optional browser test, install Python Playwright in a development environment, run `python3 -m playwright install chromium`, then run `python3 tests/workflow.py`. Set `BROWSER_CHANNEL=chrome` to use installed Chrome. The test checks the ZIP, serves a local Pages-style path and opens the offline file. It tests selection, transformed holes, overlay order, dimensions, project recovery, old projects, mobile layouts, external requests and the downloaded mesh. It does not contact CAMLab or operate hardware.
 
 ## Licence
+
+Optional downloads have separate licences. [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small) uses Apache 2.0 and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime/blob/v1.22.0/LICENSE) uses MIT. Neither is bundled.
 
 [MIT](LICENSE) covers the editor code. The unmodified Source Sans 3 variable font is © 2023 Adobe, with Reserved Font Name 'Source', and is distributed under the [SIL Open Font License 1.1](fonts/OFL-1.1.txt). The offline file embeds the font and its licence. The surrounding personal website keeps its existing licence. LayerCarve is independent of Sienci Labs.

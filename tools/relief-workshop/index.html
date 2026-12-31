@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FAF7F2">
-  <title>LayerCarve by TechEd Commons</title>
+  <title>LayerCarve by TechEdu Commons</title>
   <meta name="description" content="Turn layered artwork into 3D reliefs. Set layer heights in inches or millimetres and export a closed STL in your browser.">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -17,22 +17,43 @@
       <path fill="#11182F" d="M0 23 17 32 34 23V27L17 36 0 27Z"/>
     </svg>
     <div class="wordmark">
-      <div>LayerCarve <span>by <a href="https://andrewandrade.ca/tech-edu-resources/" target="_blank" rel="noopener noreferrer">TechEd Commons</a></span></div>
+      <div>LayerCarve <span>by <a href="https://andrewandrade.ca/tech-edu-resources/" target="_blank" rel="noopener noreferrer">TechEdu Commons</a></span></div>
       <p>Turn layered artwork into 3D reliefs.</p>
     </div>
   </div>
   <nav aria-label="Project">
     <button id="recover" hidden>Recover last edit</button>
-    <button id="demo">Load example</button>
+    <button id="demo">Alpine lake</button>
     <button id="open" data-icon="folder">Open project</button>
     <button id="save" data-icon="save">Save project</button>
     <button id="png" title="Choose one transparent PNG for each layer" data-icon="layers">PNG layers</button>
     <input id="pngFiles" type="file" accept=".png,image/png" multiple hidden>
     <button id="import" data-icon="upload" class="primary">Import SVG</button>
+    <button id="newMap" aria-haspopup="dialog" data-icon="art">Photo or heightmap</button>
     <input id="file" type="file" accept=".svg,image/svg+xml" hidden>
     <input id="project" type="file" accept=".json,application/json" hidden>
   </nav>
 </header>
+<dialog id="mapDialog" aria-labelledby="mapHeading">
+  <div class="row"><h2 id="mapHeading">Create a relief</h2><button id="closeMap" aria-label="Close">×</button></div>
+  <div class="mapChoices" role="group" aria-label="Image method">
+    <button data-method="Heightmap" aria-pressed="true">Heightmap</button>
+    <button data-method="Photo" aria-pressed="false">Photo</button>
+    <button data-method="Four lights" aria-pressed="false">Four lights</button>
+    <button data-method="AI depth" aria-pressed="false">AI depth</button>
+  </div>
+  <p id="methodHelp"></p>
+  <div id="inputPhotos"></div>
+  <label for="placement">Placement</label>
+  <select id="placement">
+    <option value="new">Start a new design</option>
+    <option value="below">Behind current layers</option>
+    <option value="above">In front of current layers</option>
+  </select>
+  <p class="hint" id="placeHint"></p>
+  <p id="processInfo" role="status"></p>
+  <div class="mapActions"><button id="tryShell">Try a scallop</button><button class="primary" id="processMap">Import heightmap</button></div>
+</dialog>
 <main>
   <div class="title">
     <div><h1 id="title">Alpine lake</h1><span id="origin">Example</span></div>
@@ -56,6 +77,16 @@
         <p id="group" class="hint" hidden></p>
         <label>Relief height <span class="unit"><input id="height" aria-describedby="profileHelp" type="number" min="0" max="100" step="0.25" aria-label="Relief height"><span class="suffix">mm</span></span></label>
         <input id="rise" type="range" min="0" max="12" step="0.25" aria-label="Adjust relief height">
+        <div id="mapControls" hidden>
+          <label for="smooth">Smoothing <output id="smoothValue"></output></label>
+          <input type="range" id="smooth" min="0" max="25" step="1">
+          <label for="contrast">Contrast <output id="contrastValue"></output></label>
+          <input type="range" id="contrast" min="20" max="300" step="5">
+          <label class="invert"><input id="invert" type="checkbox">Invert heights</label>
+          <p class="hint" id="toneHint"></p>
+          <button id="overlay" data-icon="layers">Add SVG on top</button>
+          <input type="file" id="overlayFile" hidden accept=".svg,image/svg+xml">
+        </div>
         <fieldset>
           <legend>Edge profile</legend>
           <div id="profiles">
@@ -116,7 +147,8 @@
         </select>
         <p id="sampling" class="hint"></p>
         <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
-        <p class="hint">Choose <strong>mm</strong> in CAMLab, even if you designed in inches.</p>
+        <button id="exportMap" data-icon="download" disabled>Save heightmap PNG</button>
+        <p class="hint">Import the STL in <strong>mm</strong>. The 16-bit PNG records the preview heights above the base.</p>
       </section>
       <section class="cam">
         <details class="prep">
@@ -133,7 +165,7 @@
             <li>Check that all three measurements match the exported size.</li>
             <li>Ask the operator to check the machine, wood, zero point, clamps and cutters.</li>
             <li>Set up roughing and finishing in CAMLab. Check clearances and preview the toolpaths before generating G-code.</li>
-            <li>Review with the operator before using gSender.</li>
+            <li>Verify the post-processor and simulate the program with your operator. Mach3 requires a compatible setup.</li>
           </ol>
         </details>
       </section>

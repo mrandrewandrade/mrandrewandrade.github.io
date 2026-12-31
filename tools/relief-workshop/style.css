@@ -1,4 +1,4 @@
-/* TechEd Commons technical palette. Wood and imported artwork keep their own colours. */
+/* TechEdu Commons technical palette. Wood and imported artwork keep their own colours. */
 @font-face {
   font-family:"Source Sans 3";
   src:url("fonts/SourceSans3-VariableFont_wght.ttf") format("truetype");
@@ -210,3 +210,32 @@ summary { color:var(--link);font-weight:600 }
   button[aria-pressed=true],.layer.selected { outline:2px solid Highlight;outline-offset:-3px }
 }
 @media(max-height:650px) { .preview { position:static } }
+#newMap { background:var(--ivory); color:var(--navy); font-weight:700 }
+dialog {
+  width:min(490px,94vw); max-height:92dvh; border:1px solid var(--stone);
+  background:var(--surface); color:var(--navy); border-radius:16px;
+  padding:clamp(16px,3vw,26px); box-shadow:0 24px 90px #11182f36
+}
+dialog::backdrop { background:#11182f70 }
+#mapHeading { font-size:23px }
+#closeMap { min-width:36px; padding:0; font-size:23px }
+.mapChoices,.mapActions { display:flex; gap:6px; flex-wrap:wrap; margin-top:18px }
+.mapChoices button { flex:1 0 auto; padding-inline:9px }
+.mapChoices button[aria-pressed=true] { background:var(--ink); color:white; border-color:var(--ink) }
+#methodHelp { margin:16px 0; line-height:1.5 }
+#inputPhotos { padding:12px; background:var(--page); border:1px dashed var(--stone); border-radius:10px }
+#inputPhotos label { margin:0; flex-wrap:wrap }
+#inputPhotos label+label { margin-top:10px }
+#inputPhotos input { max-width:100%; width:72%; font-size:14px }
+#inputPhotos input::file-selector-button { background:var(--ivory); color:var(--ink); padding:7px; border:1px solid var(--stone); border-radius:6px; cursor:pointer }
+.mapActions { justify-content:space-between }
+#processInfo { margin-top:10px; color:var(--warning); overflow-wrap:anywhere }
+#mapControls { border-block:1px solid var(--line); margin:8px 0; padding:0 0 12px }
+#mapControls .invert { justify-content:flex-start }
+#mapControls output { font-weight:500; color:var(--blue) }
+#overlay,#exportMap { margin-top:8px; width:100% }
+@media(max-width:460px) {
+  #inputPhotos input { width:100% }
+  .mapChoices button { flex-basis:45% }
+  .mapActions button { flex:auto }
+}

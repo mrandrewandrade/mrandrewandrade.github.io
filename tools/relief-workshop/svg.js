@@ -1,4 +1,5 @@
 // MIT License. Copyright (c) 2026 Andrew Andrade.
+import {sampleMap} from './depth.js';
 const NS = 'http://www.w3.org/2000/svg';
 const shapes = new Set(['path','rect','circle','ellipse','polygon','polyline']);
 const geometry = ['d','x','y','width','height','rx','ry','cx','cy','r','points','transform'];
@@ -116,8 +117,14 @@ export async function rasterize(art, {nx,ny,width,height,margin}, cancelled, con
   outer.setAttribute('height',ny+1);
   const masks = [];
   // One path and its ancestors per pass. Pixel centres coincide with STL vertices.
-  const nodes=art.root.querySelectorAll('[data-region]');
-  for (const index of order || nodes.keys()) {
+  const nodes=art.root?.querySelectorAll('[data-region]');
+  for (const index of order || art.leaves.keys()) {
+    if (art.leaves[index].map) {
+      const {tone,mask}=sampleMap(art.leaves[index].map,{nx,ny,width,height,margin});
+      if (consume) consume(mask,index,tone);
+      else masks.push({tone,mask});
+      continue;
+    }
     const leaf=nodes[index];
     let clone = leaf.cloneNode(false);
     clone.setAttribute('fill','none' === leaf.getAttribute('fill') ? 'none' : 'black');

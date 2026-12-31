@@ -5,7 +5,7 @@ import re
 import zipfile
 
 root = Path(__file__).resolve().parent
-modules = ['core.js', 'surface.js', 'layers.js', 'art.js', 'svg.js', 'preview.js', 'app.js']
+modules = ['core.js', 'depth.js', 'map-io.js', 'estimate.js', 'surface.js', 'layers.js', 'art.js', 'svg.js', 'preview.js', 'app.js']
 
 
 def read(name):
@@ -35,7 +35,7 @@ for name in ['source.zip', 'LICENSE', 'README.md', 'relief-workshop.html']:
 (root / 'relief-workshop.html').write_bytes(html.encode('utf-8'))
 
 sources = [font, licence, 'index.html', 'style.css', 'build.py', 'package.json', 'LICENSE', 'README.md',
-           'CODEX_HANDOFF.md', 'relief-workshop.html', 'tests/core.test.mjs', 'tests/workflow.py']
+           'CODEX_HANDOFF.md', 'relief-workshop.html', 'tests/core.test.mjs', 'tests/depth.test.mjs', 'tests/workflow.py']
 with zipfile.ZipFile(root / 'source.zip', 'w') as archive:
     for path in sorted(sources + modules):
         info = zipfile.ZipInfo(path)

@@ -1,4 +1,5 @@
 // MIT License. Copyright (c) 2026 Andrew Andrade.
+import {tuneMap} from './depth.js';
 // Locate the boundary between sample centres using coverage and the local normal.
 // Propagate the nearest point, rather than counting orthogonal and diagonal steps.
 export function edgeDistances(alpha, w, h, limit) {
@@ -44,8 +45,9 @@ export function edgeDistances(alpha, w, h, limit) {
   return dist;
 }
 
-export function paintLayer(z,grid,base,layer,alpha) {
+export function paintLayer(z,grid,base,layer,alpha,tone) {
   const {nx,ny,width,height}=grid, pitch=Math.min(width/nx,height/ny);
+  const map=tone?tuneMap(tone,alpha,layer,nx+1):null;
   const reach=layer.edge/pitch, target=base+layer.height;
   const distances=layer.shape==='flat'?null:edgeDistances(alpha,nx+1,ny+1,reach);
   for (let i=0;i<z.length;i++) {
@@ -58,8 +60,10 @@ export function paintLayer(z,grid,base,layer,alpha) {
       t=(b*b-a*a)/(2*reach)+Math.max(0,Math.min(1,d+.5-reach));
       if (layer.shape==='round') t=Math.sqrt(Math.max(0,t*(2-t)));
     }
-    z[i]+=(target-z[i])*t;
+    const level=map?base+layer.height*map[i]:target;
+    z[i]+=(level-z[i])*t;
   }
+  return map;
 }
 
 // A solid outline must be a single interval on each column. No hidden bridges
@@ -135,7 +139,7 @@ export function compactSTL(z,grid,bounds) {
     if (count>6000000) throw Error('Over six million triangles. Choose a lower detail level.');
   }
   const buffer=new ArrayBuffer(84+count*50), data=new DataView(buffer);
-  new Uint8Array(buffer,0,80).set(new TextEncoder().encode('LayerCarve by TechEd Commons | millimetres | model only'));
+  new Uint8Array(buffer,0,80).set(new TextEncoder().encode('LayerCarve by TechEdu Commons | millimetres | model only'));
   data.setUint32(80,count,true);
   let pos=84;
   function write(a,b,c) {

@@ -5,6 +5,9 @@ import {pngStack,pngBox,exportSurface} from './layers.js';
 import {cleanSVG,rasterize} from './svg.js';
 import {makePreview,drawModel} from './preview.js';
 import {demo,icons} from './art.js';
+import {fourLights,shellMap} from './depth.js';
+import {packMap,unpackMap,readPhoto,depthPNG} from './map-io.js';
+import {estimateDepth} from './estimate.js';
 
 const $ = id => document.getElementById(id);
 const sizes = ['width','base','margin','resolution'];
@@ -78,9 +81,14 @@ function projectFromSVG(source,title,example=false,stack=null) {
 }
 
 function readProject(p) {
-  if (p?.format!=='relief-workshop' || ![1,2].includes(p.version) || typeof p.source!=='string' || !Array.isArray(p.layers))
+  if (p?.format!=='relief-workshop' || ![1,2,3].includes(p.version) || typeof p.source!=='string' || !Array.isArray(p.layers))
     throw Error('Choose a LayerCarve project file (.json).');
-  const parsed=cleanSVG(p.source,true);
+  const map=p.version===3?unpackMap(p.map):null;
+  const parsed=map&&!p.source?{leaves:[],aspect:map.h/map.w,source:''}:cleanSVG(p.source,true);
+  if(map) {
+    if(p.pngs!==undefined) throw Error('Use SVG layers with a heightmap.');
+    parsed.leaves.push({map,color:'#59697f',rgb:[89,105,127]});
+  }
   if (p.pngs!==undefined) {
     if (!Array.isArray(p.pngs)||p.pngs.length!==parsed.leaves.length) throw Error('Invalid image layer count.');
     let size;
@@ -104,9 +112,15 @@ function readProject(p) {
     const index=p.version===1?i:l.index;
     if (!Number.isInteger(index)||!parsed.leaves[index]||indices.has(index)) throw Error('Invalid layer order.');
     indices.add(index);
-    return {index,name:l.name.slice(0,100),color:parsed.leaves[index].color,height:l.height,edge:l.edge,shape:l.shape,visible:l.visible};
+    const settings={index,name:l.name.slice(0,100),color:parsed.leaves[index].color,height:l.height,edge:l.edge,shape:l.shape,visible:l.visible};
+    if(parsed.leaves[index].map) {
+      if(!validNumber(l.contrast,20,300)||!Number.isInteger(l.smooth)||l.smooth<0||l.smooth>25||typeof l.invert!=='boolean')
+        throw Error('Invalid heightmap settings.');
+      Object.assign(settings,{smooth:l.smooth,contrast:l.contrast,invert:l.invert});
+    }
+    return settings;
   });
-  return {parsed,project:{format:p.format,version:2,units:p.units==='in'?'in':'mm',outline:p.outline===true,pngs:p.pngs,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
+  return {parsed,project:{format:p.format,version:map?3:2,map:map?{w:map.w,h:map.h,data:p.map.data,mode:p.map.mode}:undefined,units:p.units==='in'?'in':'mm',outline:p.outline===true,pngs:p.pngs,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
     example:p.example===true,source:parsed.source,layers,skipped:parsed.skipped||p.skipped===true,
     width:p.width,base:p.base,margin:p.margin,resolution:p.resolution}};
 }
@@ -135,7 +149,7 @@ function install({project,parsed,index},save=true) {
   selected=index??state.layers.length-1;
   if (save) persist();
   $('title').textContent=state.title;
-  $('origin').textContent=state.example?'Example':state.pngs?'PNG':'SVG';
+  $('origin').textContent=state.map?state.map.mode:state.example?'Example':state.pngs?'PNG':'SVG';
   $('search').value='';
   fillInputs();
   renderLayers();
@@ -176,6 +190,14 @@ function updateControls() {
   $('up').disabled=selected===state.layers.length-1;
   $('down').disabled=selected===0;
   const group=layerArt(layer).group;
+  $('mapControls').hidden=!layerArt(layer).map;
+  if(layerArt(layer).map) {
+    for(const key of ['smooth','contrast']) $(key).value=layer[key];
+    $('invert').checked=layer.invert;
+    $('overlay').hidden=!!state.source;
+    $('toneHint').textContent=(layer.invert?'Black is high.':'White is high.')+' Relief height sets the full range. Check the tones in 2D artwork.';
+    mapLabels();
+  }
   $('group').hidden=!group;
   $('group').textContent=group?'Group · '+group:'';
   const members=group?state.layers.filter(l=>layerArt(l).groupNode===layerArt(layer).groupNode).length:0;
@@ -321,6 +343,7 @@ async function update() {
   $('undo').disabled=!undo.length;
   $('redo').disabled=!redo.length;
   $('export').disabled=true;
+  $('exportMap').disabled=true;
   status('Building relief...');
   model=pick=null;
   notice();
@@ -335,13 +358,16 @@ async function update() {
       if (ticket!==revision) return;
       cached={art,key,masks};
     }
-    const layers=state.layers.map(l=>({...l,mask:cached.masks[l.index],rgb:layerArt(l).rgb}));
+    const layers=state.layers.map(l=>{
+      const data=cached.masks[l.index];
+      return {...l,mask:data.mask||data,tone:data.tone,rgb:layerArt(l).rgb};
+    });
     if (state.outline) {
       if (!layers[0].visible) throw Error('Show the bottom layer to use its outline.');
       grid.bounds=outlineBounds(layers[0].mask,nx,ny);
     }
     const field=new Float32Array((nx+1)*(ny+1)).fill(state.base);
-    for (const layer of layers) if (layer.visible) paintLayer(field,grid,state.base,layer,layer.mask);
+    for (const layer of layers) if (layer.visible) layer.tone=paintLayer(field,grid,state.base,layer,layer.mask,layer.tone);
     if (ticket!==revision) return;
     model=makePreview(grid,field,layers);
     draw();
@@ -359,6 +385,7 @@ async function update() {
     if (model.top===Math.fround(state.base)) warnings.push('Only the base is visible. Check the layer heights and hidden layers.');
     notice(warnings.join(' '));
     $('export').disabled=false;
+    $('exportMap').disabled=false;
     status('Ready to export');
   } catch (e) {
     if (ticket!==revision) return;
@@ -432,6 +459,147 @@ for (const id of ['file','project']) $(id).onchange=async e=>{
   } catch (err) { notice(err instanceof SyntaxError?'Choose a valid project JSON.':err.message); }
 };
 
+// Each project has one continuous field plus any number of vector regions.
+function mapLabels() {
+  $('smoothValue').textContent=Number($('smooth').value)/10+'%';
+  $('contrastValue').textContent=$('contrast').value+'%';
+}
+for(const key of ['smooth','contrast']) {
+  $(key).oninput=mapLabels;
+  $(key).onchange=()=>edit(state.layers[selected],key,Number($(key).value));
+}
+$('invert').onchange=()=>edit(state.layers[selected],'invert',$('invert').checked);
+$('exportMap').onclick=async()=>{
+  if(!model) return;
+  const {field,nx,ny,top}=model,range=top-state.base,ticket=revision;
+  try {
+    const png=await depthPNG(field,nx+1,ny+1,state.base,range);
+    if(ticket===revision) {
+      download(png,'image/png','-heightmap.png');
+      status('Heightmap saved · black = base · white = +'+measure(range));
+    }
+  } catch(e) {notice(e.message);}
+};
+
+const modal=$('mapDialog');
+const methods={
+  Heightmap:'Use a grayscale PNG. Black stays on the base, white reaches your chosen height. For smooth gradients, try a 16-bit grayscale PNG.',
+  Photo:'Turn light areas into raised details and dark areas into recesses. This uses brightness, including shadows. Try a high-contrast photo.',
+  'Four lights':'Keep the camera, subject and exposure fixed. Take four photos of a matte object. Move one lamp left, right, above and below the lens at 45° to the camera axis. Use matching distances. This estimates shape without AI.',
+  'AI depth':'Estimate relative depth from one photo with Depth Anything V2 Small. Downloads about 39 MB from Hugging Face and jsDelivr on first use. The photo stays on this device. Estimates can be inaccurate.'
+};
+let method,activeJob;
+function setMethod(value) {
+  method=value;
+  for(const b of document.querySelectorAll('[data-method]')) b.setAttribute('aria-pressed',b.dataset.method===method);
+  $('methodHelp').textContent=methods[method];
+  $('processInfo').textContent='';
+  $('inputPhotos').replaceChildren();
+  const labels=method==='Four lights'?['Left','Right','Above','Below']:['Image'];
+  for(const label of labels) {
+    const row=document.createElement('label'),input=document.createElement('input');
+    input.type='file';
+    input.accept='image/png,image/jpeg';
+    row.append(label,input);
+    $('inputPhotos').append(row);
+  }
+  $('processMap').textContent=({'AI depth':'Download and estimate','Four lights':'Estimate shape','Photo':'Use brightness'})[method]||'Import heightmap';
+}
+for(const button of document.querySelectorAll('[data-method]')) button.onclick=()=>setMethod(button.dataset.method);
+$('newMap').onclick=()=>{
+  setMethod('Heightmap');
+  $('placement').value='new';
+  $('placement').disabled=!!state.pngs;
+  $('placement').onchange();
+  modal.showModal();
+};
+$('placement').onchange=()=>{
+  $('placeHint').textContent=state.pngs?'PNG stacks use a separate canvas. Importing starts a new design.':
+    $('placement').value==='new'?'You can undo to return to this design.':
+    (state.map?'Replaces your current map. ':'')+'The image fits inside the artwork without stretching. Move layers to change which one covers the other.';
+};
+function createMap(raw,mode,title,place,initial=false) {
+  const map=packMap(raw,mode);
+  const project=place==='new'?{format:'relief-workshop',...defaults,units:state?.units||'mm',
+    margin:0,source:'',title,layers:[],resolution:384}:{
+    ...state,layers:state.layers.filter(l=>!layerArt(l).map),example:false};
+  const layer={index:project.layers.length,name:title,visible:true,height:mode==='Scallop'?12:6,shape:'flat',edge:2,
+    invert:false,smooth:mode==='Photo'?5:mode==='AI depth'?3:0,contrast:100};
+  const index=place==='below'?0:project.layers.length;
+  project.layers.splice(index,0,layer);
+  const next={...readProject({...project,version:3,map}),index};
+  if(initial) install(next,false);
+  else replaceProject(next);
+  setView(false);
+}
+function setBusy(busy) {
+  for(const el of modal.querySelectorAll('button:not(#closeMap),input,select')) el.disabled=busy;
+  $('placement').disabled=busy||!!state.pngs;
+  $('closeMap').textContent=busy?'Cancel':'×';
+}
+$('closeMap').onclick=()=>modal.close();
+modal.onclose=()=>{
+  activeJob?.abort();
+  activeJob=null;
+  setBusy(false);
+  $('inputPhotos').replaceChildren();
+};
+$('tryShell').onclick=()=>{
+  createMap(shellMap(),'Scallop','Scallop shell',$('placement').value);
+  modal.close();
+};
+$('processMap').onclick=async()=>{
+  const files=Array.from($('inputPhotos').querySelectorAll('input'),el=>el.files[0]);
+  if(files.some(f=>!f)){
+    $('processInfo').textContent='Choose '+(files.length>1?'all four photos.':'a PNG or JPEG.');
+    return;
+  }
+  const job=activeJob=new AbortController();
+  const ticket=++request;
+  setBusy(true);
+  $('processInfo').textContent='Reading image data…';
+  try {
+    let raw=await readPhoto(files[0],method);
+    if(method==='Four lights'){
+      const frames=[raw.values];
+      for(const f of files.slice(1)){
+        const frame=await readPhoto(f,method);
+        if(frame.w!==raw.w||frame.h!==raw.h) throw Error('Use four photos with matching dimensions.');
+        frames.push(frame.values);
+      }
+      raw.values=fourLights(frames,raw.w,raw.h);
+    } else if(method==='AI depth'){
+      $('processInfo').textContent='Loading and checking model files…';
+      raw=await estimateDepth(raw.canvas,job.signal,()=>$('processInfo').textContent='Estimating depth on this device…');
+    }
+    if(!job.signal.aborted&&ticket===request&&modal.open){
+      createMap(raw,method,files[0].name.replace(/\.[^.]+$/,'')||method,$('placement').value);
+      modal.close();
+    }
+  } catch(e) {
+    if(!job.signal.aborted) $('processInfo').textContent=method==='AI depth'?'Could not estimate depth. Try Photo for offline use. '+e.message:e.message;
+  } finally { if(activeJob===job) setBusy(false); }
+};
+$('overlay').onclick=()=>$('overlayFile').click();
+$('overlayFile').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file) return;
+  const ticket=++request;
+  try {
+    if(file.size>2000000) throw Error('Choose an SVG under 2 MB.');
+    const source=await file.text();
+    if(ticket!==request) return;
+    const next=projectFromSVG(source,state.title);
+    const {map}=state;
+    if(Math.abs(next.parsed.aspect/(map.h/map.w)-1)>.01)
+      throw Error('Use the same canvas proportions as the heightmap. You can also start with the SVG and fit a heightmap behind it.');
+    const layers=next.project.layers;
+    layers.unshift({...state.layers[0],index:layers.length});
+    replaceProject(readProject({...state,source:next.project.source,layers,skipped:next.project.skipped}));
+  } catch(e) {notice(e.message);}
+};
+
 function setView(isFlat) {
   flat=isFlat;
   $('preview').hidden=flat;
@@ -503,4 +671,5 @@ $('recover').onclick=()=>{
     $('recover').hidden=true;
   } catch { notice('Could not recover the last edit. Open a downloaded project.'); }
 };
-install(projectFromSVG(demo,'Alpine lake',true),false);
+if(location.hash==='#scallop') createMap(shellMap(),'Scallop','Scallop shell','new',true);
+else install(projectFromSVG(demo,'Alpine lake',true),false);

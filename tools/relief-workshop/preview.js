@@ -28,7 +28,7 @@ export function makePreview(grid, field, layers) {
     }
     occlusion[i]=shadow*.084;
   }
-  return {...grid,field,owners,palette,occlusion,dx,dy,top:field.reduce((a,b)=>Math.max(a,b),0)};
+  return {...grid,field,owners,palette,occlusion,tones:layers.map(l=>l.tone),dx,dy,top:field.reduce((a,b)=>Math.max(a,b),0)};
 }
 
 export function drawModel(canvas, model, camera, selection, flat) {
@@ -75,6 +75,9 @@ export function drawModel(canvas, model, camera, selection, flat) {
       if (flat) {
         if (id<0) {
           pixels[k]=251; pixels[k+1]=250; pixels[k+2]=243;
+        } else if (model.tones[id]) {
+          const tone=model.tones[id];
+          pixels[k]=pixels[k+1]=pixels[k+2]=255*(A*tone[a]+B*tone[b]+C*tone[c]);
         } else {
           pixels.set(model.palette[id],k);
         }

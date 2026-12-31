@@ -65,8 +65,8 @@ def ready(page):
 def check_appearance(page):
     """Apply the Commons UX viewport and colour checks to the editor."""
     original = page.viewport_size
-    expect(page).to_have_title('LayerCarve by TechEd Commons')
-    expect(page.locator('.brand a')).to_have_text('TechEd Commons')
+    expect(page).to_have_title('LayerCarve by TechEdu Commons')
+    expect(page.locator('.brand a')).to_have_text('TechEdu Commons')
     expect(page.locator('.brand p')).to_have_text('Turn layered artwork into 3D reliefs.')
     page.evaluate('document.fonts.ready')
     assert page.evaluate("""()=>Array.from(document.fonts).some(
@@ -149,7 +149,7 @@ def workflow(browser, url):
     page.locator('#undo').click()
     ready(page)
     stl = download(page, 'export')
-    assert stl.startswith(b'LayerCarve by TechEd Commons | millimetres')
+    assert stl.startswith(b'LayerCarve by TechEdu Commons | millimetres')
     verify_mesh(stl)
     project = download(page, 'save')
     saved = json.loads(project)
@@ -183,13 +183,98 @@ def workflow(browser, url):
     expect(page.locator('#dimensions')).to_have_text('100 × 50 × 5 mm')
     assert download(page, 'export')
     layer_workflow(page)
+    depth_workflow(page)
     page.locator('#autosave').uncheck()
     page.reload()
     ready(page)
     expect(page.locator('#recover')).to_be_hidden()
+    page.goto(url + '#scallop')
+    page.reload()
+    expect(page.locator('#origin')).to_have_text('Scallop')
+    ready(page)
     assert not errors and not external, (errors, external)
     page.close()
     print('Passed', url)
+
+
+def depth_workflow(page):
+    page.set_viewport_size({'width': 320, 'height': 600})
+    page.locator('#newMap').click()
+    for mode in ['Photo', 'Four lights', 'AI depth', 'Heightmap']:
+        page.locator(f'[data-method="{mode}"]').click()
+        assert page.locator('#mapDialog').evaluate('e=>e.scrollWidth<=e.clientWidth')
+    page.locator('#tryShell').click()
+    expect(page.locator('#origin')).to_have_text('Scallop')
+    ready(page)
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.set_viewport_size({'width': 1366, 'height': 860})
+    page.locator('#resolution').select_option('128')
+    ready(page)
+    png = download(page, 'exportMap')
+    assert png[24:26] == bytes([16, 0])
+    page.locator('#newMap').click()
+    image = dict(name='shell.png', mimeType='image/png', buffer=png)
+    page.locator('#inputPhotos input').set_input_files(image)
+    page.locator('#processMap').click()
+    expect(page.locator('#origin')).to_have_text('Heightmap')
+    ready(page)
+    page.locator('#invert').check()
+    page.locator('#smooth').press('ArrowRight')
+    page.locator('#contrast').press('ArrowRight')
+    page.locator('#resolution').select_option('128')
+    ready(page)
+    page.locator('#overlayFile').set_input_files(dict(name='letter.svg', mimeType='image/svg+xml', buffer=
+        b'<svg viewBox="0 0 129 109"><rect id="Bar" x="32" y="40" width="60" height="25"/></svg>'))
+    expect(page.locator('#regionCount')).to_have_text('2')
+    ready(page)
+    project = download(page, 'save')
+    data = json.loads(project)
+    assert data['version']==3 and data['layers'][0]['invert']
+    assert data['layers'][0]['smooth']==1 and data['layers'][0]['contrast']==105
+    stl = download(page, 'export')
+    edges = Counter()
+    for f in struct.iter_unpack('<12fH', stl[84:]):
+        a,b,c = f[3:6], f[6:9], f[9:12]
+        for pair in [(a,b),(b,c),(c,a)]:
+            edges[pair] += 1
+    assert edges and all(n == edges[b,a] == 1 for (a,b),n in edges.items())
+    page.locator('#demo').click()
+    page.locator('#project').set_input_files(dict(name='mixed.json',mimeType='application/json',buffer=project))
+    expect(page.locator('#origin')).to_have_text('Heightmap')
+    ready(page)
+    assert download(page,'export')==stl
+    page.locator('#resolution').select_option('1600')
+    ready(page)
+    high=download(page,'export')
+    assert len(high)==84+50*struct.unpack_from('<I',high,80)[0] and len(high)>len(stl)
+    page.locator('#demo').click()
+    page.locator('#newMap').click()
+    page.locator('[data-method="Photo"]').click()
+    page.locator('#placement').select_option('below')
+    page.locator('#inputPhotos input').set_input_files(image)
+    page.locator('#processMap').click()
+    expect(page.locator('#origin')).to_have_text('Photo')
+    expect(page.locator('#regionCount')).to_have_text('9')
+    ready(page)
+    page.locator('#newMap').click()
+    page.locator('[data-method="Four lights"]').click()
+    for i,el in enumerate(page.locator('#inputPhotos input').all()):
+        raw=page.evaluate("""i=>{
+          const c=document.createElement('canvas');
+          c.width=c.height=64;
+          const g=c.getContext('2d');
+          const fill=g.createLinearGradient(0,0,i<2?64:0,i<2?0:64);
+          fill.addColorStop(0,i%2?'#555':'#ddd');
+          fill.addColorStop(1,i%2?'#ddd':'#555');
+          g.fillStyle=fill;
+          g.fillRect(0,0,64,64);
+          return c.toDataURL().split(',')[1];
+        }""", i)
+        el.set_input_files(dict(name='lit.png',mimeType='image/png',buffer=base64.b64decode(raw)))
+    page.locator('#processMap').click()
+    expect(page.locator('#origin')).to_have_text('Four lights')
+    ready(page)
+    assert json.loads(download(page,'save'))['map']['w']==64
 
 
 def layer_workflow(page):
@@ -219,7 +304,7 @@ def layer_workflow(page):
     page.locator('#resolution').select_option('1600')
     ready(page)
     data = download(page, 'export')
-    assert data.startswith(b'LayerCarve by TechEd Commons | millimetres')
+    assert data.startswith(b'LayerCarve by TechEdu Commons | millimetres')
     assert len(data) == 84 + struct.unpack_from('<I', data, 80)[0]*50
     expect(page.locator('#status')).to_contain_text('508 × 254 × 19.05 mm')
     page.locator('#inch').click()

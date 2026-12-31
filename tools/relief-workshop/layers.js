@@ -47,12 +47,12 @@ export async function exportSurface(art,state,grid,cancelled,progress) {
   const visible=state.layers.filter(l=>l.visible);
   const order=visible.map(l=>l.index);
   let bounds,done=0;
-  await rasterize(art,grid,cancelled,(alpha,index)=>{
+  await rasterize(art,grid,cancelled,(alpha,index,tone)=>{
     const layer=visible[done];
     if (index!==layer.index) throw Error('Layer order changed during export.');
     if (state.outline && !done) bounds=outlineBounds(alpha,grid.nx,grid.ny);
     if (!alpha.some(a=>a>=128)) throw Error('No samples in '+layer.name+'. Enlarge it or hide this layer.');
-    paintLayer(z,grid,state.base,layer,alpha);
+    paintLayer(z,grid,state.base,layer,alpha,tone);
     progress(++done,order.length);
   },order);
   if (cancelled()) return;
