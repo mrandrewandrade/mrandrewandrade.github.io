@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8f6">
+  <meta name="theme-color" content="#FAF7F2">
   <title>Relief Workshop</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -11,8 +11,9 @@
 <header>
   <div class="brand">
     <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
-      <path fill="#16795f" d="M17 1 34 10 17 19 0 10Z M0 14 17 23 34 14V20L17 29 0 20Z"/>
-      <path fill="#123f36" d="M0 23 17 32 34 23V27L17 36 0 27Z"/>
+      <path fill="#3D5F87" d="M17 1 34 10 17 19 0 10Z"/>
+      <path fill="#AC7652" d="M0 14 17 23 34 14V20L17 29 0 20Z"/>
+      <path fill="#11182F" d="M0 23 17 32 34 23V27L17 36 0 27Z"/>
     </svg>
     Relief Workshop
   </div>
@@ -21,7 +22,7 @@
     <button id="demo">Load example</button>
     <button id="open" data-icon="folder">Open project</button>
     <button id="save" data-icon="save">Save project</button>
-    <button id="png" data-icon="layers">PNG layers</button>
+    <button id="png" title="Choose one transparent PNG for each layer" data-icon="layers">PNG layers</button>
     <input id="pngFiles" type="file" accept=".png,image/png" multiple hidden>
     <button id="import" data-icon="upload" class="primary">Import SVG</button>
     <input id="file" type="file" accept=".svg,image/svg+xml" hidden>
@@ -39,17 +40,17 @@
   </div>
   <p id="notice" role="alert" hidden></p>
   <div class="workspace">
-    <aside class="regions">
+    <aside class="regions" aria-label="Layers">
       <h2 data-icon="layers">Layers <span id="regionCount"></span></h2>
       <div class="filter"><input id="search" type="search" placeholder="Find a layer" aria-label="Find a layer"></div>
-      <div id="layers" aria-label="Artwork regions"></div>
+      <div id="layers" role="group" aria-label="Artwork regions"></div>
       <section class="edit">
         <div class="layerTitle"><h3 id="selectedName"></h3>
           <button id="up" aria-label="Move layer up" title="Bring forward">↑</button>
           <button id="down" aria-label="Move layer down" title="Send backward">↓</button>
         </div>
         <p id="group" class="hint" hidden></p>
-        <label>Relief height <span class="unit"><input id="height" type="number" min="0" max="100" step="0.25" aria-label="Relief height"><span class="suffix">mm</span></span></label>
+        <label>Relief height <span class="unit"><input id="height" aria-describedby="profileHelp" type="number" min="0" max="100" step="0.25" aria-label="Relief height"><span class="suffix">mm</span></span></label>
         <input id="rise" type="range" min="0" max="12" step="0.25" aria-label="Adjust relief height">
         <fieldset>
           <legend>Edge profile</legend>
@@ -79,14 +80,14 @@
           <button id="plus" aria-label="Zoom in" title="Zoom in" data-icon="plus"></button>
           <button id="resetView" aria-label="Fit model" title="Fit model" data-icon="fit"></button>
         </div>
-        <p id="stagehelp">Click to select · Drag to rotate · Scroll to zoom</p>
+        <p id="stagehelp">Select a layer · Drag to rotate · Scroll to zoom</p>
       </div>
-      <div class="info"><strong id="dimensions"></strong><span id="status" role="status">Preparing example...</span></div>
+      <div class="info"><strong id="dimensions"></strong><span id="status" aria-atomic="true" role="status">Preparing example...</span></div>
     </section>
-    <aside class="settings">
+    <aside class="settings" aria-label="Model and export">
       <section>
         <div class="sizeTitle"><h2 data-icon="size">Model size</h2>
-          <div class="units" aria-label="Editing units">
+          <div class="units" role="group" aria-label="Editing units">
             <button id="mm" aria-pressed="true" title="Millimetres">mm</button>
             <button id="inch" aria-pressed="false" title="Inches">in</button>
           </div>
@@ -111,21 +112,22 @@
         </select>
         <p id="sampling" class="hint"></p>
         <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
-        <p class="hint">STL uses millimetres. Select mm in CAM, even when designing in inches.</p>
+        <p class="hint">Choose <strong>mm</strong> in CAMLab, even if you designed in inches.</p>
       </section>
       <section class="cam">
         <details class="prep">
           <summary>Preparing artwork</summary>
-          <p>Export named, filled SVG shapes with outlined text. Use a named group to edit several pieces together.</p>
-          <p>For Photoshop or Photopea, export one transparent PNG per layer at full canvas size. Number files from 01 at the bottom. Select them together. Transparency defines the shape. Colours are labels.</p>
+          <p><strong>SVG</strong> · Name your shapes and give them a fill. Turn text into paths. Group shapes to change their height together.</p>
+          <p><strong>Photoshop or Photopea</strong> · Save each layer as a transparent PNG. Keep the full canvas size. Number the files from <strong>01</strong> at the bottom. Choose <strong>PNG layers</strong> and select all the files.</p>
         </details>
         <h2>First carving</h2>
         <a href="https://camlab.sienci.com/" target="_blank" rel="noopener noreferrer" data-icon="external">Open Sienci CAMLab</a>
         <details>
           <summary>How to use your STL</summary>
           <ol>
-            <li>Import the downloaded STL into CAMLab. Compare width, height and total depth in mm with the preview.</li>
-            <li>Confirm machine, stock, origin, workholding and cutters with your operator.</li>
+            <li>Open the STL in CAMLab. Choose <strong>mm</strong>.</li>
+            <li>Check that all three measurements match the exported size.</li>
+            <li>Ask the operator to check the machine, wood, zero point, clamps and cutters.</li>
             <li>Set up roughing and finishing in CAMLab. Check clearances and preview the toolpaths before generating G-code.</li>
             <li>Review with the operator before using gSender.</li>
           </ol>

@@ -62,6 +62,44 @@ def ready(page):
     page.wait_for_function("document.querySelector('#preview').height > 150")
 
 
+def check_appearance(page):
+    """Apply the Commons UX viewport and colour checks to the editor."""
+    original = page.viewport_size
+    page.evaluate('document.fonts.ready')
+    assert page.evaluate("""()=>Array.from(document.fonts).some(
+        f=>f.family.includes('Source Sans 3') && f.status==='loaded')""")
+    for width, height in [(1440, 900), (1280, 800), (1024, 768), (390, 844), (320, 568)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        issues = page.evaluate("""()=>{
+          const issues=[], pick=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+          const ids=all('[id]').map(el=>el.id);
+          if (new Set(ids).size!==ids.length) issues.push('duplicate id');
+          if (!pick('main h1') || !pick('header nav') || !pick('[role=status]')) issues.push('landmarks');
+          if (document.documentElement.scrollWidth>innerWidth) issues.push('overflow');
+          for(const el of all('button,select,input,.unit,summary')) {
+            if(!el.clientWidth) continue;
+            if(!el.matches('input') && el.scrollWidth>el.clientWidth+1) issues.push('clipped '+el.id);
+            if(el.matches('button,input,select') && !el.getAttribute('aria-label') &&
+               !el.labels?.length && !el.innerText.trim()) issues.push('label '+el.id);
+          }
+          const tabs=pick('.tabs').getBoundingClientRect(), tools=pick('.viewtools').getBoundingClientRect();
+          if(tabs.right>tools.left && tabs.bottom>tools.top) issues.push('overlapping controls');
+          const preview=pick('.preview').getBoundingClientRect();
+          if(preview.width<250 || preview.height<300) issues.push('small preview');
+          return issues;
+        }""")
+        assert not issues, (width, height, issues)
+    page.set_viewport_size(original)
+    page.locator('#demo').focus()
+    page.keyboard.press('Tab')
+    expect(page.locator('#open')).to_be_focused()
+    expect(page.locator('#open')).to_have_css('outline-color', 'rgb(0, 114, 178)')
+    expect(page.locator('#open')).to_have_css('outline-style', 'solid')
+    expect(page.locator('#export')).to_have_css('background-color', 'rgb(17, 24, 47)')
+    expect(page.locator('html')).to_have_css('background-color', 'rgb(250, 247, 242)')
+    expect(page.locator('.cam a')).to_have_css('color', 'rgb(145, 86, 52)')
+
+
 def workflow(browser, url):
     page = browser.new_page(viewport={'width': 1366, 'height': 860})
     errors, external = [], []
@@ -77,6 +115,7 @@ def workflow(browser, url):
     page.route('**/*', local_only)
     page.goto(url)
     ready(page)
+    check_appearance(page)
     expect(page.locator('#dimensions')).to_have_text('160 × 121 × 11 mm')
     expect(page.locator('.cam a')).to_have_attribute('href', 'https://camlab.sienci.com/')
     page.locator('#preview').click()
@@ -100,6 +139,7 @@ def workflow(browser, url):
     expect(page.locator('#selectedName')).to_have_text('Ring')
     page.locator('[data-shape="bevel"]').click()
     page.locator('[aria-label="Visibility of Pin"]').click()
+    expect(page.locator('.layer.off .level')).to_have_text('Hidden')
     expect(page.locator('#dimensions')).to_have_text('100 × 80 × 7 mm')
     page.locator('#undo').click()
     page.locator('#redo').click()
@@ -234,7 +274,10 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     with zipfile.ZipFile(ROOT / 'source.zip') as bundle:
         for name in bundle.namelist():
-            assert bundle.read(name).decode() == (ROOT / name).read_text(encoding='utf-8')
+            if name.endswith('.ttf'):
+                assert bundle.read(name) == (ROOT / name).read_bytes()
+            else:
+                assert bundle.read(name).decode() == (ROOT / name).read_text(encoding='utf-8')
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=ROOT)) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as playwright:

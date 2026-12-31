@@ -36,6 +36,12 @@ The solid has a single height at each XY position, no undercuts and a flat under
 
 Quick, Standard and Fine use 128, 256 and 384 intervals on the long side. Carving and Precision use 1,600 and 3,200 intervals on export, with a 640-interval preview for responsiveness. The preview can miss fine features or underestimate peak thickness. High detail renders one layer at a time during export. Shaped bases and high detail use a compact mesh that skips redundant rows across flat areas and limits output to six million faces. Use a lower setting on devices with limited memory. Inspect the exported mesh and the CAM simulation separately.
 
+## Website style and checks
+
+Use the [Technology Commons Technical palette](https://andrewandrade.ca/tech-edu-resources/brand-assets.html), the website colour accessibility contract and the student tutorial style guide. Keep instructions near the relevant controls. Use written states and visible keyboard focus. Interface colours are independent of the imported artwork and simulated wood.
+
+The editor is a separate static tool with one screen. Apply the Commons UX checks at 1440 × 900, 1280 × 800, 1024 × 768, 390 × 844 and 320 × 568 to both the hosted layout and standalone HTML. Check keyboard navigation, readable labels, overflow, artwork selection, warnings, saved projects and STL export. Inspect the screen captures before publishing.
+
 ## Development
 
 The static site serves `index.html` and its relative modules. From this directory, run `python3 -m http.server 8080` and open `http://localhost:8080/`. On Windows, use `python` if that is the installed Python 3 command.
@@ -51,4 +57,4 @@ For the optional browser test, install Python Playwright in a development enviro
 
 ## Licence
 
-[MIT](LICENSE). The surrounding personal website keeps its existing licence. Relief Workshop is independent of Sienci Labs.
+[MIT](LICENSE) covers the editor code. The unmodified Source Sans 3 variable font is © 2023 Adobe, with Reserved Font Name 'Source', and is distributed under the [SIL Open Font License 1.1](fonts/OFL-1.1.txt). The offline file embeds the font and its licence. The surrounding personal website keeps its existing licence. Relief Workshop is independent of Sienci Labs.

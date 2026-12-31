@@ -149,7 +149,9 @@ export function drawModel(canvas, model, camera, selection, flat) {
       if (picks[p]!==selection) continue;
       if (picks[p-radius]!==selection || picks[p+radius]!==selection ||
           picks[p-w*radius]!==selection || picks[p+w*radius]!==selection) {
-        pixels.set([0,237,183],p*4);
+        const outer=picks[p-1]!==selection || picks[p+1]!==selection ||
+          picks[p-w]!==selection || picks[p+w]!==selection;
+        pixels.set(outer?[17,24,47]:[255,255,255],p*4);
       }
     }
   }

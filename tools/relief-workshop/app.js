@@ -36,7 +36,7 @@ for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.da
 
 function notice(message='') {
   $('notice').hidden=!message;
-  $('notice').textContent=message;
+  $('notice').textContent=message?'Check your design. '+message:'';
 }
 function status(message) { $('status').textContent=message; }
 const unitScale=()=>state.units==='in'?25.4:1;
@@ -56,7 +56,7 @@ function fillInputs() {
   $('inch').setAttribute('aria-pressed',state.units==='in');
   $('outline').value=state.outline?'layer':'rect';
   $('borderRow').hidden=state.outline;
-  $('baseHint').textContent=state.outline?'The lowest layer defines the perimeter. Use one solid shape that fills the canvas.':'Height follows the artwork proportions. Layer heights are measured from the base.';
+  $('baseHint').textContent=state.outline?'Use one solid bottom layer. Its outline must touch all four sides of the canvas.':'Width sets the height of the artwork. Each layer rises from the base.';
 }
 function inputMM(key) {
   const el=$(key),n=el.valueAsNumber;
@@ -186,22 +186,22 @@ function updateControls() {
   $('rise').value=displayed(layer.height);
   $('edge').value=displayed(layer.edge);
   $('edgeRow').hidden=layer.shape==='flat';
-  $('profileHelp').textContent=!layer.visible?'Show this region to see it in the model.':
-    layer.shape==='flat'?'Set the height to 0 to recess this fill to the base.':
-    'The edge slopes inward. Narrow details may rise less than the chosen height.';
+  $('profileHelp').textContent=!layer.visible?'Show this layer to see it in the model.':
+    layer.shape==='flat'?'Set the height to 0 to bring this layer down to the base.':
+    'The edge slopes inward. Thin shapes may stay below the height you set.';
   for (const b of profiles) b.setAttribute('aria-pressed',b.dataset.shape===layer.shape);
   for (const row of $('layers').children) {
     const i=Number(row.dataset.index), l=state.layers[i];
     row.classList.toggle('selected',i===selected);
     row.classList.toggle('off',!l.visible);
     row.firstChild.setAttribute('aria-pressed',i===selected);
-    row.querySelector('.level').textContent=measure(l.height);
+    row.querySelector('.level').textContent=l.visible?measure(l.height):'Hidden';
     const eye=row.lastChild;
     if (eye.getAttribute('aria-pressed')!==String(l.visible)) {
       eye.replaceChildren(icon(l.visible?'eye':'off'));
       eye.setAttribute('aria-pressed',l.visible);
       eye.setAttribute('aria-label','Visibility of '+l.name);
-      eye.title=l.visible?'Hide region':'Show region';
+      eye.title=l.visible?'Hide layer':'Show layer';
     }
   }
 }
@@ -213,7 +213,7 @@ function selectRegion(i) {
   const diff=row.getBoundingClientRect().top-wrap.getBoundingClientRect().top;
   if (diff<0 || diff+row.offsetHeight>wrap.clientHeight) wrap.scrollTop+=diff;
   if (flat) draw();
-  else status('Selected '+state.layers[i].name);
+  status('Selected '+state.layers[i].name);
 }
 function renderLayers() {
   $('layers').replaceChildren();
@@ -346,16 +346,17 @@ async function update() {
     model=makePreview(grid,field,layers);
     draw();
     $('dimensions').textContent=[width,height,model.top].map(n=>Number((n/unitScale()).toFixed(state.units==='in'?4:2))).join(' × ')+' '+state.units;
-    $('sampling').textContent=Number((target.pitch/unitScale()).toFixed(state.units==='in'?5:3))+' '+state.units+' spacing · '+(grid!==target?'640 preview, full detail on export':state.outline?'Shaped solid':(target.bytes/1e6).toFixed(1)+' MB STL');
+    $('sampling').textContent=Number((target.pitch/unitScale()).toFixed(state.units==='in'?5:3))+' '+state.units+' spacing · '+(grid!==target?'Preview uses 640 steps. Export uses full detail.':state.outline?'Shaped solid':(target.bytes/1e6).toFixed(1)+' MB STL');
     const warnings=[];
     if (state.skipped) warnings.push('Some SVG styling or objects were skipped. Check the 2D artwork before export.');
     if (state.pngs && layers.some(l=>l.visible&&l.mask.every(v=>v>=128)))
       warnings.push('A PNG covers the whole canvas. Check for an opaque background.');
     const missing=layers.filter(l=>l.visible && !l.mask.some(v=>v>=128));
-    if (missing.length) warnings.push(missing.length+' region(s) have no samples. Increase detail or simplify the SVG.');
+    if (missing.length) warnings.push(missing.length+(missing.length===1?' layer is':' layers are')+
+      ' missing from the preview. Check the artwork and detail setting.');
     if (layers.some(l=>l.visible && l.shape!=='flat' && l.edge<target.pitch*2))
       warnings.push('Some edge widths span fewer than two samples. Increase detail or widen the edges.');
-    if (model.top===Math.fround(state.base)) warnings.push('Only a flat base is visible. Check region heights and visibility.');
+    if (model.top===Math.fround(state.base)) warnings.push('Only the base is visible. Check the layer heights and hidden layers.');
     notice(warnings.join(' '));
     $('export').disabled=false;
     status('Ready to export');
@@ -438,7 +439,7 @@ function setView(isFlat) {
   $('view3d').setAttribute('aria-pressed',!flat);
   $('view2d').setAttribute('aria-pressed',flat);
   document.querySelector('.viewtools').hidden=flat;
-  $('stagehelp').textContent=flat?'Click a fill to select its region':'Click to select · Drag to rotate · Scroll to zoom';
+  $('stagehelp').textContent=flat?'Click a shape to select its layer':'Select a layer · Drag to rotate · Scroll to zoom';
   pick=null;
   draw();
 }
