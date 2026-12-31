@@ -1,4 +1,18 @@
 // MIT License. Copyright (c) 2026 Andrew Andrade.
+export function modelGrid({width, margin, base, resolution}, aspect) {
+  if (![width,margin,base,aspect].every(Number.isFinite) || width<10 || width>1000 ||
+      base<.5 || base>100 || margin<0 || margin>100 || 2*margin>=width ||
+      aspect<.1 || aspect>10 || ![128,256,384,640,1600,3200].includes(resolution))
+    throw Error('Check dimensions. The border must be less than half the width.');
+  const height = (width - 2*margin)*aspect + 2*margin;
+  const scale = resolution/Math.max(width,height);
+  const nx = Math.round(width*scale), ny = Math.round(height*scale);
+  const pitch = Math.max(width/nx,height/ny);
+  return {width,height,margin,nx,ny,pitch,bytes:84+50*faceCount(nx,ny)};
+}
+
+function faceCount(nx,ny) { return 4*(nx*ny+nx+ny); }
+
 export function distanceField(mask, nx, ny) {
   const d = new Float32Array(mask.length), inf = nx + ny + 10;
   for (let y=0;y<ny;y++) for(let x=0;x<nx;x++) {
@@ -16,9 +30,8 @@ export function makeField(layers, nx, ny, width, height, base) {
     const reach=Math.max(.001,layer.edge), pitch=Math.min(width/nx,height/ny);
     for(let y=0;y<=ny;y++) for(let x=0;x<=nx;x++) {
       const k=y*(nx+1)+x;if(!layer.mask[k])continue;
-      let t=Math.min(1,Math.max(0,(layer.distance[k]-.5)*pitch/reach));
-      if(layer.shape==='flat')t=1;
-      else if(layer.shape==='round')t=Math.sqrt(Math.max(0,1-(1-t)*(1-t)));
+      let t=layer.shape==='flat' ? 1 : Math.min(1,Math.max(0,(layer.distance[k]-.5)*pitch/reach));
+      if(layer.shape==='round')t=Math.sqrt(Math.max(0,1-(1-t)*(1-t)));
       z[k]=base+Math.max(0,layer.height)*t;
     }
   }
@@ -46,8 +59,12 @@ export function normal(t) {
   return n.map(x=>x/len);
 }
 export function binarySTL(z,nx,ny,width,height) {
-  const count=4*nx*ny+4*nx+4*ny,buffer=new ArrayBuffer(84+count*50),d=new DataView(buffer);
-  new Uint8Array(buffer,0,80).set(new TextEncoder().encode('Relief Workshop | millimetres | MIT | model only, not machine code'));
+  if (![nx,ny].every(n=>Number.isSafeInteger(n)&&n>0) ||
+      ![width,height].every(v=>Number.isFinite(v)&&v>0) ||
+      z.length!==(nx+1)*(ny+1) || z.some(v=>!Number.isFinite(v)||v<=0))
+    throw Error('A closed relief needs a complete grid above a positive base.');
+  const count=faceCount(nx,ny),buffer=new ArrayBuffer(84+count*50),d=new DataView(buffer);
+  new Uint8Array(buffer,0,80).set(new TextEncoder().encode('LayerCarve by TechEdu Commons | millimetres | model only'));
   d.setUint32(80,count,true);let offset=84;
   for(const t of triangles(z,nx,ny,width,height)) {
     for(const f of [...normal(t),...t.flat()]) {d.setFloat32(offset,f,true);offset+=4;}

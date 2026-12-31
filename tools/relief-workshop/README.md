@@ -1,43 +1,86 @@
-# Relief Workshop
+# LayerCarve by TechEdu Commons
 
-A small, dependency-free, MIT-licensed SVG relief editor. Runs locally in a browser. Fusion is not required. Sienci CAMLab is the agreed CAM application for the first carving. This editor exports an STL and does not generate G-code.
+**Turn layered artwork into 3D reliefs.**
 
-## Run locally
+Start with a photo, heightmap, SVG or transparent PNG layers. Set heights and export a closed binary STL in a browser. The editor uses plain HTML, CSS and JavaScript. It works on GitHub Pages and as a standalone file. All modelling happens locally. Only the optional AI depth estimator needs an external download. Your images stay on your device.
 
-Download `relief-workshop.html` using the Offline copy link, then open it directly in a browser. It includes the editor code and styles, with no server, installation or network connection required for editing and STL export. CAMLab remains a separate online application.
+Existing Relief Workshop links, recovery copies and saved project files remain compatible.
 
-For source development, unzip `source.zip`, run `python3 -m http.server 8080` from its folder and open `http://localhost:8080`. Run `python3 build.py` after editing source to regenerate the standalone offline HTML and source archive.
+## Try a relief
 
-## Workflow
+Open [LayerCarve](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser.
 
-Import plain SVG artwork, choose regions, set heights and edge profiles, and export a closed binary STL. Import that STL into [Sienci CAMLab](https://camlab.sienci.com/) in millimetres. Configure stock, tools, work origin and cutting operations for the actual machine. Simulate and review before running through gSender.
+1. Start with **Alpine lake**, choose **Import SVG**, or select several **PNG layers**. In a vector editor such as Vectorpea, name filled paths and groups and outline type and strokes. In Photoshop or Photopea, export one transparent PNG per layer at full canvas size. Number files from 01 at the bottom. Keep transparent margins. Check letter openings in **2D artwork**.
+2. Click a layer in either view or search by name. Move it forward or backward with the arrows. The top layer is in front. The eye button hides a layer. Drag the 3D model or use the arrow keys to rotate it.
+3. Choose **mm** or **in**. Set width, border and base thickness. The width includes the border. For a shaped plaque, choose **Follow bottom layer** to disable the rectangular border and clip to the lowest layer. Model dimensions are stored in mm. Switching display units never rescales the solid.
+4. Set each layer's height above the base and choose flat, bevelled or rounded edges. Layer colour identifies a shape. Its height comes from your settings. Sloped edges blend into the layer underneath across the chosen inward width. Narrow shapes may never reach full height. Copy the selected height and profile to other members of the nearest named SVG group when appropriate.
+5. Choose surface detail and compare sample spacing with the smallest features. **Save project** downloads editable JSON including the artwork and unit preference. **Export STL** downloads geometry in millimetres. The completed export reports its dimensions.
 
-Widths, heights, transition widths and STL coordinates use millimetres. STL does not encode a unit declaration; confirm millimetres in CAM. Base thickness is the underside-to-background distance. Region heights are measured above that background. Maximum total model height is the base thickness plus the highest visible region. Stock thickness and work zero are set in CAM, not in this editor.
+Use **Open project** to resume a downloaded project. The undo and redo buttons track up to 32 edits in the current session. If browser storage is available, **Recover last edit** restores one local backup after reloading. A new edit replaces that backup. On shared devices, download the JSON and uncheck **Keep a local recovery copy** to clear the backup and stop saving for this session. File-based storage can vary across browsers. Keep a separate copy of important work.
 
-## Supported SVG
+## Experiment with depth
 
-Filled paths, rectangles, circles, ellipses, polygons, polylines and group transforms. Compound paths with holes work through SVG fill rules. Artwork regions retain painter order; a later region replaces earlier heights wherever it is filled. A height of zero returns a region to the base height. Hidden regions have no effect.
+Open [the scallop example](https://andrewandrade.ca/tools/relief-workshop/#scallop) or choose **Photo or heightmap** and **Try a scallop**. Drag the model and change its height. Try **Invert heights** to turn the raised shell into an impression.
 
-Convert text and strokes to filled paths. CSS stylesheets, gradients, images, use references, clipping paths, masks and filters are not supported. Unsupported elements are discarded. Files are sanitized to supported vector elements and attributes before rasterization. The editor has no external runtime dependencies or network requests; only opening external links accesses another service.
+| Method | What to use | How it works |
+| --- | --- | --- |
+| Heightmap | A painted, scanned or rendered grayscale PNG | Black sits on the base. White reaches the selected height. With a 6 mm height setting, middle gray rises about 3 mm. |
+| Photo | One PNG or JPEG | Brightness sets height. A dark eyebrow or a shadow can become a groove. |
+| Four lights | Four matching photos of a stationary matte object | Lock the camera, focus and exposure. Move a single lamp left, right, above and below the lens at equal distances and 45° to the camera axis. The editor estimates slopes from opposite light pairs and combines them into a surface. Reflections, hard shadows and movement cause errors. |
+| AI depth | One photo with a clear subject | An existing monocular depth model estimates which surfaces are closer. Fine lettering may disappear. This gives relative depth. Choose the physical height yourself. |
 
-## Geometry and limitations
+Use **Smoothing** to soften noise and **Contrast** to adjust the height range. For crisp letters, choose **Add SVG on top** with the same canvas proportions. You can also start with an SVG and fit a map behind it. Visible layers replace the heights underneath, so choose a high enough setting for raised text. One map can be combined with up to 160 SVG regions. Importing another map replaces it. PNG stacks use their own canvas.
 
-Geometry is a regular sampled heightfield with a rectangular base, a triangulated bottom and closed side walls. Resolution is the sample count along the longest dimension. Preview uses a coarser sample grid. Flat tops have a sampled edge transition, not exact vertical vector walls. Details smaller than the sample spacing may vanish. Dome and bevel profiles use an approximate distance field. Narrow features may not reach the requested full height.
+**Save heightmap PNG** flattens the preview to a 16-bit grayscale PNG at preview resolution, with black at the base and white at the highest point. Record the width and height range to reproduce the scale. **Save project** keeps the editable map and layers in a version 3 JSON file. A saved estimate reopens offline. Older projects still open.
 
-The editor does not account for cutter radius, shank or holder collisions, undercuts, workholding, machine limits, feeds, speeds or stock removal. These belong in CAM. The STL output is a design model, not validated machining instructions.
+Use images under 24 MB each. Non-interlaced 16-bit grayscale PNGs retain their depth in Heightmap mode up to 4.2 megapixels. Other images use browser decoding and are scaled down if needed to 2,048 pixels on the long side, or 800 for Four lights. Try Fine or Carving detail for continuous surfaces. Very dense Precision exports can exceed the face limit.
 
-Save a project JSON to retain artwork and settings. Projects are downloaded, not automatically stored in this browser. Treat browser refreshes as potentially discarding unsaved work.
+**AI depth** only requests files when you choose **Download and estimate**. A current browser with WebAssembly and Web Crypto downloads about 39 MB from Hugging Face and jsDelivr, subject to browser caching. The app checks the files against pinned SHA-256 digests and runs inference in a local worker. Other modes work entirely offline.
+
+## First carving with Sienci CAMLab
+
+The editor exports the design. Import it manually into [Sienci CAMLab](https://camlab.sienci.com/). Opening the link does not transfer any files.
+
+- Confirm millimetres and check all three dimensions against LayerCarve. STL has no standard unit declaration. At Standard detail, the unmodified example should measure **160 × 121 × 11 mm**, including the base.
+- With the operator, identify the exact machine, controller, usable travel, material, measured stock, fixture locations and work zero. Confirm cutter geometry, stickout, feeds, speeds, depths and clearances for that setup.
+- Prepare roughing and finishing in CAMLab. Inspect the toolpath preview for missed detail, collisions, stock removal and remaining base thickness. Generate G-code for the confirmed setup there. Review it with the operator before running it through gSender.
+
+A closed mesh does not establish that a cutter fits the design. The preview shows model geometry with illustrative shading. It does not simulate machining, workholding, tool access or machine limits.
+
+## Layer and geometry limits
+
+Use a viewBox or absolute width and height, proportions between 1:10 and 10:1, up to 160 regions and an SVG under 2 MB. Filled paths, rectangles, circles, ellipses, polygons, polylines, group transforms, solid fills and compound fill rules are supported. The import keeps visible fills with nonzero opacity. Opacity is not a height control. Each element is one region, including disconnected parts of a compound path.
+
+Expand use references and flatten styles before import. Text, strokes, stylesheets, gradients, images, clipping paths, masks, filters and nested SVG viewports are unsupported. Unsupported content may be skipped or look different. Review the 2D fills. Later fills replace earlier heights. A hole exposes the next visible region or the base. Holes do not cut through the underside.
+
+PNG stacks use alpha coverage to locate the shapes and placeholder colours for identification. Use up to 160 PNGs totalling 18 MB, with identical dimensions up to 25 megapixels and 12,000 pixels per side. Native PSD, layer effects and blend modes are unsupported. Save large projects to disk because browser storage can fill up. Project imports are limited to 30 MB. Version 1 projects load with their original numeric settings. Edge blending and antialiasing can change their mesh.
+
+The solid has a single height at each XY position, no undercuts and a flat underside. The shaped base requires one continuous filled span per vertical slice, extending to all four sides of the canvas. Crop the drawing to the outline. Use a rectangle for holes, islands and complex notches. The outline is sampled and subpixel features can disappear.
+
+Quick, Standard and Fine use 128, 256 and 384 intervals on the long side. Carving and Precision use 1,600 and 3,200 intervals on export, with a 640-interval preview for responsiveness. The preview can miss fine features or underestimate peak thickness. High detail renders one layer at a time during export. Shaped bases and high detail use a compact mesh that skips redundant rows across flat areas and limits output to six million faces. Use a lower setting on devices with limited memory. Inspect the exported mesh and the CAM simulation separately.
+
+## Website style and checks
+
+Use the [TechEdu Commons Technical palette](https://andrewandrade.ca/tech-edu-resources/brand-assets.html), the website colour accessibility contract and the student tutorial style guide. Keep instructions near the relevant controls. Use written states and visible keyboard focus. Interface colours are independent of the imported artwork and simulated wood.
+
+The editor is a separate static tool with one screen. Apply the Commons UX checks at 1440 × 900, 1280 × 800, 1024 × 768, 390 × 844 and 320 × 568 to both the hosted layout and standalone HTML. Check keyboard navigation, readable labels, overflow, artwork selection, warnings, saved projects and STL export. Inspect the screen captures before publishing.
 
 ## Development
 
-Published as a static tool at https://andrewandrade.ca/tools/relief-workshop/ . No ChatGPT runtime or account is required. The parent website retains its existing licence; this self-contained tool has its own MIT licence.
+The static site serves `index.html` and its relative modules. From this directory, run `python3 -m http.server 8080` and open `http://localhost:8080/`. On Windows, use `python` if that is the installed Python 3 command.
 
-The website source runs without a build step. Regenerate the offline HTML and source ZIP with `python3 build.py` after source edits. `core.js` contains the heightfield and closed STL export. `app.js` contains SVG import, project persistence and the canvas preview. Geometry tests use Node's built-in runner: `node --test tests/*.test.mjs`.
+- `app.js` handles interaction, history and project files. `art.js` contains the example and icons.
+- `svg.js` rebuilds supported SVG geometry and renders per-region masks. `preview.js` draws the depth-buffered model and maps clicks to regions.
+- `core.js` handles dimensions and rectangular grid export. `surface.js` estimates distances to antialiased boundaries, composes heights and builds compact closed solids.
+- `layers.js` handles PNG stacks and full-resolution export.
+- `depth.js` processes heightfields and reconstructs shape from light pairs. `map-io.js` reads and writes images and project data. `estimate.js` handles optional single-photo depth estimation.
 
-First milestone: make one relief model, export the STL, prepare roughing and finishing in CAMLab, and review it with the Sienci operator before carving. Confirm the imported model dimensions against those shown in this editor. Stock size, work origin, cutters and cutting parameters must match the actual setup. Evaluate the result before expanding the editor or integrating CAM.
+Run `npm test` with Node 22 for geometry and binary mesh checks. Run `python3 build.py` after edits. Commit both generated files, `relief-workshop.html` and `source.zip`. The archive includes source, tests, documentation and the MIT licence. Add new source files to the build list.
 
-CAMLab is a fork of an earlier Kiri:Moto version. Kiri:Moto is another compatible CAM option: https://grid.space/kiri/ . This application is independent and does not claim affiliation with Sienci Labs or Grid.Space.
+For the optional browser test, install Python Playwright in a development environment, run `python3 -m playwright install chromium`, then run `python3 tests/workflow.py`. Set `BROWSER_CHANNEL=chrome` to use installed Chrome. The test checks the ZIP, serves a local Pages-style path and opens the offline file. It tests selection, transformed holes, overlay order, dimensions, project recovery, old projects, mobile layouts, external requests and the downloaded mesh. It does not contact CAMLab or operate hardware.
 
 ## Licence
 
-MIT. See LICENSE. No third-party runtime code is bundled.
+Optional downloads have separate licences. [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small) uses Apache 2.0 and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime/blob/v1.22.0/LICENSE) uses MIT. Neither is bundled.
+
+[MIT](LICENSE) covers the editor code. The unmodified Source Sans 3 variable font is © 2023 Adobe, with Reserved Font Name 'Source', and is distributed under the [SIL Open Font License 1.1](fonts/OFL-1.1.txt). The offline file embeds the font and its licence. The surrounding personal website keeps its existing licence. LayerCarve is independent of Sienci Labs.
