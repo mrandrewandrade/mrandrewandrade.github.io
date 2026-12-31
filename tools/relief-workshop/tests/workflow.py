@@ -194,9 +194,71 @@ def workflow(browser, url):
     ready(page)
     pattern_workflow(page, url)
     cam_workflow(page, url)
+    output_workflow(page, url)
     assert not errors and not external, (errors, external)
     page.close()
     print('Passed', url)
+
+
+def output_workflow(page, url):
+    page.goto(url+'#litho')
+    page.reload()
+    expect(page.locator('#lithoDialog')).to_be_visible()
+    page.locator('#lithoMin').fill('8')
+    expect(page.locator('#lithoSave')).to_be_disabled()
+    page.locator('#lithoMin').fill('1')
+    page.locator('#lithoStep').fill('0.1')
+    page.locator('#lithoCell').fill('2')
+    for width in [320, 390, 1024, 1280, 1440]:
+        page.set_viewport_size(dict(width=width, height=800))
+        assert page.locator('#lithoDialog').evaluate('el=>el.scrollWidth<=el.clientWidth')
+    panel = download(page, 'lithoSave')
+    edges = Counter()
+    for f in struct.iter_unpack('<12fH', panel[84:]):
+        a, b, c = f[3:6], f[6:9], f[9:12]
+        for u,v in [(a,b),(b,c),(c,a)]:
+            assert 0 <= u[2] <= 3
+            edges[u,v] += 1
+    assert edges and all(n == edges[b,a] == 1 for (a,b),n in edges.items())
+    page.locator('#closeLitho').click()
+    expect(page.locator('#status')).to_contain_text('Lithophane updated')
+    project = download(page,'save')
+    assert json.loads(project)['litho']['step']==.1
+    page.locator('#project').set_input_files(dict(name='panel.json',mimeType='application/json',buffer=project))
+    ready(page)
+    page.locator('#makeGo').click()
+    assert download(page,'lithoSave') == panel
+    page.locator('#closeLitho').click()
+    photo = download(page,'exportMap')
+    for source in ['svg','photo']:
+        if source=='photo':
+            page.locator('#newMap').click()
+            page.locator('[data-method="Photo"]').click()
+            page.locator('#inputPhotos input').set_input_files(dict(name='art.png',mimeType='image/png',buffer=photo))
+            page.locator('#processMap').click()
+            expect(page.locator('#origin')).to_have_text('Photo')
+            ready(page)
+        for mode in ['hatch','cross','dots']:
+            page.locator('#makeChoice').select_option(mode)
+            page.locator('#makeGo').click()
+            expect(page.locator('#methodPattern')).to_have_value(mode)
+            expect(page.locator('#patternSource')).to_have_value('ink')
+            dxf = download(page,'patternDXF')
+            if mode=='dots':
+                csv = download(page,'patternCSV')
+                assert len(csv.splitlines())-1 == dxf.count(b'\r\nCIRCLE\r\n') > 0
+                page.locator('#fixedDot').check()
+                fixed = download(page,'patternCSV').splitlines()[1:]
+                assert fixed and {line.split(b',')[-1] for line in fixed} == {b'1'}
+                page.locator('#fixedDot').uncheck()
+            else:
+                expect(page.locator('#patternCSV')).to_be_hidden()
+                assert b'\r\nLINE\r\n' in dxf
+            page.locator('#closePattern').click()
+    page.locator('#makeChoice').select_option('litho')
+    page.locator('#makeGo').click()
+    assert download(page,'lithoSave') != panel
+    page.locator('#closeLitho').click()
 
 
 def cam_workflow(page, url):

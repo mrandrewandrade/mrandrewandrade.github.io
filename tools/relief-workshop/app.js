@@ -11,6 +11,8 @@ import {estimateDepth} from './estimate.js';
 import {setupPatterns,readPattern} from './pattern-panel.js';
 import {setupCAM} from './cam-panel.js';
 import {readVBit} from './vbit.js';
+import {artworkInk,readLitho} from './lithophane.js';
+import {setupOutputs} from './output-panel.js';
 
 const $ = id => document.getElementById(id);
 const sizes = ['width','base','margin','resolution'];
@@ -23,6 +25,7 @@ let state, art, model, cached, selected=0, flat=false, camera=initialView();
 let revision=0, animation, pick, drag, backup, request=0;
 let launchPatterns=location.hash==='#patterns';
 let launchCam=location.hash==='#cam';
+let launchOutput=location.hash.slice(1);
 
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -127,7 +130,7 @@ function readProject(p) {
   });
   return {parsed,project:{format:p.format,version:map?3:2,map:map?{w:map.w,h:map.h,data:p.map.data,mode:p.map.mode}:undefined,units:p.units==='in'?'in':'mm',outline:p.outline===true,pngs:p.pngs,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
     example:p.example===true,source:parsed.source,layers,skipped:parsed.skipped||p.skipped===true,
-    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution,pattern:readPattern(p.pattern),cam:readVBit(p.cam)}};
+    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution,pattern:readPattern(p.pattern),cam:readVBit(p.cam),litho:readLitho(p.litho)}};
 }
 
 function snapshot() {
@@ -352,6 +355,7 @@ async function update() {
   $('exportMap').disabled=true;
   $('patterns').disabled=true;
   $('openCam').disabled=true;
+  $('makeGo').disabled=true;
   status('Building relief...');
   model=pick=null;
   notice();
@@ -378,6 +382,8 @@ async function update() {
     for (const layer of layers) if (layer.visible) layer.tone=paintLayer(field,grid,state.base,layer,layer.mask,layer.tone);
     if (ticket!==revision) return;
     model=makePreview(grid,field,layers);
+    model.ink=artworkInk(layers,field.length);
+    model.alphaInk=layers.some(l=>l.visible&&l.tone)?artworkInk(layers,field.length,true):model.ink;
     draw();
     $('dimensions').textContent=[width,height,model.top].map(n=>Number((n/unitScale()).toFixed(state.units==='in'?4:2))).join(' × ')+' '+state.units;
     $('sampling').textContent=Number((target.pitch/unitScale()).toFixed(state.units==='in'?5:3))+' '+state.units+' spacing · '+(grid!==target?'Preview uses 640 steps. Export uses full detail.':state.outline?'Shaped solid':(target.bytes/1e6).toFixed(1)+' MB STL');
@@ -396,6 +402,13 @@ async function update() {
     $('exportMap').disabled=false;
     $('patterns').disabled=false;
     $('openCam').disabled=false;
+    $('makeGo').disabled=false;
+    if(['litho','dots','hatch','cross','burst','test'].includes(launchOutput)){
+      $('makeChoice').value=launchOutput;
+      launchOutput='';
+      $('makeChoice').onchange();
+      $('makeGo').click();
+    }
     if(launchCam) {launchCam=false;$('openCam').click();}
     if(launchPatterns) {launchPatterns=false;$('patterns').click();}
     status('Ready to export');
@@ -692,7 +705,8 @@ function saveOptions(key,value,label) {
   persist();
   status(label+' updated · Save project to keep these settings');
 }
-setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,p=>saveOptions('pattern',p,'Pattern'));
+const openPattern=setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,p=>saveOptions('pattern',p,'Pattern'));
+setupOutputs($,()=>({model,litho:state.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
 setupCAM($,()=>({model,cam:state.cam}),download,c=>saveOptions('cam',c,'V-bit preview'));
 if(['#scallop','#patterns','#cam'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
 else install(projectFromSVG(demo,'Alpine lake',true),false);
