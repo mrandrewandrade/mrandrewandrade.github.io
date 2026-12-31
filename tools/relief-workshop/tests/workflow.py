@@ -192,9 +192,52 @@ def workflow(browser, url):
     page.reload()
     expect(page.locator('#origin')).to_have_text('Scallop')
     ready(page)
+    pattern_workflow(page, url)
     assert not errors and not external, (errors, external)
     page.close()
     print('Passed', url)
+
+
+def pattern_workflow(page, url):
+    page.goto(url + '#patterns')
+    page.reload()
+    dialog = page.locator('#patternDialog')
+    expect(dialog).to_be_visible()
+    original = download(page, 'patternSVG')
+    assert b'<circle ' in original and b'width="160mm"' in original
+    page.locator('#patternPitch').fill('0.5')
+    expect(page.locator('#patternDXF')).to_be_disabled()
+    expect(page.locator('#patternSVG')).to_be_disabled()
+    page.locator('#patternReset').click()
+    assert download(page, 'patternSVG') == original
+    for width in (320, 390, 1024, 1366):
+        page.set_viewport_size({'width': width, 'height': 720})
+        for mode in ['hatch', 'cross', 'burst', 'test', 'dots']:
+            page.locator('#methodPattern').select_option(mode)
+            assert dialog.evaluate('e=>e.scrollWidth<=e.clientWidth')
+            expect(page.locator('#patternDXF')).to_be_enabled()
+            if width == 1366:
+                svg, dxf = download(page, 'patternSVG'), download(page, 'patternDXF')
+                count = svg.count(b'<circle ') + svg.count(b'<line ')
+                assert 0 < count == dxf.count(b'\r\nLINE\r\n') + dxf.count(b'\r\nCIRCLE\r\n')
+                assert b'$INSUNITS\r\n70\r\n4' in dxf
+    page.locator('#methodPattern').select_option('cross')
+    page.locator('#patternPitch').fill('0.375')
+    expected = download(page, 'patternDXF')
+    page.keyboard.press('Escape')
+    expect(dialog).to_be_hidden()
+    expect(page.locator('#status')).to_contain_text('Pattern updated')
+    project = download(page, 'save')
+    assert json.loads(project)['pattern']['pitch'] == .375
+    page.locator('#demo').click()
+    page.locator('#project').set_input_files(dict(name='pattern.json', mimeType='application/json', buffer=project))
+    expect(page.locator('#origin')).to_have_text('Scallop')
+    ready(page)
+    page.locator('#patterns').click()
+    expect(page.locator('#methodPattern')).to_have_value('cross')
+    assert download(page, 'patternDXF') == expected
+    page.locator('#closePattern').click()
+    expect(page.locator('#origin')).to_have_text('Scallop')
 
 
 def depth_workflow(page):

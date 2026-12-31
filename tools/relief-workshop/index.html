@@ -54,6 +54,38 @@
   <p id="processInfo" role="status"></p>
   <div class="mapActions"><button id="tryShell">Try a scallop</button><button class="primary" id="processMap">Import heightmap</button></div>
 </dialog>
+<dialog id="patternDialog" aria-labelledby="patternHeading">
+  <div class="row"><h2 id="patternHeading">Engraving patterns</h2><button id="closePattern" aria-label="Close patterns">×</button></div>
+  <div class="patternGrid">
+    <div class="patternProof">
+      <div id="patternPaper"><canvas id="patternCanvas" aria-label="Top view of the engraving marks"></canvas></div>
+      <strong id="patternSummary" role="status"></strong>
+      <p id="patternNote" class="hint"></p>
+    </div>
+    <div class="patternControls">
+      <label for="methodPattern">Pattern</label>
+      <select id="methodPattern">
+        <option value="dots">Halftone dots</option>
+        <option value="hatch">Hatching</option>
+        <option value="cross">Crosshatching</option>
+        <option value="burst">Starburst</option>
+        <option value="test">Spacing test</option>
+      </select>
+      <p class="hint" id="patternHint"></p>
+      <label>Edge margin (mm)<span class="unit"><input id="patternInset" type="number" step="any" min="0" value="2"></span></label>
+      <label>Spacing (mm)<span class="unit"><input id="patternPitch" type="number" step="any" min="0.05" max="100"></span></label>
+      <label>Min diameter (mm)<span class="unit"><input id="minDot" type="number" step="any" min="0.01"></span></label>
+      <label>Max diameter (mm)<span class="unit"><input id="maxDot" type="number" step="any" min="0.01"></span></label>
+      <label>Angle (°)<span class="unit"><input id="patternAngle" type="number" min="0" max="360" value="30"></span></label>
+      <label>Rays<span class="unit"><input id="patternRays" type="number" min="3" max="720" value="96"></span></label>
+      <label>Centre Ø (mm)<span class="unit"><input id="patternOpening" type="number" min="0.1" step="any"></span></label>
+      <label class="invert"><input id="patternInvert" type="checkbox">Invert tones</label>
+      <button id="patternReset">Reset pattern</button>
+    </div>
+  </div>
+  <p class="hint">Flat artwork only. Import in mm and verify size, placement and tools in CAM. Line widths are illustrative. Diamond drag requires the spindle off.</p>
+  <div class="mapActions"><button id="patternSVG" data-icon="download">Save SVG</button><button class="primary" id="patternDXF" data-icon="download">Save DXF</button></div>
+</dialog>
 <main>
   <div class="title">
     <div><h1 id="title">Alpine lake</h1><span id="origin">Example</span></div>
@@ -148,6 +180,7 @@
         <p id="sampling" class="hint"></p>
         <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
         <button id="exportMap" data-icon="download" disabled>Save heightmap PNG</button>
+        <button id="patterns" data-icon="art" aria-haspopup="dialog" disabled>Engraving patterns</button>
         <p class="hint">Import the STL in <strong>mm</strong>. The 16-bit PNG records the preview heights above the base.</p>
       </section>
       <section class="cam">

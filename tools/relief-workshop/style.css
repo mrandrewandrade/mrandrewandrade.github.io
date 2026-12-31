@@ -234,6 +234,26 @@ dialog::backdrop { background:#11182f70 }
 #mapControls .invert { justify-content:flex-start }
 #mapControls output { font-weight:500; color:var(--blue) }
 #overlay,#exportMap { margin-top:8px; width:100% }
+#patterns { margin-top:8px; width:100%; background:var(--ivory); font-weight:700 }
+#patternDialog { width:min(900px,96vw) }
+#patternDialog>.row { margin:0 0 14px }
+#patternHeading { font-size:23px }
+#closePattern { min-width:36px; padding:0; font-size:23px }
+.patternGrid { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:22px; margin-bottom:18px }
+.patternProof,.patternControls { min-width:0 }
+#patternPaper { display:grid; place-items:center; background:var(--white); padding:10px; border:1px solid var(--line); border-radius:8px }
+#patternCanvas { display:block; position:static; width:100%; height:auto; max-height:46vh; object-fit:contain; cursor:default; touch-action:auto }
+#patternSummary { display:block; margin-top:10px; color:var(--blue) }
+.patternControls label:first-child { margin:0 }
+.patternControls .invert { justify-content:flex-start }
+.patternControls input[type=number] { width:72px }
+#patternReset { margin-top:15px; width:100% }
+@media(max-width:680px){
+  .patternGrid { grid-template-columns:1fr; gap:14px }
+  #patternCanvas { max-height:26vh }
+  #patternHeading { font-size:19px }
+  .patternControls label { margin-top:8px }
+}
 @media(max-width:460px) {
   #inputPhotos input { width:100% }
   .mapChoices button { flex-basis:45% }
