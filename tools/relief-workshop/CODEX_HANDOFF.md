@@ -1,4 +1,6 @@
-# Continue Relief Workshop
+# Continue LayerCarve by TechEd Commons
+
+Use the tagline “Turn layered artwork into 3D reliefs.” Preserve the existing public path, project format identifier and local storage key so earlier Relief Workshop projects and links keep working.
 
 Work in `mrandrewandrade/mrandrewandrade.github.io`, under `tools/relief-workshop/`. The deployed URL is https://andrewandrade.ca/tools/relief-workshop/ .
 

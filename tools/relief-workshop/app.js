@@ -79,7 +79,7 @@ function projectFromSVG(source,title,example=false,stack=null) {
 
 function readProject(p) {
   if (p?.format!=='relief-workshop' || ![1,2].includes(p.version) || typeof p.source!=='string' || !Array.isArray(p.layers))
-    throw Error('Choose a Relief Workshop project JSON.');
+    throw Error('Choose a LayerCarve project file (.json).');
   const parsed=cleanSVG(p.source,true);
   if (p.pngs!==undefined) {
     if (!Array.isArray(p.pngs)||p.pngs.length!==parsed.leaves.length) throw Error('Invalid image layer count.');

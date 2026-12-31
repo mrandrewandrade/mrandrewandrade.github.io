@@ -4,7 +4,7 @@ A minimal personal homepage for [andrewandrade.ca](https://andrewandrade.ca).
 
 ## Browser tools
 
-- [Relief Workshop](https://andrewandrade.ca/tools/relief-workshop/): local SVG-to-relief editor, STL export and a downloadable offline HTML edition. Source and a Codex continuation brief are in `tools/relief-workshop/`.
+- [LayerCarve by TechEd Commons](https://andrewandrade.ca/tools/relief-workshop/) turns layered artwork into 3D reliefs and exports closed STL files. The source, offline edition and Codex continuation brief are in `tools/relief-workshop/`.
 
 ## License
 

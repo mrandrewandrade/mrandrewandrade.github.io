@@ -135,7 +135,7 @@ export function compactSTL(z,grid,bounds) {
     if (count>6000000) throw Error('Over six million triangles. Choose a lower detail level.');
   }
   const buffer=new ArrayBuffer(84+count*50), data=new DataView(buffer);
-  new Uint8Array(buffer,0,80).set(new TextEncoder().encode('Relief Workshop | millimetres | MIT | model only'));
+  new Uint8Array(buffer,0,80).set(new TextEncoder().encode('LayerCarve by TechEd Commons | millimetres | model only'));
   data.setUint32(80,count,true);
   let pos=84;
   function write(a,b,c) {

@@ -65,6 +65,9 @@ def ready(page):
 def check_appearance(page):
     """Apply the Commons UX viewport and colour checks to the editor."""
     original = page.viewport_size
+    expect(page).to_have_title('LayerCarve by TechEd Commons')
+    expect(page.locator('.brand a')).to_have_text('TechEd Commons')
+    expect(page.locator('.brand p')).to_have_text('Turn layered artwork into 3D reliefs.')
     page.evaluate('document.fonts.ready')
     assert page.evaluate("""()=>Array.from(document.fonts).some(
         f=>f.family.includes('Source Sans 3') && f.status==='loaded')""")
@@ -146,6 +149,7 @@ def workflow(browser, url):
     page.locator('#undo').click()
     ready(page)
     stl = download(page, 'export')
+    assert stl.startswith(b'LayerCarve by TechEd Commons | millimetres')
     verify_mesh(stl)
     project = download(page, 'save')
     saved = json.loads(project)
@@ -215,6 +219,7 @@ def layer_workflow(page):
     page.locator('#resolution').select_option('1600')
     ready(page)
     data = download(page, 'export')
+    assert data.startswith(b'LayerCarve by TechEd Commons | millimetres')
     assert len(data) == 84 + struct.unpack_from('<I', data, 80)[0]*50
     expect(page.locator('#status')).to_contain_text('508 × 254 × 19.05 mm')
     page.locator('#inch').click()

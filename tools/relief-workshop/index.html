@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FAF7F2">
-  <title>Relief Workshop</title>
+  <title>LayerCarve by TechEd Commons</title>
+  <meta name="description" content="Turn layered artwork into 3D reliefs. Set layer heights in inches or millimetres and export a closed STL in your browser.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +16,10 @@
       <path fill="#AC7652" d="M0 14 17 23 34 14V20L17 29 0 20Z"/>
       <path fill="#11182F" d="M0 23 17 32 34 23V27L17 36 0 27Z"/>
     </svg>
-    Relief Workshop
+    <div class="wordmark">
+      <div>LayerCarve <span>by <a href="https://andrewandrade.ca/tech-edu-resources/" target="_blank" rel="noopener noreferrer">TechEd Commons</a></span></div>
+      <p>Turn layered artwork into 3D reliefs.</p>
+    </div>
   </div>
   <nav aria-label="Project">
     <button id="recover" hidden>Recover last edit</button>
@@ -139,7 +143,7 @@
     <div><span data-icon="lock">Artwork stays in this browser</span>
       <label class="local" title="Uncheck to clear the recovery copy on this device"><input id="autosave" type="checkbox" checked>Keep a local recovery copy</label>
     </div>
-    <div><a href="relief-workshop.html" download>Offline copy</a><a href="source.zip" download>Source code</a><a href="LICENSE">MIT licence</a><a href="README.md">Guide</a></div>
+    <div><a href="relief-workshop.html" download="LayerCarve.html">Offline copy</a><a href="source.zip" download="LayerCarve-source.zip">Source code</a><a href="LICENSE">MIT licence</a><a href="README.md">Guide</a></div>
   </footer>
 </main>
 <script type="module" src="app.js"></script>

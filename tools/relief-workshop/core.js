@@ -64,7 +64,7 @@ export function binarySTL(z,nx,ny,width,height) {
       z.length!==(nx+1)*(ny+1) || z.some(v=>!Number.isFinite(v)||v<=0))
     throw Error('A closed relief needs a complete grid above a positive base.');
   const count=faceCount(nx,ny),buffer=new ArrayBuffer(84+count*50),d=new DataView(buffer);
-  new Uint8Array(buffer,0,80).set(new TextEncoder().encode('Relief Workshop | millimetres | MIT | model only, not machine code'));
+  new Uint8Array(buffer,0,80).set(new TextEncoder().encode('LayerCarve by TechEd Commons | millimetres | model only'));
   d.setUint32(80,count,true);let offset=84;
   for(const t of triangles(z,nx,ny,width,height)) {
     for(const f of [...normal(t),...t.flat()]) {d.setFloat32(offset,f,true);offset+=4;}

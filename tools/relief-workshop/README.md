@@ -1,10 +1,14 @@
-# Relief Workshop
+# LayerCarve by TechEd Commons
 
-Turn a filled SVG or transparent PNG layers into a closed binary STL in a browser. The editor uses plain HTML, CSS and JavaScript. It works on GitHub Pages and as a standalone file. All modelling happens locally. There are no runtime dependencies, accounts or automatic uploads.
+**Turn layered artwork into 3D reliefs.**
+
+Import an SVG or transparent PNG layers, set heights and export a closed binary STL in a browser. The editor uses plain HTML, CSS and JavaScript. It works on GitHub Pages and as a standalone file. All modelling happens locally. There are no runtime dependencies, accounts or automatic uploads.
+
+Existing Relief Workshop links, recovery copies and saved project files remain compatible.
 
 ## Try a relief
 
-Open [Relief Workshop](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser.
+Open [LayerCarve](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser.
 
 1. Start with **Alpine lake**, choose **Import SVG**, or select several **PNG layers**. In a vector editor such as Vectorpea, name filled paths and groups and outline type and strokes. In Photoshop or Photopea, export one transparent PNG per layer at full canvas size. Number files from 01 at the bottom. Keep transparent margins. Check letter openings in **2D artwork**.
 2. Click a layer in either view or search by name. Move it forward or backward with the arrows. The top layer is in front. The eye button hides a layer. Drag the 3D model or use the arrow keys to rotate it.
@@ -18,7 +22,7 @@ Use **Open project** to resume a downloaded project. The undo and redo buttons t
 
 The editor exports the design. Import it manually into [Sienci CAMLab](https://camlab.sienci.com/). Opening the link does not transfer any files.
 
-- Confirm millimetres and check all three dimensions against Relief Workshop. STL has no standard unit declaration. At Standard detail, the unmodified example should measure **160 × 121 × 11 mm**, including the base.
+- Confirm millimetres and check all three dimensions against LayerCarve. STL has no standard unit declaration. At Standard detail, the unmodified example should measure **160 × 121 × 11 mm**, including the base.
 - With the operator, identify the exact machine, controller, usable travel, material, measured stock, fixture locations and work zero. Confirm cutter geometry, stickout, feeds, speeds, depths and clearances for that setup.
 - Prepare roughing and finishing in CAMLab. Inspect the toolpath preview for missed detail, collisions, stock removal and remaining base thickness. Generate G-code for the confirmed setup there. Review it with the operator before running it through gSender.
 
@@ -38,7 +42,7 @@ Quick, Standard and Fine use 128, 256 and 384 intervals on the long side. Carvin
 
 ## Website style and checks
 
-Use the [Technology Commons Technical palette](https://andrewandrade.ca/tech-edu-resources/brand-assets.html), the website colour accessibility contract and the student tutorial style guide. Keep instructions near the relevant controls. Use written states and visible keyboard focus. Interface colours are independent of the imported artwork and simulated wood.
+Use the [TechEd Commons Technical palette](https://andrewandrade.ca/tech-edu-resources/brand-assets.html), the website colour accessibility contract and the student tutorial style guide. Keep instructions near the relevant controls. Use written states and visible keyboard focus. Interface colours are independent of the imported artwork and simulated wood.
 
 The editor is a separate static tool with one screen. Apply the Commons UX checks at 1440 × 900, 1280 × 800, 1024 × 768, 390 × 844 and 320 × 568 to both the hosted layout and standalone HTML. Check keyboard navigation, readable labels, overflow, artwork selection, warnings, saved projects and STL export. Inspect the screen captures before publishing.
 
@@ -57,4 +61,4 @@ For the optional browser test, install Python Playwright in a development enviro
 
 ## Licence
 
-[MIT](LICENSE) covers the editor code. The unmodified Source Sans 3 variable font is © 2023 Adobe, with Reserved Font Name 'Source', and is distributed under the [SIL Open Font License 1.1](fonts/OFL-1.1.txt). The offline file embeds the font and its licence. The surrounding personal website keeps its existing licence. Relief Workshop is independent of Sienci Labs.
+[MIT](LICENSE) covers the editor code. The unmodified Source Sans 3 variable font is © 2023 Adobe, with Reserved Font Name 'Source', and is distributed under the [SIL Open Font License 1.1](fonts/OFL-1.1.txt). The offline file embeds the font and its licence. The surrounding personal website keeps its existing licence. LayerCarve is independent of Sienci Labs.

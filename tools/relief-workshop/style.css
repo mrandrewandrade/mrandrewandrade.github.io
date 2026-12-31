@@ -1,4 +1,4 @@
-/* Technology Commons technical palette. Wood and imported artwork keep their own colours. */
+/* TechEd Commons technical palette. Wood and imported artwork keep their own colours. */
 @font-face {
   font-family:"Source Sans 3";
   src:url("fonts/SourceSans3-VariableFont_wght.ttf") format("truetype");
@@ -37,6 +37,12 @@ svg { flex:none }
 header,.title,.info,footer,.row,label { justify-content:space-between }
 header { background:var(--surface); padding:13px 3vw; border-bottom:1px solid var(--line); flex-wrap:wrap }
 .brand { color:var(--ink); font-size:23px; letter-spacing:-.55px; font-weight:800; gap:12px }
+.wordmark { line-height:1.15 }
+.wordmark span,.wordmark p { color:var(--slate);font-size:14px;font-weight:450;letter-spacing:normal }
+.wordmark span { margin-left:4px;white-space:nowrap }
+.wordmark a { display:inline;color:var(--link);font-weight:650;text-decoration:none }
+.wordmark a:hover { text-decoration:underline }
+.wordmark p { margin-top:2px }
 nav,.title,footer,footer div,.info { flex-wrap:wrap }
 #demo { border-color:transparent }
 input::placeholder { color:var(--placeholder);opacity:1 }
