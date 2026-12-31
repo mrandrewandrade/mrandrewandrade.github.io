@@ -61,7 +61,10 @@ export function cleanSVG(source, legacy = false) {
       const value = node.getAttribute(attr);
       if (value && !/[<>\\]|url\s*\(/i.test(value)) out.setAttribute(attr,value);
     }
+    const label = node.getAttribute('data-name') || node.getAttribute('inkscape:label') ||
+      node.getAttribute('aria-label') || node.getAttribute('id') || node.querySelector(':scope > title')?.textContent;
     if (!shapes.has(tag)) {
+      if (!isRoot && label) out.setAttribute('data-name',label.slice(0,100));
       if (!isRoot) parent.append(out);
       for (const child of node.children) copy(child,out,{color,fill,rule,visibility,opacity,hidden},depth+1);
       return;
@@ -80,8 +83,11 @@ export function cleanSVG(source, legacy = false) {
     out.setAttribute('fill-rule',rule === 'evenodd' ? 'evenodd' : 'nonzero');
     out.setAttribute('data-region',leaves.length);
     parent.append(out);
-    const name = (node.getAttribute('id') || node.getAttribute('aria-label') || tag + ' ' + (leaves.length+1)).slice(0,100);
-    leaves.push({name, color:solid ? fill : '#555', rgb:rgba.slice(0,3)});
+    const groupNode=parent.closest('g[data-name]');
+    const group=groupNode?.getAttribute('data-name');
+    const name = (label || (group||tag) + ' ' + (leaves.length+1)).slice(0,100);
+    out.setAttribute('data-name',name);
+    leaves.push({name,group,groupNode,color:solid ? fill : '#555', rgb:rgba.slice(0,3)});
   }
   copy(original,null,{color:'black',fill:'black',rule:'nonzero',visibility:'visible',opacity:'1',hidden:false},0);
   if (!leaves.length) throw Error('No visible fills. Convert strokes and text to filled paths first.');
@@ -100,7 +106,7 @@ async function drawSVG(svg, ctx) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export async function rasterize(art, {nx,ny,width,height,margin}, cancelled) {
+export async function rasterize(art, {nx,ny,width,height,margin}, cancelled, consume, order) {
   const canvas = document.createElement('canvas');
   canvas.width = nx+1;
   canvas.height = ny+1;
@@ -110,7 +116,9 @@ export async function rasterize(art, {nx,ny,width,height,margin}, cancelled) {
   outer.setAttribute('height',ny+1);
   const masks = [];
   // One path and its ancestors per pass. Pixel centres coincide with STL vertices.
-  for (const leaf of art.root.querySelectorAll('[data-region]')) {
+  const nodes=art.root.querySelectorAll('[data-region]');
+  for (const index of order || nodes.keys()) {
+    const leaf=nodes[index];
     let clone = leaf.cloneNode(false);
     clone.setAttribute('fill','none' === leaf.getAttribute('fill') ? 'none' : 'black');
     for (let node=leaf.parentNode; node; node=node.parentNode) {
@@ -125,16 +133,25 @@ export async function rasterize(art, {nx,ny,width,height,margin}, cancelled) {
     clone.setAttribute('height',ny*(1-2*margin/height));
     outer.replaceChildren(clone);
     ctx.clearRect(0,0,nx+1,ny+1);
-    await drawSVG(outer,ctx);
+    const png=art.leaves[index].png;
+    if (png) {
+      const image=new Image();
+      image.src=png;
+      await image.decode();
+      ctx.drawImage(image,.5+margin*nx/width,.5+margin*ny/height,nx*(1-2*margin/width),ny*(1-2*margin/height));
+    } else await drawSVG(outer,ctx);
     if (cancelled()) return null;
     const pixels = ctx.getImageData(0,0,nx+1,ny+1).data;
     const mask = new Uint8Array((nx+1)*(ny+1));
     for (let i=0; i<mask.length; i++) {
       const x=i%(nx+1), y=Math.floor(i/(nx+1));
       const boundary = margin === 0 && (x===0 || x===nx || y===0 || y===ny);
-      mask[i] = pixels[4*i+3] >= (boundary ? 60 : 127);
+      const alpha=pixels[4*i+3];
+      const factor=boundary ? (x===0||x===nx?2:1)*(y===0||y===ny?2:1) : 1;
+      mask[i]=Math.min(255,alpha*factor);
     }
-    masks.push(mask);
+    if (consume) consume(mask,index);
+    else masks.push(mask);
   }
   return masks;
 }

@@ -5,8 +5,17 @@ export function makePreview(grid, field, layers) {
   const palette = layers.map(layer=>layer.rgb);
   const owners = new Int16Array(count).fill(-1);
   layers.forEach(({visible,mask},id) => {
-    if (visible) for (let i=0;i<count;i++) if (mask[i]) owners[i]=id;
+    if (visible) for (let i=0;i<count;i++) if (mask[i]>=128) owners[i]=id;
   });
+  if (grid.bounds) {
+    for (let i=0;i<count;i++) {
+      const x=i%stride,y=Math.floor(i/stride);
+      if (y<Math.round(grid.bounds.first[x])||y>Math.round(grid.bounds.last[x])) {
+        owners[i]=-1;
+        field[i]=0;
+      }
+    }
+  }
   const occlusion = new Float32Array(count);
   const dx=width/nx, dy=height/ny;
   for (let y=0;y<=ny;y++) for (let x=0;x<=nx;x++) {
@@ -89,6 +98,7 @@ export function drawModel(canvas, model, camera, selection, flat) {
   }
   for (let y=0;y<ny;y++) for (let x=0;x<nx;x++) {
     const i=y*stride+x, j=i+stride;
+    if (model.bounds) continue;
     triangle(i,i+1,j,light((field[i+1]-field[i])/dx,(field[j]-field[i])/dy,i));
     triangle(j,j+1,i+1,light((field[j+1]-field[j])/dx,(field[j+1]-field[i+1])/dy,j+1));
   }
@@ -96,7 +106,33 @@ export function drawModel(canvas, model, camera, selection, flat) {
     triangle(a,b,b+count,l,true);
     triangle(a,b+count,a+count,l,true);
   }
-  if (!flat) {
+  if (model.bounds) {
+    const {first,last}=model.bounds;
+    for (let x=0;x<nx;x++) {
+      let a=Math.round(first[x]),b=Math.round(first[x+1]);
+      const end=Math.round(last[x]),stop=Math.round(last[x+1]);
+      if (!flat) {
+        wall(a*stride+x,b*stride+x+1,.66);
+        wall(end*stride+x,stop*stride+x+1,.61);
+      }
+      while (a<end||b<stop) {
+        const i=a*stride+x,j=b*stride+x+1;
+        if (b===stop || (a<end && a<=b)) {
+          const slope=(field[i+stride]-field[i])/dy;
+          triangle(i,i+stride,j,light((field[j]-field[i]-slope*(b-a)*dy)/dx,slope,i));
+          a++;
+        } else {
+          const slope=(field[j+stride]-field[j])/dy;
+          triangle(i,j+stride,j,light((field[j]-field[i]-slope*(b-a)*dy)/dx,slope,j));
+          b++;
+        }
+      }
+    }
+    if (!flat) for (const x of [0,nx]) {
+      for (let y=Math.round(first[x]);y<Math.round(last[x]);y++)
+        wall(y*stride+x,(y+1)*stride+x,.56);
+    }
+  } else if (!flat) {
     for (let x=0;x<nx;x++) {
       wall(x,x+1,.66);
       wall(ny*stride+x,ny*stride+x+1,.61);

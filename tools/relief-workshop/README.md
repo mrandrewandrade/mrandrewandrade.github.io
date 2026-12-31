@@ -1,16 +1,16 @@
 # Relief Workshop
 
-Turn a filled SVG into a closed binary STL in a browser. The editor uses plain HTML, CSS and JavaScript. It works on GitHub Pages and as a standalone file. All modelling happens locally. There are no runtime dependencies, accounts or automatic uploads.
+Turn a filled SVG or transparent PNG layers into a closed binary STL in a browser. The editor uses plain HTML, CSS and JavaScript. It works on GitHub Pages and as a standalone file. All modelling happens locally. There are no runtime dependencies, accounts or automatic uploads.
 
 ## Try a relief
 
 Open [Relief Workshop](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser.
 
-1. Start with **Alpine lake** or choose **Import SVG**. For lettering or a badge, convert type and strokes to filled paths first. Check the holes inside letters in **2D artwork**.
-2. Click a region in either view or the list. The top of the list is the front of the artwork. Use the eye buttons to uncover overlapping regions. Drag the 3D model or use the arrow keys to rotate it. Use the zoom and fit buttons to inspect small details.
-3. Set the width, border and base thickness in millimetres. The border is included in the width. Set each region's height above the base. A zero-height fill goes back to the base. Hiding it reveals the underlying region instead.
-4. Choose a flat, bevelled or rounded profile. Edge width is measured inward. Thin shapes may never reach the full requested height. The dimensions below the preview give width, height and actual maximum thickness.
-5. Choose a surface detail level. Compare the displayed sample spacing with the smallest features. Check both views again, then use **Save project** for editable JSON and **Export STL** for the solid.
+1. Start with **Alpine lake**, choose **Import SVG**, or select several **PNG layers**. In a vector editor such as Vectorpea, name filled paths and groups and outline type and strokes. In Photoshop or Photopea, export one transparent PNG per layer at full canvas size. Number files from 01 at the bottom. Keep transparent margins. Check letter openings in **2D artwork**.
+2. Click a layer in either view or search by name. Move it forward or backward with the arrows. The top layer is in front. The eye button hides a layer. Drag the 3D model or use the arrow keys to rotate it.
+3. Choose **mm** or **in**. Set width, border and base thickness. The width includes the border. For a shaped plaque, choose **Follow bottom layer** to disable the rectangular border and clip to the lowest layer. Model dimensions are stored in mm. Switching display units never rescales the solid.
+4. Set each layer's height above the base and choose flat, bevelled or rounded edges. Layer colour identifies a shape. Its height comes from your settings. Sloped edges blend into the layer underneath across the chosen inward width. Narrow shapes may never reach full height. Copy the selected height and profile to other members of the nearest named SVG group when appropriate.
+5. Choose surface detail and compare sample spacing with the smallest features. **Save project** downloads editable JSON including the artwork and unit preference. **Export STL** downloads geometry in millimetres. The completed export reports its dimensions.
 
 Use **Open project** to resume a downloaded project. The undo and redo buttons track up to 32 edits in the current session. If browser storage is available, **Recover last edit** restores one local backup after reloading. A new edit replaces that backup. On shared devices, download the JSON and uncheck **Keep a local recovery copy** to clear the backup and stop saving for this session. File-based storage can vary across browsers. Keep a separate copy of important work.
 
@@ -24,13 +24,17 @@ The editor exports the design. Import it manually into [Sienci CAMLab](https://c
 
 A closed mesh does not establish that a cutter fits the design. The preview shows model geometry with illustrative shading. It does not simulate machining, workholding, tool access or machine limits.
 
-## SVG and geometry limits
+## Layer and geometry limits
 
 Use a viewBox or absolute width and height, proportions between 1:10 and 10:1, up to 160 regions and an SVG under 2 MB. Filled paths, rectangles, circles, ellipses, polygons, polylines, group transforms, solid fills and compound fill rules are supported. The import keeps visible fills with nonzero opacity. Opacity is not a height control. Each element is one region, including disconnected parts of a compound path.
 
 Expand use references and flatten styles before import. Text, strokes, stylesheets, gradients, images, clipping paths, masks, filters and nested SVG viewports are unsupported. Unsupported content may be skipped or look different. Review the 2D fills. Later fills replace earlier heights. A hole exposes the next visible region or the base. Holes do not cut through the underside.
 
-The model is a single-valued heightfield on a rectangular base. The longest side has 128, 256 or 384 intervals. The preview and STL use the same surface samples and diagonal directions. Even flat tops have sampled transitions. Curves and edge distances are approximate. Details below the grid spacing can disappear. There are no undercuts. Side walls and a triangulated bottom close the mesh.
+PNG stacks use alpha coverage to locate the shapes and placeholder colours for identification. Use up to 160 PNGs totalling 18 MB, with identical dimensions up to 25 megapixels and 12,000 pixels per side. Native PSD, layer effects and blend modes are unsupported. Save large projects to disk because browser storage can fill up. Project imports are limited to 30 MB. Version 1 projects load with their original numeric settings. Edge blending and antialiasing can change their mesh.
+
+The solid has a single height at each XY position, no undercuts and a flat underside. The shaped base requires one continuous filled span per vertical slice, extending to all four sides of the canvas. Crop the drawing to the outline. Use a rectangle for holes, islands and complex notches. The outline is sampled and subpixel features can disappear.
+
+Quick, Standard and Fine use 128, 256 and 384 intervals on the long side. Carving and Precision use 1,600 and 3,200 intervals on export, with a 640-interval preview for responsiveness. The preview can miss fine features or underestimate peak thickness. High detail renders one layer at a time during export. Shaped bases and high detail use a compact mesh that skips redundant rows across flat areas and limits output to six million faces. Use a lower setting on devices with limited memory. Inspect the exported mesh and the CAM simulation separately.
 
 ## Development
 
@@ -38,7 +42,8 @@ The static site serves `index.html` and its relative modules. From this director
 
 - `app.js` handles interaction, history and project files. `art.js` contains the example and icons.
 - `svg.js` rebuilds supported SVG geometry and renders per-region masks. `preview.js` draws the depth-buffered model and maps clicks to regions.
-- `core.js` computes dimensions, distance fields, surface heights and binary STL facets.
+- `core.js` handles dimensions and rectangular grid export. `surface.js` estimates distances to antialiased boundaries, composes heights and builds compact closed solids.
+- `layers.js` handles PNG stacks and full-resolution export.
 
 Run `npm test` with Node 22 for geometry and binary mesh checks. Run `python3 build.py` after edits. Commit both generated files, `relief-workshop.html` and `source.zip`. The archive includes source, tests, documentation and the MIT licence. Add new source files to the build list.
 

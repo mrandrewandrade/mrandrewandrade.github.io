@@ -21,6 +21,8 @@
     <button id="demo">Load example</button>
     <button id="open" data-icon="folder">Open project</button>
     <button id="save" data-icon="save">Save project</button>
+    <button id="png" data-icon="layers">PNG layers</button>
+    <input id="pngFiles" type="file" accept=".png,image/png" multiple hidden>
     <button id="import" data-icon="upload" class="primary">Import SVG</button>
     <input id="file" type="file" accept=".svg,image/svg+xml" hidden>
     <input id="project" type="file" accept=".json,application/json" hidden>
@@ -38,11 +40,16 @@
   <p id="notice" role="alert" hidden></p>
   <div class="workspace">
     <aside class="regions">
-      <h2 data-icon="layers">Regions <span id="regionCount"></span></h2>
+      <h2 data-icon="layers">Layers <span id="regionCount"></span></h2>
+      <div class="filter"><input id="search" type="search" placeholder="Find a layer" aria-label="Find a layer"></div>
       <div id="layers" aria-label="Artwork regions"></div>
       <section class="edit">
-        <h3 id="selectedName"></h3>
-        <label>Relief height <span class="unit"><input id="height" type="number" min="0" max="100" step="0.25" aria-label="Relief height">mm</span></label>
+        <div class="layerTitle"><h3 id="selectedName"></h3>
+          <button id="up" aria-label="Move layer up" title="Bring forward">↑</button>
+          <button id="down" aria-label="Move layer down" title="Send backward">↓</button>
+        </div>
+        <p id="group" class="hint" hidden></p>
+        <label>Relief height <span class="unit"><input id="height" type="number" min="0" max="100" step="0.25" aria-label="Relief height"><span class="suffix">mm</span></span></label>
         <input id="rise" type="range" min="0" max="12" step="0.25" aria-label="Adjust relief height">
         <fieldset>
           <legend>Edge profile</legend>
@@ -52,7 +59,8 @@
             <button data-shape="round"><svg viewBox="0 0 40 22"><path d="M2 19h3a15 15 0 0 1 30 0h3"/></svg>Round</button>
           </div>
         </fieldset>
-        <label id="edgeRow">Edge width <span class="unit"><input id="edge" type="number" min="0.25" max="100" step="0.25" aria-label="Edge width">mm</span></label>
+        <label id="edgeRow">Edge width <span class="unit"><input id="edge" type="number" min="0.25" max="100" step="0.25" aria-label="Edge width"><span class="suffix">mm</span></span></label>
+        <button id="applyGroup" hidden>Apply settings to group</button>
         <p id="profileHelp" class="hint"></p>
       </section>
     </aside>
@@ -77,12 +85,19 @@
     </section>
     <aside class="settings">
       <section>
-        <h2 data-icon="size">Model size</h2>
-        <label>Width <span class="unit"><input id="width" type="number" min="10" max="1000" step="1" aria-label="Width">mm</span></label>
+        <div class="sizeTitle"><h2 data-icon="size">Model size</h2>
+          <div class="units" aria-label="Editing units">
+            <button id="mm" aria-pressed="true" title="Millimetres">mm</button>
+            <button id="inch" aria-pressed="false" title="Inches">in</button>
+          </div>
+        </div>
+        <label>Width <span class="unit"><input id="width" type="number" min="10" max="1000" step="1" aria-label="Width"><span class="suffix">mm</span></span></label>
         <div class="row">Height <span id="physicalHeight"></span></div>
-        <label>Border <span class="unit"><input id="margin" type="number" min="0" max="100" step="1" aria-label="Border">mm</span></label>
-        <label>Base thickness <span class="unit"><input id="base" type="number" min="0.5" max="100" step="0.5" aria-label="Base thickness">mm</span></label>
-        <p class="hint">Height follows the SVG proportions. Each region rises above the base.</p>
+        <label id="borderRow">Border <span class="unit"><input id="margin" type="number" min="0" max="100" step="1" aria-label="Border"><span class="suffix">mm</span></span></label>
+        <label>Base thickness <span class="unit"><input id="base" type="number" min="0.5" max="100" step="0.5" aria-label="Base thickness"><span class="suffix">mm</span></span></label>
+        <label for="outline">Base outline</label>
+        <select id="outline"><option value="rect">Rectangle</option><option value="layer">Follow bottom layer</option></select>
+        <p class="hint" id="baseHint"></p>
       </section>
       <section>
         <h2 data-icon="cube">STL export</h2>
@@ -91,12 +106,19 @@
           <option value="128">Quick · 128</option>
           <option value="256" selected>Standard · 256</option>
           <option value="384">Fine · 384</option>
+          <option value="1600">Carving · 1,600</option>
+          <option value="3200">Precision · 3,200</option>
         </select>
         <p id="sampling" class="hint"></p>
         <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
-        <p class="hint">Closed solid with a flat underside. Confirm millimetres on import.</p>
+        <p class="hint">STL uses millimetres. Select mm in CAM, even when designing in inches.</p>
       </section>
       <section class="cam">
+        <details class="prep">
+          <summary>Preparing artwork</summary>
+          <p>Export named, filled SVG shapes with outlined text. Use a named group to edit several pieces together.</p>
+          <p>For Photoshop or Photopea, export one transparent PNG per layer at full canvas size. Number files from 01 at the bottom. Select them together. Transparency defines the shape. Colours are labels.</p>
+        </details>
         <h2>First carving</h2>
         <a href="https://camlab.sienci.com/" target="_blank" rel="noopener noreferrer" data-icon="external">Open Sienci CAMLab</a>
         <details>

@@ -4,7 +4,7 @@ import re
 import zipfile
 
 root = Path(__file__).resolve().parent
-modules = ['core.js', 'art.js', 'svg.js', 'preview.js', 'app.js']
+modules = ['core.js', 'surface.js', 'layers.js', 'art.js', 'svg.js', 'preview.js', 'app.js']
 
 
 def read(name):

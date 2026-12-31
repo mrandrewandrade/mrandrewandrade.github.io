@@ -2,7 +2,7 @@
 export function modelGrid({width, margin, base, resolution}, aspect) {
   if (![width,margin,base,aspect].every(Number.isFinite) || width<10 || width>1000 ||
       base<.5 || base>100 || margin<0 || margin>100 || 2*margin>=width ||
-      aspect<.1 || aspect>10 || ![128,256,384].includes(resolution))
+      aspect<.1 || aspect>10 || ![128,256,384,640,1600,3200].includes(resolution))
     throw Error('Check dimensions. The border must be less than half the width.');
   const height = (width - 2*margin)*aspect + 2*margin;
   const scale = resolution/Math.max(width,height);

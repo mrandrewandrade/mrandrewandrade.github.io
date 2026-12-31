@@ -2,6 +2,7 @@
 import json
 import os
 import struct
+import base64
 import threading
 import zipfile
 from collections import Counter
@@ -137,6 +138,7 @@ def workflow(browser, url):
                                                  buffer=json.dumps(old).encode()))
     expect(page.locator('#dimensions')).to_have_text('100 × 50 × 5 mm')
     assert download(page, 'export')
+    layer_workflow(page)
     page.locator('#autosave').uncheck()
     page.reload()
     ready(page)
@@ -144,6 +146,81 @@ def workflow(browser, url):
     assert not errors and not external, (errors, external)
     page.close()
     print('Passed', url)
+
+
+def layer_workflow(page):
+    page.set_viewport_size({'width': 1366, 'height': 860})
+    svg = b"""<svg viewBox="0 0 100 50"><path id="Base" d="M0 10L50 0L100 10V40L50 50L0 40Z"/>
+    <g data-name="Letters"><circle cx="32" cy="25" r="8" fill="red"/>
+    <rect x="65" y="15" width="10" height="20" fill="green"/></g></svg>"""
+    page.locator('#file').set_input_files(dict(name='layers.svg', mimeType='image/svg+xml', buffer=svg))
+    expect(page.locator('#regionCount')).to_have_text('3')
+    page.locator('#outline').select_option('layer')
+    page.locator('#inch').click()
+    for key, value in [('width', '20'), ('base', '0.5'), ('height', '0.25'), ('edge', '0.125')]:
+        if key == 'edge':
+            page.locator('[data-shape="round"]').click()
+        field = page.locator('#' + key)
+        field.fill(value)
+        field.press('Tab')
+    page.locator('#applyGroup').click()
+    expect(page.locator('#dimensions')).to_have_text('20 × 10 × 0.75 in')
+    page.locator('#mm').click()
+    expect(page.locator('#dimensions')).to_have_text('508 × 254 × 19.05 mm')
+    expect(page.locator('#edge')).to_have_value('3.175')
+    page.locator('#down').click()
+    page.locator('#search').fill('letters')
+    expect(page.locator('.layer:visible')).to_have_count(2)
+    page.locator('#search').fill('')
+    page.locator('#resolution').select_option('1600')
+    ready(page)
+    data = download(page, 'export')
+    assert len(data) == 84 + struct.unpack_from('<I', data, 80)[0]*50
+    expect(page.locator('#status')).to_contain_text('508 × 254 × 19.05 mm')
+    page.locator('#inch').click()
+    ready(page)
+    assert download(page, 'export') == data
+    saved = download(page, 'save')
+    obj = json.loads(saved)
+    assert [l['index'] for l in obj['layers']] == [0, 2, 1]
+    assert obj['units'] == 'in' and obj['outline'] and obj['layers'][2]['height'] == 6.35
+    page.locator('#project').set_input_files(dict(name='stack.json', mimeType='application/json', buffer=saved))
+    expect(page.locator('#group')).to_have_text('Group · Letters')
+    ready(page)
+    assert download(page, 'export') == data
+
+    def png(name, width, inset):
+        raw = page.evaluate("""([w,n])=>{
+          const c=document.createElement('canvas');
+          c.width=w; c.height=50;
+          c.getContext('2d').fillRect(n,n,w-2*n,50-2*n);
+          return c.toDataURL().split(',')[1];
+        }""", [width, inset])
+        return dict(name=name+'.png', mimeType='image/png', buffer=base64.b64decode(raw))
+
+    bottom, top = png('01 Panel', 100, 0), png('02 Stamp', 100, 10)
+    page.locator('#pngFiles').set_input_files([top, png('wrong', 50, 2)])
+    expect(page.locator('#notice')).to_contain_text('same canvas')
+    page.locator('#pngFiles').set_input_files([top, bottom])
+    expect(page.locator('#selectedName')).to_have_text('02 Stamp')
+    ready(page)
+    page.locator('#height').fill('6')
+    page.locator('#height').press('Tab')
+    expect(page.locator('#dimensions')).to_have_text('160 × 85 × 10 mm')
+    page.locator('#resolution').select_option('128')
+    ready(page)
+    stl = download(page, 'export')
+    saved = download(page, 'save')
+    page.locator('#demo').click()
+    page.locator('#project').set_input_files(dict(name='png.json', mimeType='application/json', buffer=saved))
+    expect(page.locator('#origin')).to_have_text('PNG')
+    ready(page)
+    assert download(page, 'export') == stl
+    bad = json.loads(saved)
+    bad['pngs'][0] = 'https://example.invalid/image.png'
+    page.locator('#project').set_input_files(dict(name='invalid.json', mimeType='application/json',
+                                                 buffer=json.dumps(bad).encode()))
+    expect(page.locator('#notice')).to_contain_text('embedded PNG')
 
 
 class Handler(SimpleHTTPRequestHandler):

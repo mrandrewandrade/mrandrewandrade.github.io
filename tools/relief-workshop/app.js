@@ -1,12 +1,14 @@
 // MIT License. Copyright (c) 2026 Andrew Andrade.
-import {distanceField,makeField,modelGrid,binarySTL} from './core.js';
+import {modelGrid,binarySTL} from './core.js';
+import {paintLayer,outlineBounds,compactSTL} from './surface.js';
+import {pngStack,pngBox,exportSurface} from './layers.js';
 import {cleanSVG,rasterize} from './svg.js';
 import {makePreview,drawModel} from './preview.js';
 import {demo,icons} from './art.js';
 
 const $ = id => document.getElementById(id);
 const sizes = ['width','base','margin','resolution'];
-const defaults = {width:160,base:4,margin:5,resolution:256};
+const defaults = {width:160,base:4,margin:5,resolution:256,units:'mm',outline:false};
 const profiles = [...document.querySelectorAll('[data-shape]')];
 const storageKey = 'relief-workshop:backup:v1';
 const initialView = () => ({yaw:-.32,tilt:.69,zoom:1});
@@ -37,33 +39,74 @@ function notice(message='') {
   $('notice').textContent=message;
 }
 function status(message) { $('status').textContent=message; }
-const mm = n => Number(n.toFixed(2))+' mm';
+const unitScale=()=>state.units==='in'?25.4:1;
+const displayed=n=>Number((n/unitScale()).toFixed(state.units==='in'?5:4));
+const measure=n=>Number((n/unitScale()).toFixed(state.units==='in'?4:2))+' '+state.units;
+const gridFor=p=>modelGrid({...p,margin:p.outline?0:p.margin},art.aspect);
+const layerArt=l=>art.leaves[l.index];
+function fillInputs() {
+  for (const el of document.querySelectorAll('.suffix')) el.textContent=state.units;
+  for (const [key,min,max] of [['width',10,1000],['base',.5,100],['margin',0,100],['height',0,100],['edge',.25,100]]) {
+    $(key).min=displayed(min);
+    $(key).max=displayed(max);
+    $(key).step='any';
+  }
+  for (const k of sizes) $(k).value=k==='resolution'?state[k]:displayed(state[k]);
+  $('mm').setAttribute('aria-pressed',state.units==='mm');
+  $('inch').setAttribute('aria-pressed',state.units==='in');
+  $('outline').value=state.outline?'layer':'rect';
+  $('borderRow').hidden=state.outline;
+  $('baseHint').textContent=state.outline?'The lowest layer defines the perimeter. Use one solid shape that fills the canvas.':'Height follows the artwork proportions. Layer heights are measured from the base.';
+}
+function inputMM(key) {
+  const el=$(key),n=el.valueAsNumber;
+  if (n===Number(el.min)) return {width:10,base:.5,margin:0,height:0,edge:.25,rise:0}[key];
+  if (key!=='rise' && n===Number(el.max)) return key==='width'?1000:100;
+  return Number((n*unitScale()).toFixed(8));
+}
 const validNumber = (n,min,max) => Number.isFinite(n) && n>=min && n<=max;
 
-function projectFromSVG(source,title,example=false) {
-  const parsed=cleanSVG(source);
+function projectFromSVG(source,title,example=false,stack=null) {
+  const parsed=stack?.parsed||cleanSVG(source);
   const layers=parsed.leaves.map(({name,color},i)=>({
-    name,color,visible:true,height:example?[3,2,2,4,5,5,2,7][i]:3,
+    index:i,name,color,visible:true,height:example?[3,2,2,4,5,5,2,7][i]:3,
     shape:example?['round','round','bevel','bevel','flat','round','round','bevel'][i]:'flat',
     edge:example?[2,6,2,3,1,3,2,1.5][i]:2
   }));
-  return {parsed,project:{format:'relief-workshop',version:1,...defaults,title:title.slice(0,120),
+  return {parsed,project:{format:'relief-workshop',version:2,...defaults,pngs:stack?.sources,title:title.slice(0,120),
     example,source:parsed.source,skipped:parsed.skipped,layers}};
 }
 
 function readProject(p) {
-  if (p?.format!=='relief-workshop' || p.version!==1 || typeof p.source!=='string' || !Array.isArray(p.layers))
+  if (p?.format!=='relief-workshop' || ![1,2].includes(p.version) || typeof p.source!=='string' || !Array.isArray(p.layers))
     throw Error('Choose a Relief Workshop project JSON.');
   const parsed=cleanSVG(p.source,true);
-  modelGrid(p,parsed.aspect);
+  if (p.pngs!==undefined) {
+    if (!Array.isArray(p.pngs)||p.pngs.length!==parsed.leaves.length) throw Error('Invalid image layer count.');
+    let size;
+    p.pngs.forEach((url,i)=>{
+      const box=pngBox(url);
+      if ((size && size.join()!==box.join()) || Math.abs(box[1]/box[0]-parsed.aspect)>1e-6)
+        throw Error('Mismatched image dimensions.');
+      size=box;
+      parsed.leaves[i].png=url;
+    });
+  }
+  if (p.resolution===640) throw Error('Choose a supported export resolution.');
+  modelGrid({...p,margin:p.outline===true?0:p.margin},parsed.aspect);
+  if (!validNumber(p.margin,0,100)) throw Error('Invalid border.');
+  const indices=new Set();
   if (parsed.leaves.length!==p.layers.length) throw Error('Project region count does not match.');
   const layers=p.layers.map((l,i)=>{
     if (typeof l?.name!=='string' || !validNumber(l.height,0,100) || !validNumber(l.edge,.25,100) ||
         !['flat','bevel','round'].includes(l.shape) || typeof l.visible!=='boolean')
       throw Error('Invalid region settings.');
-    return {name:l.name.slice(0,100),color:parsed.leaves[i].color,height:l.height,edge:l.edge,shape:l.shape,visible:l.visible};
+    const index=p.version===1?i:l.index;
+    if (!Number.isInteger(index)||!parsed.leaves[index]||indices.has(index)) throw Error('Invalid layer order.');
+    indices.add(index);
+    return {index,name:l.name.slice(0,100),color:parsed.leaves[index].color,height:l.height,edge:l.edge,shape:l.shape,visible:l.visible};
   });
-  return {parsed,project:{format:p.format,version:1,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
+  return {parsed,project:{format:p.format,version:2,units:p.units==='in'?'in':'mm',outline:p.outline===true,pngs:p.pngs,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
     example:p.example===true,source:parsed.source,layers,skipped:parsed.skipped||p.skipped===true,
     width:p.width,base:p.base,margin:p.margin,resolution:p.resolution}};
 }
@@ -92,8 +135,9 @@ function install({project,parsed,index},save=true) {
   selected=index??state.layers.length-1;
   if (save) persist();
   $('title').textContent=state.title;
-  $('origin').textContent=state.example?'Example':'SVG';
-  for (const k of sizes) $(k).value=state[k];
+  $('origin').textContent=state.example?'Example':state.pngs?'PNG':'SVG';
+  $('search').value='';
+  fillInputs();
   renderLayers();
   update();
 }
@@ -112,7 +156,7 @@ function travel(from,to) {
 $('undo').onclick=()=>travel(undo,redo);
 $('redo').onclick=()=>travel(redo,undo);
 document.addEventListener('keydown',e=>{
-  if (e.target.matches('input,select') || !(e.ctrlKey||e.metaKey) || e.key.toLowerCase()!=='z') return;
+  if (e.target.matches('input,select,textarea') || !(e.ctrlKey||e.metaKey) || e.key.toLowerCase()!=='z') return;
   e.preventDefault();
   (e.shiftKey?$('redo'):$('undo')).click();
 });
@@ -128,10 +172,19 @@ function edit(object,key,value) {
 function updateControls() {
   const layer=state.layers[selected];
   $('selectedName').textContent=layer.name;
-  $('height').value=layer.height;
-  $('rise').max=Math.max(12,Math.ceil(layer.height));
-  $('rise').value=layer.height;
-  $('edge').value=layer.edge;
+  $('height').value=displayed(layer.height);
+  $('up').disabled=selected===state.layers.length-1;
+  $('down').disabled=selected===0;
+  const group=layerArt(layer).group;
+  $('group').hidden=!group;
+  $('group').textContent=group?'Group · '+group:'';
+  const members=group?state.layers.filter(l=>layerArt(l).groupNode===layerArt(layer).groupNode).length:0;
+  $('applyGroup').hidden=members<2;
+  $('applyGroup').textContent='Copy height and profile to group ('+members+')';
+  $('rise').step=state.units==='in'?.005:.1;
+  $('rise').max=displayed(Math.max(12.7,Math.ceil(layer.height)));
+  $('rise').value=displayed(layer.height);
+  $('edge').value=displayed(layer.edge);
   $('edgeRow').hidden=layer.shape==='flat';
   $('profileHelp').textContent=!layer.visible?'Show this region to see it in the model.':
     layer.shape==='flat'?'Set the height to 0 to recess this fill to the base.':
@@ -142,7 +195,7 @@ function updateControls() {
     row.classList.toggle('selected',i===selected);
     row.classList.toggle('off',!l.visible);
     row.firstChild.setAttribute('aria-pressed',i===selected);
-    row.querySelector('.level').textContent=mm(l.height);
+    row.querySelector('.level').textContent=measure(l.height);
     const eye=row.lastChild;
     if (eye.getAttribute('aria-pressed')!==String(l.visible)) {
       eye.replaceChildren(icon(l.visible?'eye':'off'));
@@ -156,6 +209,7 @@ function selectRegion(i) {
   selected=i;
   updateControls();
   const wrap=$('layers'), row=wrap.querySelector('.selected');
+  if (row.hidden) { $('search').value=''; filterLayers(); }
   const diff=row.getBoundingClientRect().top-wrap.getBoundingClientRect().top;
   if (diff<0 || diff+row.offsetHeight>wrap.clientHeight) wrap.scrollTop+=diff;
   if (flat) draw();
@@ -171,7 +225,7 @@ function renderLayers() {
     const button=document.createElement('button'),eye=document.createElement('button');
     const swatch=document.createElement('span'),label=document.createElement('span'),level=document.createElement('span');
     swatch.className='swatch';
-    swatch.style.backgroundColor=art.leaves[i].color;
+    swatch.style.backgroundColor=layerArt(l).color;
     label.className='name';
     label.textContent=l.name;
     level.className='level';
@@ -183,12 +237,61 @@ function renderLayers() {
     $('layers').append(row);
   }
   updateControls();
+  filterLayers();
 }
+function filterLayers() {
+  const text=$('search').value.trim().toLowerCase();
+  for (const row of $('layers').children) {
+    const l=state.layers[row.dataset.index];
+    row.hidden=!(l.name+' '+(layerArt(l).group||'')).toLowerCase().includes(text);
+  }
+}
+$('search').oninput=filterLayers;
+function moveLayer(dir) {
+  remember();
+  const [layer]=state.layers.splice(selected,1);
+  selected+=dir;
+  state.layers.splice(selected,0,layer);
+  renderLayers();
+  selectRegion(selected);
+  persist();
+  update();
+}
+$('up').onclick=()=>moveLayer(1);
+$('down').onclick=()=>moveLayer(-1);
+$('applyGroup').onclick=()=>{
+  const current=state.layers[selected],group=layerArt(current).groupNode;
+  if (!group) return;
+  remember();
+  for (const l of state.layers) if (layerArt(l).groupNode===group)
+    Object.assign(l,{height:current.height,edge:current.edge,shape:current.shape});
+  persist();
+  updateControls();
+  update();
+};
+function switchUnits(units) {
+  if (units===state.units) return;
+  edit(state,'units',units);
+  fillInputs();
+}
+$('mm').onclick=()=>switchUnits('mm');
+$('inch').onclick=()=>switchUnits('in');
+$('outline').onchange=()=>{
+  const outline=$('outline').value==='layer';
+  if (!outline && 2*state.margin>=state.width) {
+    remember();
+    state.margin=0;
+    state.outline=false;
+    persist();
+    update();
+  } else edit(state,'outline',outline);
+  fillInputs();
+};
 for (const b of profiles) b.onclick=()=>edit(state.layers[selected],'shape',b.dataset.shape);
 for (const key of ['height','edge','rise']) $(key).onchange=()=>{
-  const value=$(key).valueAsNumber, min=key==='edge'?.25:0;
+  const value=inputMM(key), min=key==='edge'?.25:0;
   if (!validNumber(value,min,100)) {
-    notice('Enter a value from '+min+' to 100 mm.');
+    notice('Enter a value from '+measure(min)+' to '+measure(100)+'.');
     updateControls();
     return;
   }
@@ -196,12 +299,12 @@ for (const key of ['height','edge','rise']) $(key).onchange=()=>{
 };
 $('rise').oninput=()=>{ $('height').value=$('rise').value; };
 for (const k of sizes) $(k).onchange=()=>{
-  const value=k==='resolution'?Number($(k).value):$(k).valueAsNumber;
+  const value=k==='resolution'?Number($(k).value):inputMM(k);
   try {
-    modelGrid({...state,[k]:value},art.aspect);
+    gridFor({...state,[k]:value});
     edit(state,k,value);
   } catch (err) {
-    $(k).value=state[k];
+    fillInputs();
     notice(err.message);
   }
 };
@@ -222,29 +325,36 @@ async function update() {
   model=pick=null;
   notice();
   try {
-    const grid=modelGrid(state,art.aspect);
-    const {width,height,nx,ny,pitch,bytes}=grid;
-    const key=[width,state.margin,nx,ny].join('/');
+    const target=gridFor(state);
+    const grid=target.nx>640||target.ny>640 ? gridFor({...state,resolution:640}) : target;
+    const {width,height,nx,ny}=grid;
+    $('physicalHeight').textContent=measure(height);
+    const key=[width,grid.margin,nx,ny].join('/');
     if (cached?.art!==art || cached.key!==key) {
       const masks=await rasterize(art,grid,()=>ticket!==revision);
       if (ticket!==revision) return;
-      cached={art,key,masks,distances:[]};
+      cached={art,key,masks};
     }
-    const layers=state.layers.map((l,i)=>{
-      const mask=cached.masks[i];
-      if (l.visible && l.shape!=='flat') cached.distances[i]??=distanceField(mask,nx+1,ny+1);
-      return {...l,mask,rgb:art.leaves[i].rgb,distance:cached.distances[i]};
-    });
-    const field=makeField(layers,nx,ny,width,height,state.base);
+    const layers=state.layers.map(l=>({...l,mask:cached.masks[l.index],rgb:layerArt(l).rgb}));
+    if (state.outline) {
+      if (!layers[0].visible) throw Error('Show the bottom layer to use its outline.');
+      grid.bounds=outlineBounds(layers[0].mask,nx,ny);
+    }
+    const field=new Float32Array((nx+1)*(ny+1)).fill(state.base);
+    for (const layer of layers) if (layer.visible) paintLayer(field,grid,state.base,layer,layer.mask);
+    if (ticket!==revision) return;
     model=makePreview(grid,field,layers);
     draw();
-    $('physicalHeight').textContent=mm(height);
-    $('dimensions').textContent=[width,height,model.top].map(n=>Number(n.toFixed(2))).join(' × ')+' mm';
-    $('sampling').textContent=pitch.toFixed(2)+' mm spacing · '+(bytes/1e6).toFixed(1)+' MB STL';
+    $('dimensions').textContent=[width,height,model.top].map(n=>Number((n/unitScale()).toFixed(state.units==='in'?4:2))).join(' × ')+' '+state.units;
+    $('sampling').textContent=Number((target.pitch/unitScale()).toFixed(state.units==='in'?5:3))+' '+state.units+' spacing · '+(grid!==target?'640 preview, full detail on export':state.outline?'Shaped solid':(target.bytes/1e6).toFixed(1)+' MB STL');
     const warnings=[];
     if (state.skipped) warnings.push('Some SVG styling or objects were skipped. Check the 2D artwork before export.');
-    const missing=layers.filter(l=>l.visible && !l.mask.includes(1));
+    if (state.pngs && layers.some(l=>l.visible&&l.mask.every(v=>v>=128)))
+      warnings.push('A PNG covers the whole canvas. Check for an opaque background.');
+    const missing=layers.filter(l=>l.visible && !l.mask.some(v=>v>=128));
     if (missing.length) warnings.push(missing.length+' region(s) have no samples. Increase detail or simplify the SVG.');
+    if (layers.some(l=>l.visible && l.shape!=='flat' && l.edge<target.pitch*2))
+      warnings.push('Some edge widths span fewer than two samples. Increase detail or widen the edges.');
     if (model.top===Math.fround(state.base)) warnings.push('Only a flat base is visible. Check region heights and visibility.');
     notice(warnings.join(' '));
     $('export').disabled=false;
@@ -252,6 +362,8 @@ async function update() {
   } catch (e) {
     if (ticket!==revision) return;
     notice(e.message);
+    $('dimensions').textContent='';
+    $('sampling').textContent='';
     status('Could not build relief');
     for (const id of ['preview','artwork']) $(id).getContext('2d').clearRect(0,0,$(id).width,$(id).height);
   }
@@ -265,17 +377,43 @@ function download(data,type,name) {
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-$('export').onclick=()=>{
+$('export').onclick=async()=>{
   if (!model) return;
-  const {field,nx,ny,width,height}=model;
+  const ticket=revision, cancelled=()=>revision!==ticket;
+  const {field,nx,ny,width,height,bounds}=model;
+  $('export').disabled=true;
   try {
-    download(binarySTL(field,nx,ny,width,height),'model/stl','.stl');
-    status('STL exported in millimetres');
-  } catch (err) { notice(err.message); }
+    let data,top=model.top;
+    if (state.resolution>640) {
+      status('Preparing full detail...');
+      const result=await exportSurface(art,state,gridFor(state),cancelled,
+        (i,n)=>status('Building layer '+i+' of '+n));
+      if (cancelled()) return;
+      data=result.buffer;
+      top=result.top;
+    } else data=bounds?compactSTL(field,model,bounds):binarySTL(field,nx,ny,width,height);
+    download(data,'model/stl','.stl');
+    status('STL · '+[width,height,top].map(n=>+n.toFixed(3)).join(' × ')+' mm · '+(data.byteLength/1e6).toFixed(1)+' MB');
+  } catch (err) {
+    if (!cancelled()) {notice(err.message);status('Export stopped');}
+  } finally {
+    if (!cancelled()) $('export').disabled=false;
+  }
 };
 $('save').onclick=()=>{
   download(JSON.stringify(state,null,2),'application/json','-project.json');
   status('Project downloaded');
+};
+$('png').onclick=()=>$('pngFiles').click();
+$('pngFiles').onchange=async e=>{
+  const files=[...e.target.files];
+  if (!files.length) return;
+  e.target.value='';
+  const ticket=++request;
+  try {
+    const stack=await pngStack(files);
+    if (ticket===request) replaceProject(projectFromSVG(null,files[0].name.replace(/\.png$/i,''),false,stack));
+  } catch (error) { if (ticket===request) notice(error.message); }
 };
 $('import').onclick=()=>$('file').click();
 $('open').onclick=()=>$('project').click();
@@ -286,7 +424,7 @@ for (const id of ['file','project']) $(id).onchange=async e=>{
   e.target.value='';
   const current=++request;
   try {
-    if (file.size>(id==='file'?2000000:10000000)) throw Error('File too large. Use an SVG under 2 MB or a project under 10 MB.');
+    if (file.size>(id==='file'?2000000:30000000)) throw Error('File too large. Use an SVG under 2 MB or a project under 30 MB.');
     const text=await file.text();
     if (current!==request) return;
     replaceProject(id==='file'?projectFromSVG(text,file.name.replace(/\.svg$/i,'')):readProject(JSON.parse(text)));

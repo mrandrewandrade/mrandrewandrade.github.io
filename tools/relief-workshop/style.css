@@ -140,3 +140,21 @@ footer div { gap:18px }
   .viewtools { right:4px }
   .tabs { left:4px }
 }
+.sizeTitle,.units,.layerTitle { display:flex;align-items:center;gap:5px }
+.sizeTitle,.layerTitle { justify-content:space-between }
+.units { padding:3px;border-radius:8px;background:#edf1ef;gap:2px }
+.units button,.layerTitle button { min-height:28px;padding:0 9px;font-size:13px }
+.units button { background:none;border:none;border-radius:6px;color:#526661 }
+.units button[aria-pressed=true] { color:white;background:#16483d }
+.layerTitle h3 { margin-right:auto }
+.layerTitle button { font-size:17px;min-width:30px }
+#applyGroup { margin-top:10px;width:100%;font-size:12px }
+.filter { padding:0 16px 11px }
+#search { width:100%;padding:7px 10px;border:1px solid #d5dfda;border-radius:7px;background:#f7f9f8;font-size:13px }
+#layers { max-height:clamp(215px,31vh,365px) }
+input[type=number] { width:79px }
+.prep { border-bottom:1px solid var(--line);margin:0 0 12px;padding-bottom:12px }
+.prep summary { color:var(--green);font-weight:600;font-size:13px }
+.prep p { margin-top:8px }
+.settings section,.edit,.regions>h2 { padding:15px 16px }
+@media(max-width:720px){#layers { max-height:190px }}
