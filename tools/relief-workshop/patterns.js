@@ -14,7 +14,7 @@ export function makePattern(model,base,options) {
     throw Error('Reduce the edge margin to leave room for artwork.');
   if(!burst&&!valid(pitch,.05,100)) throw Error('Set spacing between 0.05 and 100 mm.');
   if(!dots&&!test&&!valid(angle,0,360)) throw Error('Set the angle from 0 to 360 degrees.');
-  if(dots&&(!valid(minDot,.01,100)||!valid(maxDot,minDot,100)||maxDot>=pitch))
+  if(dots&&(!valid(maxDot,.01,100)||(!options.fixed&&!valid(minDot,.01,maxDot))||maxDot>=pitch))
     throw Error('Use positive diameters, smallest first. Keep the largest below the spacing.');
   const tooMany='Pattern too dense. Increase spacing or reduce the model size.';
   function add(mark) {
@@ -57,11 +57,24 @@ export function makePattern(model,base,options) {
   } else if(span<=0) throw Error('Show a layer with some height to create a pattern.');
   else if(dots) {
     const cols=1+Math.floor((w-inset*2-maxDot)/pitch),rows=1+Math.floor((h-inset*2-maxDot)/pitch);
+    if(cols<1||rows<1)throw Error('No marks fit. Reduce diameter or margin.');
     if(cols*rows>100000) throw Error(tooMany);
+    const errors=options.fixed?new Float32Array(cols*rows):null;
     for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
       const x=cx+(i-(cols-1)/2)*pitch,y=cy+(j-(rows-1)/2)*pitch;
       const tone=level(x,y);
-      if(tone>.005) {
+      if(errors) {
+        // Floyd-Steinberg error diffusion preserves tones with one spot size.
+        const idx=j*cols+i,value=tone+errors[idx],mark=value>=.5;
+        if(mark)add([x,y,maxDot/2]);
+        const residual=(value-Number(mark))/16;
+        if(i+1<cols)errors[idx+1]+=7*residual;
+        if(j+1<rows) {
+          if(i>0)errors[idx+cols-1]+=3*residual;
+          errors[idx+cols]+=5*residual;
+          if(i+1<cols)errors[idx+cols+1]+=residual;
+        }
+      } else if(tone>.005) {
         // Circle area, rather than diameter, is linear in tone.
         const diameter=Math.sqrt(minDot**2+tone*(maxDot**2-minDot**2));
         add([x,y,diameter/2]);
@@ -107,6 +120,13 @@ export function makePattern(model,base,options) {
   }
   if(!marks.length) throw Error('No marks fit. Reduce spacing or margin, or try inverting the tones.');
   return {width:w,height:h,mode,marks,note};
+}
+
+export function drillCentres({height,marks,mode}) {
+  if(mode!=='dots')throw Error('Choose halftone dots for drill centres.');
+  // Match the DXF bottom-left origin. Diameter describes the artwork only.
+  return ['x_from_left_mm,y_from_bottom_mm,target_diameter_mm',
+    ...marks.map(([x,y,r])=>[x,height-y,2*r].map(numberText).join(','))].join('\r\n')+'\r\n';
 }
 
 export function patternSVG({width,height,marks}) {

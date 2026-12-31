@@ -235,6 +235,7 @@ dialog::backdrop { background:#11182f70 }
 #mapControls output { font-weight:500; color:var(--blue) }
 #overlay,#exportMap { margin-top:8px; width:100% }
 #patterns { margin-top:8px; width:100%; background:var(--ivory); font-weight:700 }
+#openCam { margin-top:8px; width:100% }
 #patternDialog { width:min(900px,96vw) }
 #patternDialog>.row { margin:0 0 14px }
 #patternHeading { font-size:23px }
@@ -248,6 +249,18 @@ dialog::backdrop { background:#11182f70 }
 .patternControls .invert { justify-content:flex-start }
 .patternControls input[type=number] { width:72px }
 #patternReset { margin-top:15px; width:100% }
+.outputBar { display:flex; gap:10px; align-items:center; padding:12px 16px; border-top:1px solid var(--line); flex-wrap:wrap; background:var(--ivory) }
+.outputBar label { font-weight:700; margin:0 }
+.outputBar select { flex:1 1 190px; margin:0; min-width:0; width:0; background:var(--surface) }
+.outputBar button { flex:1 0 auto }
+#lithoDialog { width:min(910px,96vw) }
+#lithoDialog>.row { margin:0 0 14px }
+#lithoHeading { font-size:22px }
+#closeLitho { min-width:36px; font-size:22px }
+#lithoCanvas { display:block; position:static; width:100%; height:auto; max-height:48vh; object-fit:contain; cursor:default; touch-action:auto; background:var(--ivory); border-radius:8px }
+#lithoStats { margin:10px 0 4px; color:var(--blue); font-weight:600 }
+#lithoReset { width:100%; margin-top:10px }
+#patternSource { font-size:14px }
 #camDialog { width:min(1000px,96vw) }
 #camDialog>.row { margin:0 0 14px }
 #camHeading { font-size:22px }

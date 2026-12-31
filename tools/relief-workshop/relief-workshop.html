@@ -244,6 +244,7 @@ dialog::backdrop { background:#11182f70 }
 #mapControls output { font-weight:500; color:var(--blue) }
 #overlay,#exportMap { margin-top:8px; width:100% }
 #patterns { margin-top:8px; width:100%; background:var(--ivory); font-weight:700 }
+#openCam { margin-top:8px; width:100% }
 #patternDialog { width:min(900px,96vw) }
 #patternDialog>.row { margin:0 0 14px }
 #patternHeading { font-size:23px }
@@ -257,6 +258,18 @@ dialog::backdrop { background:#11182f70 }
 .patternControls .invert { justify-content:flex-start }
 .patternControls input[type=number] { width:72px }
 #patternReset { margin-top:15px; width:100% }
+.outputBar { display:flex; gap:10px; align-items:center; padding:12px 16px; border-top:1px solid var(--line); flex-wrap:wrap; background:var(--ivory) }
+.outputBar label { font-weight:700; margin:0 }
+.outputBar select { flex:1 1 190px; margin:0; min-width:0; width:0; background:var(--surface) }
+.outputBar button { flex:1 0 auto }
+#lithoDialog { width:min(910px,96vw) }
+#lithoDialog>.row { margin:0 0 14px }
+#lithoHeading { font-size:22px }
+#closeLitho { min-width:36px; font-size:22px }
+#lithoCanvas { display:block; position:static; width:100%; height:auto; max-height:48vh; object-fit:contain; cursor:default; touch-action:auto; background:var(--ivory); border-radius:8px }
+#lithoStats { margin:10px 0 4px; color:var(--blue); font-weight:600 }
+#lithoReset { width:100%; margin-top:10px }
+#patternSource { font-size:14px }
 #camDialog { width:min(1000px,96vw) }
 #camDialog>.row { margin:0 0 14px }
 #camHeading { font-size:22px }
@@ -449,10 +462,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <option value="test">Spacing test</option>
       </select>
       <p class="hint" id="patternHint"></p>
+      <label for="patternSource">Mark density</label>
+      <select id="patternSource"><option value="height">Higher areas get more marks</option><option value="ink">Darker artwork gets more marks</option></select>
       <label>Edge margin (mm)<span class="unit"><input id="patternInset" type="number" step="any" min="0" value="2"></span></label>
       <label>Spacing (mm)<span class="unit"><input id="patternPitch" type="number" step="any" min="0.05" max="100"></span></label>
+      <label class="invert"><input id="fixedDot" type="checkbox">One diameter · vary dot density</label>
       <label>Min diameter (mm)<span class="unit"><input id="minDot" type="number" step="any" min="0.01"></span></label>
-      <label>Max diameter (mm)<span class="unit"><input id="maxDot" type="number" step="any" min="0.01"></span></label>
+      <label><span id="diameterLabel">Max diameter (mm)</span><span class="unit"><input id="maxDot" type="number" step="any" min="0.01"></span></label>
       <label>Angle (°)<span class="unit"><input id="patternAngle" type="number" min="0" max="360" value="30"></span></label>
       <label>Rays<span class="unit"><input id="patternRays" type="number" min="3" max="720" value="96"></span></label>
       <label>Centre Ø (mm)<span class="unit"><input id="patternOpening" type="number" min="0.1" step="any"></span></label>
@@ -461,7 +477,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
   </div>
   <p class="hint">Flat artwork only. Import in mm and verify size, placement and tools in CAM. Line widths are illustrative. Diamond drag requires the spindle off.</p>
-  <div class="mapActions"><button id="patternSVG" data-icon="download">Save SVG</button><button class="primary" id="patternDXF" data-icon="download">Save DXF</button></div>
+  <div class="mapActions"><button id="patternSVG" data-icon="download">Save SVG</button><button id="patternCSV" data-icon="download">Drill centres CSV</button><button class="primary" id="patternDXF" data-icon="download">Save DXF</button></div>
+</dialog>
+<dialog id="lithoDialog" aria-labelledby="lithoHeading">
+  <div class="row"><h2 id="lithoHeading">Flat lithophane</h2><button id="closeLitho" aria-label="Close lithophane">×</button></div>
+  <div class="patternGrid">
+    <div class="patternProof">
+      <canvas id="lithoCanvas" aria-label="Relative brightness through the panel"></canvas>
+      <p id="lithoStats" role="status"></p>
+      <p class="hint">Simulated backlight. Actual brightness depends on material and lighting. A lithophane is intended for a translucent panel.</p>
+    </div>
+    <div class="patternControls" id="lithoFields">
+      <label>Minimum (mm)<span class="unit"><input id="lithoMin" type="number" min=".1" max="100" step="any"></span></label>
+      <label>Maximum (mm)<span class="unit"><input id="lithoMax" type="number" min=".1" max="100" step="any"></span></label>
+      <label>Average over (mm)<span class="unit"><input id="lithoCell" type="number" min="0" max="100" step="any"></span></label>
+      <label>Layer height (mm)<span class="unit"><input id="lithoStep" type="number" min="0" step="any"></span></label>
+      <label class="invert"><input id="lithoInvert" type="checkbox">Make light areas thicker</label>
+      <label class="invert"><input id="lithoAlpha" type="checkbox">Use photo opacity for height</label>
+      <p class="hint">Dark areas are thick by default. Zero skips averaging or layer rounding. Opacity mode maps partially transparent image pixels by alpha.</p>
+      <button id="lithoReset">Reset panel</button>
+    </div>
+  </div>
+  <div class="camFooter"><span class="hint">Uses the visible artwork and preview detail, up to 640 intervals. Panel thickness replaces the relief settings for this download only.</span><button class="primary" id="lithoSave" data-icon="download">Save lithophane STL</button></div>
 </dialog>
 <dialog id="camDialog" aria-labelledby="camHeading">
   <div class="row"><h2 id="camHeading">V-bit CAM preview</h2><button id="camClose" aria-label="Close preview">×</button></div>
@@ -559,6 +596,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p id="stagehelp">Select a layer · Drag to rotate · Scroll to zoom</p>
       </div>
       <div class="info"><strong id="dimensions"></strong><span id="status" aria-atomic="true" role="status">Preparing example...</span></div>
+      <div class="outputBar">
+        <label for="makeChoice">Make</label>
+        <select id="makeChoice">
+          <optgroup label="3D models">
+            <option value="relief">3D relief · STL</option>
+            <option value="litho">Flat lithophane · STL</option>
+            <option value="cam">V-bit relief preview</option>
+            <option value="map">Heightmap · PNG</option>
+          </optgroup>
+          <optgroup label="Flat engraving">
+            <option value="hatch">Diamond drag · Hatching</option>
+            <option value="cross">Diamond drag · Crosshatching</option>
+            <option value="dots">Drilled halftone dots</option>
+            <option value="burst">Starburst</option>
+            <option value="test">Spacing test</option>
+          </optgroup>
+        </select>
+        <button id="makeGo" class="primary" disabled>Export STL</button>
+      </div>
     </section>
     <aside class="settings" aria-label="Model and export">
       <section>
@@ -1659,7 +1715,7 @@ function makePattern(model,base,options) {
     throw Error('Reduce the edge margin to leave room for artwork.');
   if(!burst&&!valid(pitch,.05,100)) throw Error('Set spacing between 0.05 and 100 mm.');
   if(!dots&&!test&&!valid(angle,0,360)) throw Error('Set the angle from 0 to 360 degrees.');
-  if(dots&&(!valid(minDot,.01,100)||!valid(maxDot,minDot,100)||maxDot>=pitch))
+  if(dots&&(!valid(maxDot,.01,100)||(!options.fixed&&!valid(minDot,.01,maxDot))||maxDot>=pitch))
     throw Error('Use positive diameters, smallest first. Keep the largest below the spacing.');
   const tooMany='Pattern too dense. Increase spacing or reduce the model size.';
   function add(mark) {
@@ -1702,11 +1758,24 @@ function makePattern(model,base,options) {
   } else if(span<=0) throw Error('Show a layer with some height to create a pattern.');
   else if(dots) {
     const cols=1+Math.floor((w-inset*2-maxDot)/pitch),rows=1+Math.floor((h-inset*2-maxDot)/pitch);
+    if(cols<1||rows<1)throw Error('No marks fit. Reduce diameter or margin.');
     if(cols*rows>100000) throw Error(tooMany);
+    const errors=options.fixed?new Float32Array(cols*rows):null;
     for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
       const x=cx+(i-(cols-1)/2)*pitch,y=cy+(j-(rows-1)/2)*pitch;
       const tone=level(x,y);
-      if(tone>.005) {
+      if(errors) {
+        // Floyd-Steinberg error diffusion preserves tones with one spot size.
+        const idx=j*cols+i,value=tone+errors[idx],mark=value>=.5;
+        if(mark)add([x,y,maxDot/2]);
+        const residual=(value-Number(mark))/16;
+        if(i+1<cols)errors[idx+1]+=7*residual;
+        if(j+1<rows) {
+          if(i>0)errors[idx+cols-1]+=3*residual;
+          errors[idx+cols]+=5*residual;
+          if(i+1<cols)errors[idx+cols+1]+=residual;
+        }
+      } else if(tone>.005) {
         // Circle area, rather than diameter, is linear in tone.
         const diameter=Math.sqrt(minDot**2+tone*(maxDot**2-minDot**2));
         add([x,y,diameter/2]);
@@ -1754,6 +1823,13 @@ function makePattern(model,base,options) {
   return {width:w,height:h,mode,marks,note};
 }
 
+function drillCentres({height,marks,mode}) {
+  if(mode!=='dots')throw Error('Choose halftone dots for drill centres.');
+  // Match the DXF bottom-left origin. Diameter describes the artwork only.
+  return ['x_from_left_mm,y_from_bottom_mm,target_diameter_mm',
+    ...marks.map(([x,y,r])=>[x,height-y,2*r].map(numberText).join(','))].join('\r\n')+'\r\n';
+}
+
 function patternSVG({width,height,marks}) {
   const w=numberText(width),h=numberText(height);
   const shapes=marks.map(m=>{
@@ -1788,6 +1864,8 @@ const patternFields={
 function readPattern(p) {
   if(!p||!['dots','hatch','cross','burst','test'].includes(p.mode)||typeof p.invert!=='boolean') return;
   const copy={mode:p.mode,invert:p.invert};
+  if(p.source==='ink')copy.source='ink';
+  if(p.fixed===true&&p.mode==='dots')copy.fixed=true;
   for(const key of Object.keys(patternFields)) {
     if(!Number.isFinite(p[key])||p[key]<0||p[key]>10000) return;
     copy[key]=p[key];
@@ -1798,9 +1876,9 @@ function readPattern(p) {
 function setupPatterns(el,getDesign,save,saveSettings) {
   const dialog=el('patternDialog'),canvas=el('patternCanvas'),mode=el('methodPattern');
   const hints={
-    dots:'Higher areas make larger circles. Use two-colour stock for contrasting dots. Set the pocket depth in CAM.',
-    hatch:'Higher areas get more lines. Angle runs clockwise from horizontal. Import lines as centre paths.',
-    cross:'Higher areas add a second set of lines at right angles. Import lines as centre paths.',
+    dots:'CSV gives centres from the bottom left and target diameters in mm. For centre drilling, verify mark size with your tool in CAM. A fixed drill at one depth makes equal dots.',
+    hatch:'Diamond drag uses the lines as centre paths. Angle runs clockwise from horizontal.',
+    cross:'Diamond drag adds a second set of lines at right angles in denser areas.',
     burst:'Make a separate radial background with a clear circular centre. The current artwork sets the page size only.',
     test:'Compare four patches on a flat offcut. The current artwork sets the page size only. Spacing starts at the value below.'
   };
@@ -1815,6 +1893,7 @@ function setupPatterns(el,getDesign,save,saveSettings) {
     el('patternRays').value=96;
     el('patternOpening').value=+(size*.45).toFixed(3);
     el('patternInvert').checked=false;
+    el('fixedDot').checked=false;
     render();
   }
   function render() {
@@ -1822,20 +1901,31 @@ function setupPatterns(el,getDesign,save,saveSettings) {
     const dots=kind==='dots',burst=kind==='burst',test=kind==='test';
     const show=(id,on)=>el(id).closest('label').hidden=!on;
     show('patternPitch',!burst);
-    show('minDot',dots);
+    show('fixedDot',dots);
+    const fixed=dots&&el('fixedDot').checked;
+    show('minDot',dots&&!fixed);
+    el('diameterLabel').textContent=fixed?'Dot diameter (mm)':'Max diameter (mm)';
     show('maxDot',dots);
     show('patternAngle',!dots&&!test);
     show('patternRays',burst);
     show('patternOpening',burst);
     show('patternInvert',!burst&&!test);
-    el('patternHint').textContent=hints[kind];
+    el('patternSource').hidden=el('patternSource').labels[0].hidden=burst||test;
+    el('patternCSV').hidden=!dots;
+    el('patternHint').textContent=fixed?'One mark size, spaced more densely in stronger tones. CSV lists centres in mm from the bottom left. Verify the diameter in CAM.':hints[kind];
     const ctx=canvas.getContext('2d');
     result=null;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     try {
       settings={mode:kind,invert:el('patternInvert').checked};
       for(const [key,id] of Object.entries(patternFields)) settings[key]=el(id).valueAsNumber;
-      result=makePattern(model,base,settings);
+      if(fixed) {
+        settings.fixed=true;
+        settings.minDot=settings.maxDot;
+      }
+      const ink=el('patternSource').value==='ink'&&!burst&&!test;
+      if(ink)settings.source='ink';
+      result=ink?makePattern({...model,field:model.ink,top:1},0,settings):makePattern(model,base,settings);
       const {width,height,marks,note}=result,scale=1400/Math.max(width,height);
       canvas.width=Math.round(width*scale);
       canvas.height=Math.round(height*scale);
@@ -1856,21 +1946,27 @@ function setupPatterns(el,getDesign,save,saveSettings) {
       el('patternSummary').textContent=e.message;
       el('patternNote').textContent='';
     }
-    el('patternSVG').disabled=el('patternDXF').disabled=!result;
+    el('patternCSV').disabled=el('patternSVG').disabled=el('patternDXF').disabled=!result;
   }
-  el('patterns').onclick=()=>{
+  function open(kind) {
     const {model,pattern}=getDesign();
     if(!model) return;
-    edited=false;
-    mode.value=pattern?.mode||'dots';
-    if(pattern) {
+    edited=!!kind;
+    mode.value=kind||pattern?.mode||'dots';
+    const restore=pattern&&(!kind||kind===pattern.mode);
+    el('patternSource').value=restore?pattern.source||'height':kind?'ink':'height';
+    if(restore) {
       for(const [key,id] of Object.entries(patternFields)) el(id).value=pattern[key];
       el('patternInvert').checked=pattern.invert;
+      el('fixedDot').checked=!!pattern.fixed;
       render();
     } else defaults();
     dialog.showModal();
     dialog.scrollTop=0;
   };
+  el('patterns').onclick=()=>open();
+  el('patternSource').onchange=()=>{edited=true;render();};
+  el('patternCSV').onclick=()=>{if(result?.mode==='dots')save(drillCentres(result),'text/csv','-drill-centres.csv');};
   el('closePattern').onclick=()=>dialog.close();
   dialog.onclose=()=>{
     if(result&&edited) saveSettings(settings);
@@ -1879,6 +1975,7 @@ function setupPatterns(el,getDesign,save,saveSettings) {
   for(const input of dialog.querySelectorAll('input')) input.oninput=()=>{edited=true;render();};
   el('patternSVG').onclick=()=>{if(result)save(patternSVG(result),'image/svg+xml','-'+result.mode+'.svg');};
   el('patternDXF').onclick=()=>{if(result)save(patternDXF(result),'application/dxf','-'+result.mode+'.dxf');};
+  return open;
 }
 
 // MIT License. Copyright (c) 2026 Andrew Andrade.
@@ -2197,6 +2294,129 @@ function setupCAM($,source,download,commit) {
 }
 
 // MIT License. Copyright (c) 2026 Andrew Andrade.
+// Work from the visible artwork without lighting or height-dependent shadows.
+function artworkInk(layers,size,alphaHeight=false) {
+  const ink=new Float32Array(size);
+  for(const {visible,rgb,mask,tone} of layers) {
+    if(!visible)continue;
+    const grey=tone?0:(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])/255;
+    for(let i=0;i<size;i++){
+      const a=mask[i];
+      if(!a)continue;
+      const dark=1-(tone?tone[i]:grey);
+      ink[i]=alphaHeight&&tone&&a<255?a/254:ink[i]+(dark-ink[i])*a/255;
+    }
+  }
+  return ink;
+}
+
+function readLitho(s) {
+  if(!s||!['min','max','cell','step'].every(k=>Number.isFinite(s[k]))||
+    s.min<.1||s.max>100||s.max<=s.min||s.cell<0||s.cell>100||
+    s.step<0||s.step>s.max-s.min+1e-8||typeof s.invert!=='boolean'||typeof s.alpha!=='boolean')return;
+  const {min,max,cell,step,invert,alpha}=s;
+  return {min,max,cell,step,invert,alpha};
+}
+
+function flatLitho(model,settings) {
+  if(model.bounds)throw Error('Choose a rectangular base for a flat lithophane.');
+  if(!readLitho(settings))throw Error('Check thickness limits. Layer height must fit within the thickness range.');
+  const {min,max,cell,step,invert,alpha}=settings;
+  const {width,height,nx,ny,ink,alphaInk}=model;
+  const input=alpha?alphaInk:ink;
+  // Group grid samples into non-overlapping cells of similar physical size.
+  // Keep the image footprint fixed and never invent extra source detail.
+  const cols=cell?Math.min(nx,Math.round(width/cell)):nx;
+  const rows=cell?Math.min(ny,Math.round(height/cell)):ny;
+  if(cols<1||rows<1)throw Error('Use a smaller averaging width for this panel.');
+  const field=new Float32Array((cols+1)*(rows+1));
+  let low=Infinity,high=-Infinity;
+  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+    const x0=Math.floor(i*(nx+1)/(cols+1)),x1=Math.floor((i+1)*(nx+1)/(cols+1));
+    const y0=Math.floor(j*(ny+1)/(rows+1)),y1=Math.floor((j+1)*(ny+1)/(rows+1));
+    let total=0;
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)total+=input[y*(nx+1)+x];
+    const a=total/((x1-x0)*(y1-y0));
+    const z=min+(max-min)*(invert?1-a:a);
+    const thickness=Math.max(min,Math.min(max,step?Math.round(z/step)*step:z));
+    field[j*(cols+1)+i]=thickness;
+    low=Math.min(low,thickness);
+    high=Math.max(high,thickness);
+  }
+  return {field,nx:cols,ny:rows,width,height,low,high};
+}
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
+function setupOutputs(el,source,openPattern,save,commit) {
+  const choice=el('makeChoice'),go=el('makeGo'),dialog=el('lithoDialog'),canvas=el('lithoCanvas');
+  const defaults={min:.8,max:3,cell:.4,step:0,invert:false,alpha:false};
+  const fields={min:'lithoMin',max:'lithoMax',cell:'lithoCell',step:'lithoStep',invert:'lithoInvert',alpha:'lithoAlpha'};
+  let panel,settings,edited;
+  function paint() {
+    panel=null;
+    el('lithoSave').disabled=true;
+    canvas.hidden=true;
+    try {
+      settings={};
+      for(const [key,id] of Object.entries(fields))settings[key]=el(id).type==='checkbox'?el(id).checked:el(id).valueAsNumber;
+      panel=flatLitho(source().model,settings);
+      const {width,height,nx,ny,field,low,high}=panel;
+      canvas.width=nx+1;
+      canvas.height=ny+1;
+      const ctx=canvas.getContext('2d'),img=ctx.createImageData(nx+1,ny+1);
+      for(let i=0;i<field.length;i++) {
+        const light=1-(field[i]-settings.min)/(settings.max-settings.min);
+        img.data.set([37+218*light,29+213*light,43+162*light,255],i*4);
+      }
+      ctx.putImageData(img,0,0);
+      canvas.hidden=false;
+      el('lithoStats').textContent=width.toFixed(2)+' × '+height.toFixed(2)+' mm · '+(nx+1)+' × '+(ny+1)+
+        ' samples · '+low.toFixed(3)+' to '+high.toFixed(3)+' mm thick'+(high-low<.00001?' · Flat panel. Try a smaller layer height or check the artwork.':'');
+      el('lithoSave').disabled=false;
+    } catch(err) {
+      panel=null;
+      el('lithoStats').textContent=err.message;
+    }
+  }
+  function set(values) {
+    for(const [key,id] of Object.entries(fields)){
+      if(el(id).type==='checkbox')el(id).checked=values[key];
+      else el(id).value=values[key];
+    }
+    paint();
+  }
+  el('lithoFields').oninput=()=>{edited=true;paint();};
+  el('lithoReset').onclick=()=>{edited=true;set(defaults);};
+  el('lithoSave').onclick=()=>{
+    if(!panel)return;
+    const {field,nx,ny,width,height}=panel;
+    save(binarySTL(field,nx,ny,width,height),'model/stl','-lithophane.stl');
+  };
+  el('closeLitho').onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    if(panel&&edited)commit(settings);
+    panel=null;
+  };
+  choice.onchange=()=>{
+    const labels={relief:'Export STL',map:'Save PNG',cam:'Preview cut',litho:'Preview panel'};
+    go.textContent=labels[choice.value]||'Preview pattern';
+  };
+  go.onclick=()=>{
+    const {model,litho}=source();
+    if(!model)return;
+    const id={relief:'export',map:'exportMap',cam:'openCam'}[choice.value];
+    if(id)el(id).click();
+    else if(choice.value==='litho') {
+      edited=false;
+      set(litho||defaults);
+      dialog.showModal();
+      dialog.scrollTop=0;
+    } else openPattern(choice.value);
+  };
+  choice.onchange();
+}
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
 const $ = id => document.getElementById(id);
 const sizes = ['width','base','margin','resolution'];
 const defaults = {width:160,base:4,margin:5,resolution:256,units:'mm',outline:false};
@@ -2208,6 +2428,7 @@ let state, art, model, cached, selected=0, flat=false, camera=initialView();
 let revision=0, animation, pick, drag, backup, request=0;
 let launchPatterns=location.hash==='#patterns';
 let launchCam=location.hash==='#cam';
+let launchOutput=location.hash.slice(1);
 
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -2312,7 +2533,7 @@ function readProject(p) {
   });
   return {parsed,project:{format:p.format,version:map?3:2,map:map?{w:map.w,h:map.h,data:p.map.data,mode:p.map.mode}:undefined,units:p.units==='in'?'in':'mm',outline:p.outline===true,pngs:p.pngs,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
     example:p.example===true,source:parsed.source,layers,skipped:parsed.skipped||p.skipped===true,
-    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution,pattern:readPattern(p.pattern),cam:readVBit(p.cam)}};
+    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution,pattern:readPattern(p.pattern),cam:readVBit(p.cam),litho:readLitho(p.litho)}};
 }
 
 function snapshot() {
@@ -2537,6 +2758,7 @@ async function update() {
   $('exportMap').disabled=true;
   $('patterns').disabled=true;
   $('openCam').disabled=true;
+  $('makeGo').disabled=true;
   status('Building relief...');
   model=pick=null;
   notice();
@@ -2563,6 +2785,8 @@ async function update() {
     for (const layer of layers) if (layer.visible) layer.tone=paintLayer(field,grid,state.base,layer,layer.mask,layer.tone);
     if (ticket!==revision) return;
     model=makePreview(grid,field,layers);
+    model.ink=artworkInk(layers,field.length);
+    model.alphaInk=layers.some(l=>l.visible&&l.tone)?artworkInk(layers,field.length,true):model.ink;
     draw();
     $('dimensions').textContent=[width,height,model.top].map(n=>Number((n/unitScale()).toFixed(state.units==='in'?4:2))).join(' × ')+' '+state.units;
     $('sampling').textContent=Number((target.pitch/unitScale()).toFixed(state.units==='in'?5:3))+' '+state.units+' spacing · '+(grid!==target?'Preview uses 640 steps. Export uses full detail.':state.outline?'Shaped solid':(target.bytes/1e6).toFixed(1)+' MB STL');
@@ -2581,6 +2805,13 @@ async function update() {
     $('exportMap').disabled=false;
     $('patterns').disabled=false;
     $('openCam').disabled=false;
+    $('makeGo').disabled=false;
+    if(['litho','dots','hatch','cross','burst','test'].includes(launchOutput)){
+      $('makeChoice').value=launchOutput;
+      launchOutput='';
+      $('makeChoice').onchange();
+      $('makeGo').click();
+    }
     if(launchCam) {launchCam=false;$('openCam').click();}
     if(launchPatterns) {launchPatterns=false;$('patterns').click();}
     status('Ready to export');
@@ -2877,7 +3108,8 @@ function saveOptions(key,value,label) {
   persist();
   status(label+' updated · Save project to keep these settings');
 }
-setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,p=>saveOptions('pattern',p,'Pattern'));
+const openPattern=setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,p=>saveOptions('pattern',p,'Pattern'));
+setupOutputs($,()=>({model,litho:state.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
 setupCAM($,()=>({model,cam:state.cam}),download,c=>saveOptions('cam',c,'V-bit preview'));
 if(['#scallop','#patterns','#cam'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
 else install(projectFromSVG(demo,'Alpine lake',true),false);

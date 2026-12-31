@@ -72,10 +72,13 @@
         <option value="test">Spacing test</option>
       </select>
       <p class="hint" id="patternHint"></p>
+      <label for="patternSource">Mark density</label>
+      <select id="patternSource"><option value="height">Higher areas get more marks</option><option value="ink">Darker artwork gets more marks</option></select>
       <label>Edge margin (mm)<span class="unit"><input id="patternInset" type="number" step="any" min="0" value="2"></span></label>
       <label>Spacing (mm)<span class="unit"><input id="patternPitch" type="number" step="any" min="0.05" max="100"></span></label>
+      <label class="invert"><input id="fixedDot" type="checkbox">One diameter · vary dot density</label>
       <label>Min diameter (mm)<span class="unit"><input id="minDot" type="number" step="any" min="0.01"></span></label>
-      <label>Max diameter (mm)<span class="unit"><input id="maxDot" type="number" step="any" min="0.01"></span></label>
+      <label><span id="diameterLabel">Max diameter (mm)</span><span class="unit"><input id="maxDot" type="number" step="any" min="0.01"></span></label>
       <label>Angle (°)<span class="unit"><input id="patternAngle" type="number" min="0" max="360" value="30"></span></label>
       <label>Rays<span class="unit"><input id="patternRays" type="number" min="3" max="720" value="96"></span></label>
       <label>Centre Ø (mm)<span class="unit"><input id="patternOpening" type="number" min="0.1" step="any"></span></label>
@@ -84,7 +87,28 @@
     </div>
   </div>
   <p class="hint">Flat artwork only. Import in mm and verify size, placement and tools in CAM. Line widths are illustrative. Diamond drag requires the spindle off.</p>
-  <div class="mapActions"><button id="patternSVG" data-icon="download">Save SVG</button><button class="primary" id="patternDXF" data-icon="download">Save DXF</button></div>
+  <div class="mapActions"><button id="patternSVG" data-icon="download">Save SVG</button><button id="patternCSV" data-icon="download">Drill centres CSV</button><button class="primary" id="patternDXF" data-icon="download">Save DXF</button></div>
+</dialog>
+<dialog id="lithoDialog" aria-labelledby="lithoHeading">
+  <div class="row"><h2 id="lithoHeading">Flat lithophane</h2><button id="closeLitho" aria-label="Close lithophane">×</button></div>
+  <div class="patternGrid">
+    <div class="patternProof">
+      <canvas id="lithoCanvas" aria-label="Relative brightness through the panel"></canvas>
+      <p id="lithoStats" role="status"></p>
+      <p class="hint">Simulated backlight. Actual brightness depends on material and lighting. A lithophane is intended for a translucent panel.</p>
+    </div>
+    <div class="patternControls" id="lithoFields">
+      <label>Minimum (mm)<span class="unit"><input id="lithoMin" type="number" min=".1" max="100" step="any"></span></label>
+      <label>Maximum (mm)<span class="unit"><input id="lithoMax" type="number" min=".1" max="100" step="any"></span></label>
+      <label>Average over (mm)<span class="unit"><input id="lithoCell" type="number" min="0" max="100" step="any"></span></label>
+      <label>Layer height (mm)<span class="unit"><input id="lithoStep" type="number" min="0" step="any"></span></label>
+      <label class="invert"><input id="lithoInvert" type="checkbox">Make light areas thicker</label>
+      <label class="invert"><input id="lithoAlpha" type="checkbox">Use photo opacity for height</label>
+      <p class="hint">Dark areas are thick by default. Zero skips averaging or layer rounding. Opacity mode maps partially transparent image pixels by alpha.</p>
+      <button id="lithoReset">Reset panel</button>
+    </div>
+  </div>
+  <div class="camFooter"><span class="hint">Uses the visible artwork and preview detail, up to 640 intervals. Panel thickness replaces the relief settings for this download only.</span><button class="primary" id="lithoSave" data-icon="download">Save lithophane STL</button></div>
 </dialog>
 <dialog id="camDialog" aria-labelledby="camHeading">
   <div class="row"><h2 id="camHeading">V-bit CAM preview</h2><button id="camClose" aria-label="Close preview">×</button></div>
@@ -182,6 +206,25 @@
         <p id="stagehelp">Select a layer · Drag to rotate · Scroll to zoom</p>
       </div>
       <div class="info"><strong id="dimensions"></strong><span id="status" aria-atomic="true" role="status">Preparing example...</span></div>
+      <div class="outputBar">
+        <label for="makeChoice">Make</label>
+        <select id="makeChoice">
+          <optgroup label="3D models">
+            <option value="relief">3D relief · STL</option>
+            <option value="litho">Flat lithophane · STL</option>
+            <option value="cam">V-bit relief preview</option>
+            <option value="map">Heightmap · PNG</option>
+          </optgroup>
+          <optgroup label="Flat engraving">
+            <option value="hatch">Diamond drag · Hatching</option>
+            <option value="cross">Diamond drag · Crosshatching</option>
+            <option value="dots">Drilled halftone dots</option>
+            <option value="burst">Starburst</option>
+            <option value="test">Spacing test</option>
+          </optgroup>
+        </select>
+        <button id="makeGo" class="primary" disabled>Export STL</button>
+      </div>
     </section>
     <aside class="settings" aria-label="Model and export">
       <section>

@@ -6,6 +6,20 @@ Start with a photo, heightmap, SVG or transparent PNG layers. Set heights and ex
 
 Existing Relief Workshop links, recovery copies and saved project files remain compatible.
 
+## Choose an output
+
+Import a filled SVG or choose **Photo or heightmap → Photo** and load a PNG or JPEG. Set the panel width. Under the preview, use **Make** to choose an output. These operations run locally and preserve the editable original.
+
+- **3D relief** exports the model as a closed STL. **Heightmap** saves the sampled heights. **V-bit relief preview** estimates the finish.
+- **[Flat lithophane](https://andrewandrade.ca/tools/relief-workshop/#litho)** maps darker artwork to thicker material. Enter minimum and maximum thickness in mm. Averaging combines nearby samples before rounding to the nearest print layer within the thickness limits. Set either value to zero to skip that step. A translucent panel viewed with light behind it is the intended use. Preview brightness is illustrative. Physical size follows the model, up to 640 preview intervals. Use **Make light areas thicker** to reverse the mapping. Optional opacity mode uses partially transparent photo pixels as thickness values. Transparent areas normally show the artwork underneath or a white background.
+- **[Diamond drag](https://andrewandrade.ca/tools/relief-workshop/#hatch)** makes hatch lines or crosshatching. Export centre lines to SVG or DXF for separate CAM setup.
+- **[Drilled halftone dots](https://andrewandrade.ca/tools/relief-workshop/#dots)** vary diameter with tone. Choose **One diameter** to vary mark density using error diffusion instead. The CSV lists X from the left, Y from the bottom and target mark diameter, all in mm. The DXF uses the same origin. It is a drawing and the CSV has no drilling depths. Verify the mark size with a test piece and set up drilling independently in CAM.
+- **Starburst** and **Spacing test** generate separate patterns sized to the page.
+
+The Make menu starts new engraving patterns from visible artwork on white. The earlier Engraving patterns button keeps its height-based default. Use **Mark density** to change this and **Invert tones** to reverse the result. PNG stacks are region masks. Use Photo to retain continuous image tones. Projects keep the last valid edited panel settings and one pattern. The primary Export STL button always saves the ordinary relief.
+
+The flat panel is an independent JavaScript implementation informed by the [FreeCAD Lithophane Workbench documentation](https://github.com/furti/FreeCAD-Lithophane/blob/master/README.md). It uses LayerCarve sampling and luminance and has no FreeCAD dependency. Cylinders, mesh Boolean operations and exact FreeCAD mesh matching are outside this workflow.
+
 ## Try a relief
 
 Open [LayerCarve](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser.

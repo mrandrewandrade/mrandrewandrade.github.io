@@ -1,5 +1,5 @@
 // MIT License. Copyright (c) 2026 Andrew Andrade.
-import {makePattern,patternSVG,patternDXF} from './patterns.js';
+import {makePattern,patternSVG,patternDXF,drillCentres} from './patterns.js';
 
 const patternFields={
   pitch:'patternPitch',inset:'patternInset',minDot:'minDot',maxDot:'maxDot',
@@ -9,6 +9,8 @@ const patternFields={
 export function readPattern(p) {
   if(!p||!['dots','hatch','cross','burst','test'].includes(p.mode)||typeof p.invert!=='boolean') return;
   const copy={mode:p.mode,invert:p.invert};
+  if(p.source==='ink')copy.source='ink';
+  if(p.fixed===true&&p.mode==='dots')copy.fixed=true;
   for(const key of Object.keys(patternFields)) {
     if(!Number.isFinite(p[key])||p[key]<0||p[key]>10000) return;
     copy[key]=p[key];
@@ -19,9 +21,9 @@ export function readPattern(p) {
 export function setupPatterns(el,getDesign,save,saveSettings) {
   const dialog=el('patternDialog'),canvas=el('patternCanvas'),mode=el('methodPattern');
   const hints={
-    dots:'Higher areas make larger circles. Use two-colour stock for contrasting dots. Set the pocket depth in CAM.',
-    hatch:'Higher areas get more lines. Angle runs clockwise from horizontal. Import lines as centre paths.',
-    cross:'Higher areas add a second set of lines at right angles. Import lines as centre paths.',
+    dots:'CSV gives centres from the bottom left and target diameters in mm. For centre drilling, verify mark size with your tool in CAM. A fixed drill at one depth makes equal dots.',
+    hatch:'Diamond drag uses the lines as centre paths. Angle runs clockwise from horizontal.',
+    cross:'Diamond drag adds a second set of lines at right angles in denser areas.',
     burst:'Make a separate radial background with a clear circular centre. The current artwork sets the page size only.',
     test:'Compare four patches on a flat offcut. The current artwork sets the page size only. Spacing starts at the value below.'
   };
@@ -36,6 +38,7 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
     el('patternRays').value=96;
     el('patternOpening').value=+(size*.45).toFixed(3);
     el('patternInvert').checked=false;
+    el('fixedDot').checked=false;
     render();
   }
   function render() {
@@ -43,20 +46,31 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
     const dots=kind==='dots',burst=kind==='burst',test=kind==='test';
     const show=(id,on)=>el(id).closest('label').hidden=!on;
     show('patternPitch',!burst);
-    show('minDot',dots);
+    show('fixedDot',dots);
+    const fixed=dots&&el('fixedDot').checked;
+    show('minDot',dots&&!fixed);
+    el('diameterLabel').textContent=fixed?'Dot diameter (mm)':'Max diameter (mm)';
     show('maxDot',dots);
     show('patternAngle',!dots&&!test);
     show('patternRays',burst);
     show('patternOpening',burst);
     show('patternInvert',!burst&&!test);
-    el('patternHint').textContent=hints[kind];
+    el('patternSource').hidden=el('patternSource').labels[0].hidden=burst||test;
+    el('patternCSV').hidden=!dots;
+    el('patternHint').textContent=fixed?'One mark size, spaced more densely in stronger tones. CSV lists centres in mm from the bottom left. Verify the diameter in CAM.':hints[kind];
     const ctx=canvas.getContext('2d');
     result=null;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     try {
       settings={mode:kind,invert:el('patternInvert').checked};
       for(const [key,id] of Object.entries(patternFields)) settings[key]=el(id).valueAsNumber;
-      result=makePattern(model,base,settings);
+      if(fixed) {
+        settings.fixed=true;
+        settings.minDot=settings.maxDot;
+      }
+      const ink=el('patternSource').value==='ink'&&!burst&&!test;
+      if(ink)settings.source='ink';
+      result=ink?makePattern({...model,field:model.ink,top:1},0,settings):makePattern(model,base,settings);
       const {width,height,marks,note}=result,scale=1400/Math.max(width,height);
       canvas.width=Math.round(width*scale);
       canvas.height=Math.round(height*scale);
@@ -77,21 +91,27 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
       el('patternSummary').textContent=e.message;
       el('patternNote').textContent='';
     }
-    el('patternSVG').disabled=el('patternDXF').disabled=!result;
+    el('patternCSV').disabled=el('patternSVG').disabled=el('patternDXF').disabled=!result;
   }
-  el('patterns').onclick=()=>{
+  function open(kind) {
     const {model,pattern}=getDesign();
     if(!model) return;
-    edited=false;
-    mode.value=pattern?.mode||'dots';
-    if(pattern) {
+    edited=!!kind;
+    mode.value=kind||pattern?.mode||'dots';
+    const restore=pattern&&(!kind||kind===pattern.mode);
+    el('patternSource').value=restore?pattern.source||'height':kind?'ink':'height';
+    if(restore) {
       for(const [key,id] of Object.entries(patternFields)) el(id).value=pattern[key];
       el('patternInvert').checked=pattern.invert;
+      el('fixedDot').checked=!!pattern.fixed;
       render();
     } else defaults();
     dialog.showModal();
     dialog.scrollTop=0;
   };
+  el('patterns').onclick=()=>open();
+  el('patternSource').onchange=()=>{edited=true;render();};
+  el('patternCSV').onclick=()=>{if(result?.mode==='dots')save(drillCentres(result),'text/csv','-drill-centres.csv');};
   el('closePattern').onclick=()=>dialog.close();
   dialog.onclose=()=>{
     if(result&&edited) saveSettings(settings);
@@ -100,4 +120,5 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
   for(const input of dialog.querySelectorAll('input')) input.oninput=()=>{edited=true;render();};
   el('patternSVG').onclick=()=>{if(result)save(patternSVG(result),'image/svg+xml','-'+result.mode+'.svg');};
   el('patternDXF').onclick=()=>{if(result)save(patternDXF(result),'application/dxf','-'+result.mode+'.dxf');};
+  return open;
 }
