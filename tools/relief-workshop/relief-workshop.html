@@ -257,6 +257,24 @@ dialog::backdrop { background:#11182f70 }
 .patternControls .invert { justify-content:flex-start }
 .patternControls input[type=number] { width:72px }
 #patternReset { margin-top:15px; width:100% }
+#camDialog { width:min(1000px,96vw) }
+#camDialog>.row { margin:0 0 14px }
+#camHeading { font-size:22px }
+#camClose { font-size:22px; min-width:36px }
+#camStatus { margin:0 0 10px; font-weight:600; color:var(--blue) }
+.camPair { display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center; font-size:14px; font-weight:600 }
+.camPair>div { min-width:0 }
+#camDialog canvas { display:block; position:static; height:auto; width:100%; touch-action:auto; border-radius:6px; background:var(--ivory); margin-top:5px }
+.camPair canvas { max-height:34vh; object-fit:contain }
+#camPlot { cursor:default }
+#camViews label { margin-top:8px }
+#camViews .invert { justify-content:flex-start }
+#camSlice { width:100%; margin:0 }
+.camKey,#camStats { font-size:14px; margin:6px 0 0 }
+.camKey strong { margin-left:10px; color:#a64911 }
+.camFooter { display:flex; gap:14px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:14px }
+.camFooter span { flex:1 1 310px; margin:0 }
+#camDialog .hint { line-height:1.4 }
 @media(max-width:680px){
   .patternGrid { grid-template-columns:1fr; gap:14px }
   #patternCanvas { max-height:26vh }
@@ -445,6 +463,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <p class="hint">Flat artwork only. Import in mm and verify size, placement and tools in CAM. Line widths are illustrative. Diamond drag requires the spindle off.</p>
   <div class="mapActions"><button id="patternSVG" data-icon="download">Save SVG</button><button class="primary" id="patternDXF" data-icon="download">Save DXF</button></div>
 </dialog>
+<dialog id="camDialog" aria-labelledby="camHeading">
+  <div class="row"><h2 id="camHeading">V-bit CAM preview</h2><button id="camClose" aria-label="Close preview">×</button></div>
+  <div class="patternGrid">
+    <div class="patternProof">
+      <p id="camStatus" role="status"></p>
+      <div id="camViews" hidden>
+        <div class="camPair">
+          <div>Target<canvas id="camTarget" aria-label="Scaled relief"></canvas></div>
+          <div><span id="camLegend">Estimated finish</span><canvas id="camResult" aria-label="Estimated surface"></canvas></div>
+        </div>
+        <label class="invert"><input type="checkbox" id="camHeat">Highlight leftover material in orange</label>
+        <label for="camSlice">Cross section <span id="camY"></span></label>
+        <input id="camSlice" type="range" min="0" max="100" value="50">
+        <canvas id="camPlot" aria-label="Cross section comparing target and estimated finish"></canvas>
+        <div class="camKey">Target <strong>Estimated finish</strong> · Vertical scale exaggerated</div>
+        <p id="camStats"></p>
+      </div>
+    </div>
+    <div class="patternControls" id="camFields">
+      <label>Cutting diameter (mm)<span class="unit"><input id="camDiameter" type="number" min="0.1" max="100" step="any"></span></label>
+      <label>Included angle (°)<span class="unit"><input id="camAngle" type="number" min="10" max="150" step="any"></span></label>
+      <label>Flat tip width (mm)<span class="unit"><input id="camFlat" type="number" min="0" step="any"></span></label>
+      <label>Preview depth (mm)<span class="unit"><input id="camDepth" type="number" min="0.01" max="100" step="any"></span></label>
+      <label>Max stepover (mm)<span class="unit"><input id="camStep" type="number" min="0.01" max="100" step="any"></span></label>
+      <p class="hint" id="camScale"></p>
+      <div class="mapActions"><button id="camReset">Reset</button><button id="camRun" class="primary">Recalculate</button></div>
+      <p class="hint">A zero tip width assumes a perfect point. Stepover sets the gap between parallel passes. Smaller gaps usually leave lower ridges.</p>
+    </div>
+  </div>
+  <div class="camFooter"><span class="hint"><strong>Geometry only · No G-code.</strong> The sampled grid can miss ridges. Verify stock, fixtures, holder, feeds and all machine moves separately in CAM.</span>
+    <button id="camSave" disabled data-icon="download">Save study JSON</button></div>
+</dialog>
 <main>
   <div class="title">
     <div><h1 id="title">Alpine lake</h1><span id="origin">Example</span></div>
@@ -540,6 +590,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
         <button id="exportMap" data-icon="download" disabled>Save heightmap PNG</button>
         <button id="patterns" data-icon="art" aria-haspopup="dialog" disabled>Engraving patterns</button>
+        <button id="openCam" aria-haspopup="dialog" disabled>V-bit CAM preview</button>
         <p class="hint">Import the STL in <strong>mm</strong>. The 16-bit PNG records the preview heights above the base.</p>
       </section>
       <section class="cam">
@@ -1831,6 +1882,321 @@ function setupPatterns(el,getDesign,save,saveSettings) {
 }
 
 // MIT License. Copyright (c) 2026 Andrew Andrade.
+// Model-space cutter study only. All distances are millimetres.
+// At radius d a V cutter rises k*max(0,d-flatRadius) above its tip.
+// For a line segment, find the maximum of height minus that rise. The
+// optimum is at an endpoint, a stationary point or a flat-tip boundary.
+function edgePeak(x,y,z,u,v,dz,k,f) {
+  const length=Math.sqrt(u*u+v*v);
+  if(!length) return Math.max(z,z+dz)-k*Math.max(0,Math.sqrt(x*x+y*y)-f);
+  const along=-(x*u+y*v)/length,across=Math.abs(x*v-y*u)/length;
+  const slope=dz/length;
+  let at;
+  if(Math.abs(slope)>=k) at=slope>0?length:0;
+  else {
+    const tangent=across*Math.abs(slope)/Math.sqrt(k*k-slope*slope);
+    const rim=Math.sqrt(Math.max(0,f*f-across*across));
+    at=along+(slope>=0?1:-1)*Math.max(rim,tangent);
+    at=Math.max(0,Math.min(length,at));
+  }
+  return z+slope*at-k*Math.max(0,Math.sqrt((at-along)**2+across*across)-f);
+}
+
+// A linear face can peak inside its projection at the tip or on the
+// uphill side of the flat. Other maxima are covered by its edges.
+function vContact({width,height,nx,ny},z,k,f,reach) {
+  const dx=width/nx,dy=height/ny,n=nx+1;
+  function face(x,y,a,gx,gy,sign) {
+    const norm=Math.sqrt(gx*gx+gy*gy);
+    const factor=norm?f/norm:0;
+    const u=(gx*factor-x)*sign,v=(gy*factor-y)*sign;
+    return u>=0&&v>=0&&u/dx+v/dy<=1 ? a+sign*(gx*u+gy*v) : -Infinity;
+  }
+  function point(x,y) {
+    const X=x/dx,Y=y/dy,i=Math.min(nx-1,Math.floor(X)),j=Math.min(ny-1,Math.floor(Y));
+    const u=X-i,v=Y-j,t=j*n+i;
+    let best=u+v<=1?z[t]*(1-u-v)+z[t+1]*u+z[t+n]*v:
+      z[t+n+1]*(u+v-1)+z[t+1]*(1-v)+z[t+n]*(1-u);
+    const first=Math.max(0,Math.floor((x-reach)/dx)),last=Math.min(nx-1,Math.floor((x+reach)/dx));
+    const bottom=Math.min(ny-1,Math.floor((y+reach)/dy));
+    for(let b=Math.max(0,Math.floor((y-reach)/dy));b<=bottom;b++) {
+      for(let a=first;a<=last;a++) {
+        const h=b*n+a,A=z[h],B=z[h+1],C=z[h+n],D=z[h+n+1];
+        if(Math.max(A,B,C,D)<=best)continue;
+        const p=a*dx-x,q=b*dy-y;
+        best=Math.max(best,
+          face(p,q,A,(B-A)/dx,(C-A)/dy,1),
+          face(p+dx,q+dy,D,(D-C)/dx,(D-B)/dy,-1),
+          edgePeak(p,q,A,dx,0,B-A,k,f),edgePeak(p,q,A,0,dy,C-A,k,f),
+          edgePeak(p+dx,q,B,-dx,dy,C-B,k,f),
+          edgePeak(p+dx,q,B,0,dy,D-B,k,f),edgePeak(p,q+dy,C,dx,0,D-C,k,f));
+      }
+    }
+    return best;
+  }
+
+  // With the cutter moving from x0 to x1, translate a surface point and
+  // the tool together in X. Their relative height is linear until either
+  // a move endpoint or a triangle edge. Endpoints were checked by point().
+  // Each moving vertex traces a line in tool coordinates. Each nonhorizontal
+  // edge sweeps a parallelogram whose interior maximum can be on the flat.
+  function lift(x0,x1,y,z0,z1) {
+    const length=x1-x0,s=(z1-z0)/length,minZ=Math.min(z0,z1);
+    let excess=0;
+    function side(x,q,A,B,run) {
+      if(Math.max(A,B)<=minZ+excess)return;
+      const g=(B-A-s*run)/dy;
+      const norm=Math.sqrt(s*s+g*g),factor=norm?f/norm:0;
+      const t=(g*factor-q)/dy;
+      if(t<0||t>1)return;
+      const at=x+run*t-s*factor;
+      if(at>=0&&at<=length)excess=Math.max(excess,A+(B-A)*t-z0-s*at);
+    }
+    const first=Math.max(0,Math.floor((x0-reach)/dx)),last=Math.min(nx,Math.ceil((x1+reach)/dx));
+    const bottom=Math.min(ny,Math.ceil((y+reach)/dy));
+    for(let b=Math.max(0,Math.floor((y-reach)/dy));b<=bottom;b++) {
+      const q=b*dy-y;
+      for(let a=first;a<=last;a++) {
+        const h=b*n+a,x=a*dx-x0;
+        if(z[h]>minZ+excess)
+          excess=Math.max(excess,edgePeak(x,q,z[h]-z0,-length,0,z0-z1,k,f));
+        if(b<bottom) {
+          side(x,q,z[h],z[h+n],0);
+          if(a>first)side(x,q,z[h],z[h+n-1],-dx);
+        }
+      }
+    }
+    return excess;
+  }
+  return {point,lift};
+}
+
+function readVBit(o) {
+  if(!o||!['diameter','angle','flat','step','depth'].every(key=>Number.isFinite(o[key]))) return;
+  const {diameter,angle,flat,step,depth}=o;
+  if(diameter<.1||diameter>100||angle<10||angle>150||flat<0||flat>=diameter||
+     step<.01||step>100||depth<.01||depth>100)return;
+  return {diameter,angle,flat,step,depth};
+}
+
+async function vPreview(model,settings,progress=()=>{}) {
+  if(!readVBit(settings))throw Error('Check the tool dimensions and spacing. The tip must be narrower than the cutter.');
+  const {width,height,nx,ny,field,bounds}=model;
+  if(bounds)throw Error('Choose a rectangular base to preview the V-bit.');
+  if(![width,height].every(x=>x>0&&Number.isFinite(x))||![nx,ny].every(x=>Number.isInteger(x)&&x>0)||
+     field.length!==(nx+1)*(ny+1)||!field.every(Number.isFinite))throw Error('Invalid height grid.');
+  const {diameter,angle,flat,step,depth}=settings;
+  const k=1/Math.tan(angle*Math.PI/360),f=flat/2,reach=f+depth/k;
+  if(reach>diameter/2+1e-10)
+    throw Error('Depth exceeds the V profile. Reduce depth below '+((diameter-flat)*k/2).toFixed(3)+' mm or change the tool.');
+  const low=field.reduce((a,b)=>Math.min(a,b),Infinity),high=field.reduce((a,b)=>Math.max(a,b),-Infinity);
+  if(high-low<1e-7)throw Error('Show a relief with a height difference.');
+  if(depth>high-low+.00001)throw Error('Keep the preview depth within the height range of this design.');
+  const dx=width/nx,dy=height/ny,N=Math.max(1,Math.ceil(height/step)),spacing=height/N;
+  const cost=(N+1)*(nx+1)*(2*Math.ceil(reach/dx)+3)*(2*Math.ceil(reach/dy)+3);
+  if(cost>90000000||N>3000)throw Error('Study too large. Try a shallower relief, wider stepover or lower surface detail.');
+  const target=Float64Array.from(field,z=>(z-high)*depth/(high-low));
+  const finish=new Float64Array(field.length);
+  const {point,lift}=vContact(model,target,k,f,reach);
+  const rows=[];
+  let count=0,largestLift=0;
+  for(let j=0;j<=N;j++) {
+    if(j%8===0)await progress(j/N);
+    const y=j*height/N,points=[],moves=[];
+    // Subdivide where a linear move between compensated samples would
+    // dip into the model. Lift both ends by the remaining maximum error.
+    function append(a,b,iteration=0) {
+      const adjust=lift(a.x,b.x,y,a.z,b.z);
+      if(adjust>.01&&iteration<10) {
+        const x=(a.x+b.x)/2,m={x,z:point(x,y),add:0};
+        append(a,m,iteration+1);
+        append(m,b,iteration+1);
+      } else {
+        if(++count>1500000)throw Error('Too many samples. Increase stepover or reduce detail.');
+        largestLift=Math.max(largestLift,adjust);
+        a.add=Math.max(a.add,adjust);
+        b.add=Math.max(b.add,adjust);
+        points.push(b);
+      }
+    }
+    points.push({x:0,z:point(0,y),add:0});
+    for(let i=1;i<=nx;i++) {
+      const x=i*width/nx;
+      append(points.at(-1),{x,z:point(x,y),add:0});
+    }
+    // Inverse check: sweep the cutter over the grid, starting at stock top.
+    for(let i=0;i<points.length;i++) {
+      const p=points[i],z=p.z+p.add;
+      moves.push([p.x,z]);
+      if(!i)continue;
+      const [x0,z0]=moves[i-1],len=p.x-x0;
+      const left=Math.max(0,Math.ceil((x0-reach)/dx)),right=Math.min(nx,Math.floor((p.x+reach)/dx));
+      const bottom=Math.min(ny,Math.floor((y+reach)/dy));
+      for(let b=Math.max(0,Math.ceil((y-reach)/dy));b<=bottom;b++)for(let a=left;a<=right;a++) {
+        const index=b*(nx+1)+a;
+        finish[index]=Math.min(finish[index],-edgePeak(x0-a*dx,y-b*dy,-z0,len,0,z0-z,k,f));
+      }
+    }
+    rows.push({y,moves});
+  }
+  const extra=finish.map((v,i)=>v-target[i]);
+  let max=0,over=0;
+  for(const e of extra) {
+    if(!Number.isFinite(e)||e<-.000001)throw Error('Surface verification failed. No path was exported.');
+    if(e>.1)over++;
+    max=Math.max(max,e);
+  }
+  // Even when rows coincide exactly with grid lines, unsampled ridges
+  // can remain halfway between passes across a constant-depth floor.
+  const ridge=Math.min(depth,k*Math.max(0,spacing/2-f));
+  return {target,finish,extra,rows,spacing,groove:2*reach,ridge,max,over:over/field.length,largestLift,count};
+}
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
+function shadedStudy(canvas,field,grid,heat) {
+  const {nx,ny,width,height}=grid,n=nx+1;
+  canvas.width=n;
+  canvas.height=ny+1;
+  const ctx=canvas.getContext('2d'),img=ctx.createImageData(n,ny+1);
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++) {
+    const a=j*n+i;
+    if(heat) {
+      const s=Math.min(1,Math.max(0,field[a]/.2));
+      img.data.set([247-43*s,241-160*s,221-209*s,255],a*4);
+    } else {
+      const x=(field[a+(i<nx)]-field[a-(i>0)])*nx/width;
+      const y=(field[a+n*(j<ny)]-field[a-n*(j>0)])*ny/height;
+      const light=.55+(.36+.39*x+.48*y)/Math.hypot(1,x,y);
+      img.data.set([233*light,202*light,147*light,255],a*4);
+    }
+  }
+  ctx.putImageData(img,0,0);
+  return img;
+}
+
+function setupCAM($,source,download,commit) {
+  const dialog=$('camDialog'),status=$('camStatus'),slider=$('camSlice'),heat=$('camHeat');
+  const inputs={diameter:$('camDiameter'),angle:$('camAngle'),flat:$('camFlat'),depth:$('camDepth'),step:$('camStep')};
+  let grid,defaults,settings,result,images,ticket=0;
+  const views=[$('camTarget'),$('camResult')];
+  function invalidate(message) {
+    ++ticket;
+    $('camSave').disabled=true;
+    $('camRun').disabled=false;
+    $('camViews').hidden=true;
+    result=images=null;
+    status.textContent=message;
+  }
+  function plot() {
+    if(!result)return;
+    const j=slider.valueAsNumber,{nx,ny,height}=grid;
+    $('camY').textContent=(j*height/ny).toFixed(2)+' mm from top';
+    views.forEach((canvas,i)=>{
+      const ctx=canvas.getContext('2d');
+      ctx.putImageData(images[i],0,0);
+      ctx.fillStyle='#087491';
+      ctx.fillRect(0,j,nx+1,Math.max(1,ny/200));
+    });
+    const c=$('camPlot'),ctx=c.getContext('2d');
+    c.width=Math.max(490,Math.min(1200,Math.round(c.clientWidth*2)));
+    c.height=180;
+    ctx.fillStyle='#f5f2eb';
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.font='23px sans-serif';
+    ctx.fillStyle='#39415F';
+    ctx.fillText('0 mm',12,28);
+    ctx.fillText('−'+Number(settings.depth.toFixed(3)),12,165,100);
+    for(const [data,color,weight] of [[result.target,'#1B2040',6],[result.finish,'#bb5615',3]]) {
+      ctx.strokeStyle=color;
+      ctx.lineWidth=weight;
+      ctx.beginPath();
+      for(let i=0;i<=nx;i++)ctx.lineTo(118+i*(c.width-128)/nx,14-150*data[j*(nx+1)+i]/settings.depth);
+      ctx.stroke();
+    }
+  }
+  function redraw() {
+    if(!result)return;
+    images=[shadedStudy(views[0],result.target,grid,false),
+      shadedStudy(views[1],heat.checked?result.extra:result.finish,grid,heat.checked)];
+    $('camLegend').textContent=heat.checked?'Left over · 0 to 0.2+ mm':'Estimated finish';
+    plot();
+  }
+  slider.oninput=plot;
+  new ResizeObserver(plot).observe($('camViews'));
+  heat.onchange=redraw;
+  for(const canvas of views)canvas.onclick=e=>{
+    const rect=canvas.getBoundingClientRect();
+    const h=Math.min(rect.height,rect.width*canvas.height/canvas.width);
+    slider.value=Math.round(((e.clientY-rect.top-rect.height/2)/h+.5)*grid.ny);
+    plot();
+  };
+  async function run(save) {
+    invalidate('Calculating cutter contact…');
+    const id=ticket;
+    $('camRun').disabled=true;
+    settings=Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.valueAsNumber]));
+    let last=0;
+    try {
+      const output=await vPreview(grid,settings,async fraction=>{
+        if(performance.now()-last>32) {
+          status.textContent='Calculating cutter contact · '+Math.round(100*fraction)+'%';
+          await new Promise(resolve=>setTimeout(resolve,0));
+          last=performance.now();
+        }
+        if(id!==ticket||!dialog.open)throw Error('Cancelled');
+      });
+      if(id!==ticket||!dialog.open)return;
+      result=output;
+      status.textContent=result.rows.length+' passes · '+result.spacing.toFixed(3)+' mm apart · '+
+        result.groove.toFixed(2)+' mm groove at full depth';
+      $('camStats').textContent=(100*result.over).toFixed(1)+'% of grid points have over 0.1 mm left. Maximum sampled excess is '+result.max.toFixed(3)+' mm. On a flat floor at full depth, ridges reach '+result.ridge.toFixed(3)+' mm.'+
+        (result.spacing>result.groove?' Passes leave untouched strips.':'');
+      $('camViews').hidden=false;
+      redraw();
+      $('camSave').disabled=false;
+      if(save)commit(settings);
+    } catch(err) {
+      if(id===ticket)invalidate(err.message);
+    } finally {
+      if(id===ticket)$('camRun').disabled=false;
+    }
+  }
+  function fill(values) {
+    for(const [key,input] of Object.entries(inputs))input.value=values[key];
+  }
+  $('openCam').onclick=()=>{
+    const current=source();
+    grid=current.model;
+    if(!grid)return;
+    const range=grid.top-grid.field.reduce((a,b)=>Math.min(a,b),Infinity);
+    defaults={diameter:6.35,angle:60,flat:0,depth:Math.max(.01,Math.min(1,+range.toFixed(5))),step:.2};
+    fill(current.cam||defaults);
+    $('camScale').textContent='Design range '+range.toFixed(3)+' mm on a '+(grid.nx+1)+' × '+(grid.ny+1)+' preview grid. Depth changes here leave the STL unchanged.';
+    slider.max=grid.ny;
+    slider.value=Math.round(grid.ny/2);
+    heat.checked=false;
+    dialog.showModal();
+    dialog.scrollTop=0;
+    run(false);
+  };
+  $('camFields').oninput=()=>invalidate('Settings changed. Recalculate to update the study.');
+  $('camReset').onclick=()=>{fill(defaults);run(true);};
+  $('camRun').onclick=()=>run(true);
+  $('camClose').onclick=()=>dialog.close();
+  dialog.onclose=()=>{invalidate('');grid=null;};
+  $('camSave').onclick=()=>{
+    if(!result)return;
+    const {width,height,nx,ny}=grid;
+    download(JSON.stringify({
+      format:'layercarve-vbit-study',version:1,units:'mm',settings,width,height,nx,ny,
+      coordinates:'Independent rows from image top (+Y down). Each moves entry is [X from left, Z relative to scaled high point].',
+      warning:'Geometry only. No entry, retract, linking, stock, fixture, machine, feed or spindle checks. Do not run on a machine.',
+      maxSampledExcess:result.max,fractionOverPointOne:result.over,spacing:result.spacing,flatFloorRidge:result.ridge,rows:result.rows
+    }),'application/json','-vbit-study.json');
+  };
+}
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
 const $ = id => document.getElementById(id);
 const sizes = ['width','base','margin','resolution'];
 const defaults = {width:160,base:4,margin:5,resolution:256,units:'mm',outline:false};
@@ -1841,6 +2207,7 @@ const undo = [], redo = [];
 let state, art, model, cached, selected=0, flat=false, camera=initialView();
 let revision=0, animation, pick, drag, backup, request=0;
 let launchPatterns=location.hash==='#patterns';
+let launchCam=location.hash==='#cam';
 
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1945,7 +2312,7 @@ function readProject(p) {
   });
   return {parsed,project:{format:p.format,version:map?3:2,map:map?{w:map.w,h:map.h,data:p.map.data,mode:p.map.mode}:undefined,units:p.units==='in'?'in':'mm',outline:p.outline===true,pngs:p.pngs,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
     example:p.example===true,source:parsed.source,layers,skipped:parsed.skipped||p.skipped===true,
-    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution,pattern:readPattern(p.pattern)}};
+    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution,pattern:readPattern(p.pattern),cam:readVBit(p.cam)}};
 }
 
 function snapshot() {
@@ -2169,6 +2536,7 @@ async function update() {
   $('export').disabled=true;
   $('exportMap').disabled=true;
   $('patterns').disabled=true;
+  $('openCam').disabled=true;
   status('Building relief...');
   model=pick=null;
   notice();
@@ -2212,6 +2580,8 @@ async function update() {
     $('export').disabled=false;
     $('exportMap').disabled=false;
     $('patterns').disabled=false;
+    $('openCam').disabled=false;
+    if(launchCam) {launchCam=false;$('openCam').click();}
     if(launchPatterns) {launchPatterns=false;$('patterns').click();}
     status('Ready to export');
   } catch (e) {
@@ -2498,16 +2868,18 @@ $('recover').onclick=()=>{
     $('recover').hidden=true;
   } catch { notice('Could not recover the last edit. Open a downloaded project.'); }
 };
-setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,pattern=>{
-  if(JSON.stringify(pattern)===JSON.stringify(state.pattern)) return;
+function saveOptions(key,value,label) {
+  if(JSON.stringify(value)===JSON.stringify(state[key])) return;
   remember();
-  state.pattern=pattern;
+  state[key]=value;
   $('undo').disabled=false;
   $('redo').disabled=true;
   persist();
-  status('Pattern updated · Save project to keep these settings');
-});
-if(['#scallop','#patterns'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
+  status(label+' updated · Save project to keep these settings');
+}
+setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,p=>saveOptions('pattern',p,'Pattern'));
+setupCAM($,()=>({model,cam:state.cam}),download,c=>saveOptions('cam',c,'V-bit preview'));
+if(['#scallop','#patterns','#cam'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
 else install(projectFromSVG(demo,'Alpine lake',true),false);
 
 })();

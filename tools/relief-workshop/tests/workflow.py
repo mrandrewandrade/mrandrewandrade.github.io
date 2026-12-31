@@ -193,9 +193,48 @@ def workflow(browser, url):
     expect(page.locator('#origin')).to_have_text('Scallop')
     ready(page)
     pattern_workflow(page, url)
+    cam_workflow(page, url)
     assert not errors and not external, (errors, external)
     page.close()
     print('Passed', url)
+
+
+def cam_workflow(page, url):
+    page.goto(url + '#cam')
+    page.reload()
+    dialog = page.locator('#camDialog')
+    expect(dialog).to_be_visible()
+    expect(page.locator('#camSave')).to_be_enabled(timeout=20000)
+    expect(page.locator('#camStatus')).to_contain_text('1.15 mm groove')
+    page.locator('#camHeat').check()
+    expect(page.locator('#camLegend')).to_contain_text('Left over')
+    page.locator('#camSlice').fill('0')
+    expect(page.locator('#camY')).to_have_text('0.00 mm from top')
+    page.locator('#camFlat').fill('6.35')
+    expect(page.locator('#camSave')).to_be_disabled()
+    page.locator('#camRun').click()
+    expect(page.locator('#camStatus')).to_contain_text('narrower')
+    page.locator('#camFlat').fill('0.12')
+    page.locator('#camStep').fill('0.5')
+    page.locator('#camRun').click()
+    study = json.loads(download(page, 'camSave'))
+    assert study['format'] == 'layercarve-vbit-study' and study['spacing'] <= .5
+    assert study['rows'][0]['moves'][0][0] == 0 and study['settings']['flat'] == .12
+    for width in (320, 390, 1024, 1280, 1440):
+        page.set_viewport_size(dict(width=width, height=800))
+        assert dialog.evaluate('el => el.scrollWidth <= el.clientWidth')
+    page.keyboard.press('Escape')
+    saved = download(page, 'save')
+    assert json.loads(saved)['cam'] == study['settings']
+    original = download(page, 'export')
+    page.locator('#project').set_input_files(dict(name='cam.json', mimeType='application/json', buffer=saved))
+    ready(page)
+    page.locator('#openCam').click()
+    expect(page.locator('#camFlat')).to_have_value('0.12')
+    page.locator('#camReset').click()
+    expect(page.locator('#camSave')).to_be_enabled(timeout=20000)
+    page.locator('#camClose').click()
+    assert download(page, 'export') == original
 
 
 def pattern_workflow(page, url):

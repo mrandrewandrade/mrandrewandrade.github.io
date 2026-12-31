@@ -86,6 +86,38 @@
   <p class="hint">Flat artwork only. Import in mm and verify size, placement and tools in CAM. Line widths are illustrative. Diamond drag requires the spindle off.</p>
   <div class="mapActions"><button id="patternSVG" data-icon="download">Save SVG</button><button class="primary" id="patternDXF" data-icon="download">Save DXF</button></div>
 </dialog>
+<dialog id="camDialog" aria-labelledby="camHeading">
+  <div class="row"><h2 id="camHeading">V-bit CAM preview</h2><button id="camClose" aria-label="Close preview">×</button></div>
+  <div class="patternGrid">
+    <div class="patternProof">
+      <p id="camStatus" role="status"></p>
+      <div id="camViews" hidden>
+        <div class="camPair">
+          <div>Target<canvas id="camTarget" aria-label="Scaled relief"></canvas></div>
+          <div><span id="camLegend">Estimated finish</span><canvas id="camResult" aria-label="Estimated surface"></canvas></div>
+        </div>
+        <label class="invert"><input type="checkbox" id="camHeat">Highlight leftover material in orange</label>
+        <label for="camSlice">Cross section <span id="camY"></span></label>
+        <input id="camSlice" type="range" min="0" max="100" value="50">
+        <canvas id="camPlot" aria-label="Cross section comparing target and estimated finish"></canvas>
+        <div class="camKey">Target <strong>Estimated finish</strong> · Vertical scale exaggerated</div>
+        <p id="camStats"></p>
+      </div>
+    </div>
+    <div class="patternControls" id="camFields">
+      <label>Cutting diameter (mm)<span class="unit"><input id="camDiameter" type="number" min="0.1" max="100" step="any"></span></label>
+      <label>Included angle (°)<span class="unit"><input id="camAngle" type="number" min="10" max="150" step="any"></span></label>
+      <label>Flat tip width (mm)<span class="unit"><input id="camFlat" type="number" min="0" step="any"></span></label>
+      <label>Preview depth (mm)<span class="unit"><input id="camDepth" type="number" min="0.01" max="100" step="any"></span></label>
+      <label>Max stepover (mm)<span class="unit"><input id="camStep" type="number" min="0.01" max="100" step="any"></span></label>
+      <p class="hint" id="camScale"></p>
+      <div class="mapActions"><button id="camReset">Reset</button><button id="camRun" class="primary">Recalculate</button></div>
+      <p class="hint">A zero tip width assumes a perfect point. Stepover sets the gap between parallel passes. Smaller gaps usually leave lower ridges.</p>
+    </div>
+  </div>
+  <div class="camFooter"><span class="hint"><strong>Geometry only · No G-code.</strong> The sampled grid can miss ridges. Verify stock, fixtures, holder, feeds and all machine moves separately in CAM.</span>
+    <button id="camSave" disabled data-icon="download">Save study JSON</button></div>
+</dialog>
 <main>
   <div class="title">
     <div><h1 id="title">Alpine lake</h1><span id="origin">Example</span></div>
@@ -181,6 +213,7 @@
         <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
         <button id="exportMap" data-icon="download" disabled>Save heightmap PNG</button>
         <button id="patterns" data-icon="art" aria-haspopup="dialog" disabled>Engraving patterns</button>
+        <button id="openCam" aria-haspopup="dialog" disabled>V-bit CAM preview</button>
         <p class="hint">Import the STL in <strong>mm</strong>. The 16-bit PNG records the preview heights above the base.</p>
       </section>
       <section class="cam">
