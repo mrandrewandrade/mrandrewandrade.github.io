@@ -248,6 +248,24 @@ dialog::backdrop { background:#11182f70 }
 .patternControls .invert { justify-content:flex-start }
 .patternControls input[type=number] { width:72px }
 #patternReset { margin-top:15px; width:100% }
+#camDialog { width:min(1000px,96vw) }
+#camDialog>.row { margin:0 0 14px }
+#camHeading { font-size:22px }
+#camClose { font-size:22px; min-width:36px }
+#camStatus { margin:0 0 10px; font-weight:600; color:var(--blue) }
+.camPair { display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center; font-size:14px; font-weight:600 }
+.camPair>div { min-width:0 }
+#camDialog canvas { display:block; position:static; height:auto; width:100%; touch-action:auto; border-radius:6px; background:var(--ivory); margin-top:5px }
+.camPair canvas { max-height:34vh; object-fit:contain }
+#camPlot { cursor:default }
+#camViews label { margin-top:8px }
+#camViews .invert { justify-content:flex-start }
+#camSlice { width:100%; margin:0 }
+.camKey,#camStats { font-size:14px; margin:6px 0 0 }
+.camKey strong { margin-left:10px; color:#a64911 }
+.camFooter { display:flex; gap:14px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:14px }
+.camFooter span { flex:1 1 310px; margin:0 }
+#camDialog .hint { line-height:1.4 }
 @media(max-width:680px){
   .patternGrid { grid-template-columns:1fr; gap:14px }
   #patternCanvas { max-height:26vh }

@@ -1,5 +1,9 @@
 # Continue LayerCarve by TechEdu Commons
 
+Version 0.5 adds the optional #cam V-bit study for rectangular reliefs. Keep processing local, settings optional on older projects and the original STL independent of preview depth. The study exports model-space JSON only. The 6.35 mm, 60° sharp cutter and spacing are editable examples. The estimate cannot validate a machine setup. See README.md for grid limits and controls. Test both the Pages and offline versions with tests/workflow.py after rebuilding.
+
+An independent sharp-tip check on one practice relief compared 1,889 contact heights to OpenCamLib in FreeCAD 0.21.2. The maximum difference was below 0.01 mm. Keep a live Python reference to the cutter during the batch calculation. These point checks do not validate a complete 3D CAM job or Mach3 output.
+
 Version 0.4 adds a flat-stock pattern dialog at #patterns with locally generated SVG and DXF. Retain the optional pattern settings on existing project versions. Patterns are independent of the STL and contain no controller commands. Keep a separate CAM handoff. For the LabVolt 5600 with Mach3, use the HDPE practice blank, validate 2D geometry separately from the unresolved 3D surface workflow and verify the actual setup before generating runnable code. Preserve the existing CAMLab link for Sienci users.
 
 Use the tagline “Turn layered artwork into 3D reliefs.” Preserve the existing public path, project format identifier and local storage key so earlier Relief Workshop projects and links keep working.

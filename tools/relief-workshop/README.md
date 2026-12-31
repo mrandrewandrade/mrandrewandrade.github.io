@@ -53,6 +53,19 @@ Rotary V-engraving and diamond drag are different operations. A [diamond drag to
 
 Design references include the Carbide 3D community's [two-tone HDPE halftones](https://community.carbide3d.com/t/its-hdpe-halftone-saturday/23484), [spacing tests](https://community.carbide3d.com/t/critique-my-first-time-with-mcetcher/104489), [drag engraving example](https://community.carbide3d.com/t/mc-etcher-90-first-cut/32926) and [radial pendant finish](https://community.carbide3d.com/t/brass-fist-pendants/38232). LayerCarve generates its own artwork. A radial line drawing approximates the look of the pendant's machining marks.
 
+## V-bit CAM preview
+
+Open the [scallop study](https://andrewandrade.ca/tools/relief-workshop/#cam) or choose **V-bit CAM preview** on a rectangular relief. This local geometry experiment helps compare tool shapes and pass spacing before setting up a CAM job.
+
+1. Enter the cutting diameter, included angle, and flat tip width in the indicated units. The example assumes a 6.35 mm cutter with a 60° included angle and a perfect point. Measure the actual cutter separately.
+2. Set the preview depth and maximum stepover. Depth scales the visible height range from the highest surface down, initially to at most 1 mm. This leaves the STL unchanged. Match the design height range to the study before comparing it with a separate CAM simulation.
+3. Select **Recalculate**. Compare the cross section and orange leftover map. Slide the section line or click either image. Try reducing the stepover from 0.2 to 0.1 mm and compare the number of passes and the flat-floor ridge height. These are examples for comparison only.
+4. Close the dialog and save the project to keep recalculated settings. **Save study JSON** downloads independent sampled rows in mm. Y increases down from the top of the image. Each pair gives X from the left and Z from the scaled highest point. This data is for analysis only.
+
+The study uses the preview grid (up to 640 intervals on the long side) and its triangular faces. It offsets an ideal cone along parallel rows, subdivides where straight interpolation would dip into the model, then sweeps the profile along the segments to estimate the remaining surface. Statistics count grid samples. Grid alignment can hide narrow features or create apparent stripes. The flat-floor ridge calculation uses the actual row spacing independently of the grid. Oversized studies are rejected to limit browser work.
+
+The study omits stock outside the design, roughing, entries, links between rows, retracts, machine travel, toolholders, fixtures, tool deflection, material behaviour, feeds, speeds and controller commands. It cannot check collisions or generate G-code. Set up a separate CAM job with the measured stock, workholding, tool and correct postprocessor. Verify the posted program for the actual controller with the operator.
+
 ## First carving with Sienci CAMLab
 
 The editor exports the design. Import it manually into [Sienci CAMLab](https://camlab.sienci.com/). Opening the link does not transfer any files.
@@ -90,6 +103,7 @@ The static site serves `index.html` and its relative modules. From this director
 - `core.js` handles dimensions and rectangular grid export. `surface.js` estimates distances to antialiased boundaries, composes heights and builds compact closed solids.
 - `layers.js` handles PNG stacks and full-resolution export.
 - `patterns.js` creates 2D marks and SVG/DXF files. `pattern-panel.js` handles the dialog, preview and pattern settings.
+- `vbit.js` computes model-space cutter contact and sampled residuals. `cam-panel.js` draws the study, handles inputs and exports analysis JSON.
 - `depth.js` processes heightfields and reconstructs shape from light pairs. `map-io.js` reads and writes images and project data. `estimate.js` handles optional single-photo depth estimation.
 
 Run `npm test` with Node 22 for geometry and binary mesh checks. Run `python3 build.py` after edits. Commit both generated files, `relief-workshop.html` and `source.zip`. The archive includes source, tests, documentation and the MIT licence. Add new source files to the build list.
