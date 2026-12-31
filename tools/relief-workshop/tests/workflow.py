@@ -226,10 +226,25 @@ def output_workflow(page, url):
     assert json.loads(project)['litho']['step']==.1
     page.locator('#project').set_input_files(dict(name='panel.json',mimeType='application/json',buffer=project))
     ready(page)
-    page.locator('#makeGo').click()
+    page.locator('#makeSamples [data-output="litho"]').click()
     assert download(page,'lithoSave') == panel
     page.locator('#closeLitho').click()
     photo = download(page,'exportMap')
+    gallery = page.locator('#makeSamples')
+    expect(gallery.locator('button:enabled')).to_have_count(9)
+    assert gallery.evaluate('el => new Set([...el.querySelectorAll("canvas")].map(c=>c.toDataURL())).size') == 9
+    original_thumb = gallery.locator('[data-output=litho] canvas').evaluate('el=>el.toDataURL()')
+    for kind, original in [('map',photo),('relief',download(page,'export'))]:
+        with page.expect_download() as event:
+            gallery.locator(f'[data-output="{kind}"]').press('Enter')
+        assert event.value.path().read_bytes() == original
+    gallery.locator('[data-output=cam]').click()
+    expect(page.locator('#camDialog')).to_be_visible()
+    page.locator('#camClose').click()
+    for kind in ['burst','test']:
+        gallery.locator(f'[data-output="{kind}"]').click()
+        expect(page.locator('#patternSamples [aria-pressed=true]')).to_have_attribute('data-output',kind)
+        page.locator('#closePattern').click()
     for source in ['svg','photo']:
         if source=='photo':
             page.locator('#newMap').click()
@@ -238,10 +253,10 @@ def output_workflow(page, url):
             page.locator('#processMap').click()
             expect(page.locator('#origin')).to_have_text('Photo')
             ready(page)
+            assert gallery.locator('[data-output=litho] canvas').evaluate('el=>el.toDataURL()') != original_thumb
         for mode in ['hatch','cross','dots']:
-            page.locator('#makeChoice').select_option(mode)
-            page.locator('#makeGo').click()
-            expect(page.locator('#methodPattern')).to_have_value(mode)
+            page.locator(f'#makeSamples [data-output="{mode}"]').click()
+            expect(page.locator('#patternSamples [aria-pressed=true]')).to_have_attribute('data-output', mode)
             expect(page.locator('#patternSource')).to_have_value('ink')
             dxf = download(page,'patternDXF')
             if mode=='dots':
@@ -255,8 +270,7 @@ def output_workflow(page, url):
                 expect(page.locator('#patternCSV')).to_be_hidden()
                 assert b'\r\nLINE\r\n' in dxf
             page.locator('#closePattern').click()
-    page.locator('#makeChoice').select_option('litho')
-    page.locator('#makeGo').click()
+    page.locator('#makeSamples [data-output="litho"]').click()
     assert download(page,'lithoSave') != panel
     page.locator('#closeLitho').click()
 
@@ -314,7 +328,7 @@ def pattern_workflow(page, url):
     for width in (320, 390, 1024, 1366):
         page.set_viewport_size({'width': width, 'height': 720})
         for mode in ['hatch', 'cross', 'burst', 'test', 'dots']:
-            page.locator('#methodPattern').select_option(mode)
+            page.locator(f'#patternSamples [data-output="{mode}"]').click()
             assert dialog.evaluate('e=>e.scrollWidth<=e.clientWidth')
             expect(page.locator('#patternDXF')).to_be_enabled()
             if width == 1366:
@@ -322,7 +336,7 @@ def pattern_workflow(page, url):
                 count = svg.count(b'<circle ') + svg.count(b'<line ')
                 assert 0 < count == dxf.count(b'\r\nLINE\r\n') + dxf.count(b'\r\nCIRCLE\r\n')
                 assert b'$INSUNITS\r\n70\r\n4' in dxf
-    page.locator('#methodPattern').select_option('cross')
+    page.locator('#patternSamples [data-output="cross"]').click()
     page.locator('#patternPitch').fill('0.375')
     expected = download(page, 'patternDXF')
     page.keyboard.press('Escape')
@@ -335,7 +349,7 @@ def pattern_workflow(page, url):
     expect(page.locator('#origin')).to_have_text('Scallop')
     ready(page)
     page.locator('#patterns').click()
-    expect(page.locator('#methodPattern')).to_have_value('cross')
+    expect(page.locator('#patternSamples [aria-pressed=true]')).to_have_attribute('data-output','cross')
     assert download(page, 'patternDXF') == expected
     page.locator('#closePattern').click()
     expect(page.locator('#origin')).to_have_text('Scallop')

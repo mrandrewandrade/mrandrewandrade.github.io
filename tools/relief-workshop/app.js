@@ -355,7 +355,7 @@ async function update() {
   $('exportMap').disabled=true;
   $('patterns').disabled=true;
   $('openCam').disabled=true;
-  $('makeGo').disabled=true;
+  outputs.update(null);
   status('Building relief...');
   model=pick=null;
   notice();
@@ -402,12 +402,10 @@ async function update() {
     $('exportMap').disabled=false;
     $('patterns').disabled=false;
     $('openCam').disabled=false;
-    $('makeGo').disabled=false;
+    outputs.update(model);
     if(['litho','dots','hatch','cross','burst','test'].includes(launchOutput)){
-      $('makeChoice').value=launchOutput;
+      outputs.open(launchOutput);
       launchOutput='';
-      $('makeChoice').onchange();
-      $('makeGo').click();
     }
     if(launchCam) {launchCam=false;$('openCam').click();}
     if(launchPatterns) {launchPatterns=false;$('patterns').click();}
@@ -435,6 +433,7 @@ $('export').onclick=async()=>{
   const ticket=revision, cancelled=()=>revision!==ticket;
   const {field,nx,ny,width,height,bounds}=model;
   $('export').disabled=true;
+  outputs.exporting(true);
   try {
     let data,top=model.top;
     if (state.resolution>640) {
@@ -450,7 +449,10 @@ $('export').onclick=async()=>{
   } catch (err) {
     if (!cancelled()) {notice(err.message);status('Export stopped');}
   } finally {
-    if (!cancelled()) $('export').disabled=false;
+    if (!cancelled()) {
+      $('export').disabled=false;
+      outputs.exporting(false);
+    }
   }
 };
 $('save').onclick=()=>{
@@ -706,7 +708,7 @@ function saveOptions(key,value,label) {
   status(label+' updated · Save project to keep these settings');
 }
 const openPattern=setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,p=>saveOptions('pattern',p,'Pattern'));
-setupOutputs($,()=>({model,litho:state.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
+const outputs=setupOutputs($,()=>({model,litho:state.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
 setupCAM($,()=>({model,cam:state.cam}),download,c=>saveOptions('cam',c,'V-bit preview'));
 if(['#scallop','#patterns','#cam'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
 else install(projectFromSVG(demo,'Alpine lake',true),false);

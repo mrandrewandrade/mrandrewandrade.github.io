@@ -1,5 +1,6 @@
 // MIT License. Copyright (c) 2026 Andrew Andrade.
 import {makePattern,patternSVG,patternDXF,drillCentres} from './patterns.js';
+import {makeSamples,renderSamples} from './samples.js';
 
 const patternFields={
   pitch:'patternPitch',inset:'patternInset',minDot:'minDot',maxDot:'maxDot',
@@ -19,7 +20,17 @@ export function readPattern(p) {
 }
 
 export function setupPatterns(el,getDesign,save,saveSettings) {
-  const dialog=el('patternDialog'),canvas=el('patternCanvas'),mode=el('methodPattern');
+  const dialog=el('patternDialog'),canvas=el('patternCanvas');
+  let mode;
+  const samples=makeSamples(el('patternSamples'),kind=>{
+    if(mode===kind)return;
+    mode=kind;
+    edited=true;
+    defaults();
+  },true);
+  new ResizeObserver(()=>{
+    if(dialog.open)renderSamples(samples,getDesign().model);
+  }).observe(el('patternSamples'));
   const hints={
     dots:'CSV gives centres from the bottom left and target diameters in mm. For centre drilling, verify mark size with your tool in CAM. A fixed drill at one depth makes equal dots.',
     hatch:'Diamond drag uses the lines as centre paths. Angle runs clockwise from horizontal.',
@@ -30,7 +41,7 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
   let result,settings,edited;
   function defaults() {
     const {model:{width,height}}=getDesign(),size=Math.min(width,height);
-    el('patternPitch').value=({dots:1.2,test:.5})[mode.value]??.4;
+    el('patternPitch').value=({dots:1.2,test:.5})[mode]??.4;
     el('patternInset').value=Math.min(2,size/10);
     el('minDot').value=.3;
     el('maxDot').value=1;
@@ -42,7 +53,8 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
     render();
   }
   function render() {
-    const {model,base}=getDesign(),kind=mode.value;
+    const {model,base}=getDesign(),kind=mode;
+    for(const button of samples)button.setAttribute('aria-pressed',button.dataset.output===kind);
     const dots=kind==='dots',burst=kind==='burst',test=kind==='test';
     const show=(id,on)=>el(id).closest('label').hidden=!on;
     show('patternPitch',!burst);
@@ -97,7 +109,7 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
     const {model,pattern}=getDesign();
     if(!model) return;
     edited=!!kind;
-    mode.value=kind||pattern?.mode||'dots';
+    mode=kind||pattern?.mode||'dots';
     const restore=pattern&&(!kind||kind===pattern.mode);
     el('patternSource').value=restore?pattern.source||'height':kind?'ink':'height';
     if(restore) {
@@ -107,6 +119,7 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
       render();
     } else defaults();
     dialog.showModal();
+    renderSamples(samples,model);
     dialog.scrollTop=0;
   };
   el('patterns').onclick=()=>open();
@@ -116,7 +129,7 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
   dialog.onclose=()=>{
     if(result&&edited) saveSettings(settings);
   };
-  mode.onchange=el('patternReset').onclick=()=>{edited=true;defaults();};
+  el('patternReset').onclick=()=>{edited=true;defaults();};
   for(const input of dialog.querySelectorAll('input')) input.oninput=()=>{edited=true;render();};
   el('patternSVG').onclick=()=>{if(result)save(patternSVG(result),'image/svg+xml','-'+result.mode+'.svg');};
   el('patternDXF').onclick=()=>{if(result)save(patternDXF(result),'application/dxf','-'+result.mode+'.dxf');};

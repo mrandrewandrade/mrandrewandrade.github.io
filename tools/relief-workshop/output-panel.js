@@ -1,9 +1,10 @@
 // MIT License. Copyright (c) 2026 Andrew Andrade.
 import {flatLitho} from './lithophane.js';
 import {binarySTL} from './core.js';
+import {makeSamples,renderSamples} from './samples.js';
 
 export function setupOutputs(el,source,openPattern,save,commit) {
-  const choice=el('makeChoice'),go=el('makeGo'),dialog=el('lithoDialog'),canvas=el('lithoCanvas');
+  const dialog=el('lithoDialog'),canvas=el('lithoCanvas');
   const defaults={min:.8,max:3,cell:.4,step:0,invert:false,alpha:false};
   const fields={min:'lithoMin',max:'lithoMax',cell:'lithoCell',step:'lithoStep',invert:'lithoInvert',alpha:'lithoAlpha'};
   let panel,settings,edited;
@@ -52,21 +53,28 @@ export function setupOutputs(el,source,openPattern,save,commit) {
     if(panel&&edited)commit(settings);
     panel=null;
   };
-  choice.onchange=()=>{
-    const labels={relief:'Export STL',map:'Save PNG',cam:'Preview cut',litho:'Preview panel'};
-    go.textContent=labels[choice.value]||'Preview pattern';
-  };
-  go.onclick=()=>{
+  function open(kind) {
     const {model,litho}=source();
     if(!model)return;
-    const id={relief:'export',map:'exportMap',cam:'openCam'}[choice.value];
+    const id={relief:'export',map:'exportMap',cam:'openCam'}[kind];
     if(id)el(id).click();
-    else if(choice.value==='litho') {
+    else if(kind==='litho') {
       edited=false;
       set(litho||defaults);
       dialog.showModal();
       dialog.scrollTop=0;
-    } else openPattern(choice.value);
+    } else openPattern(kind);
+  }
+  const buttons=makeSamples(el('makeSamples'),open);
+  new ResizeObserver(()=>renderSamples(buttons,source().model)).observe(el('makeSamples'));
+  return {
+    open,
+    update(model) {
+      for(const button of buttons)button.disabled=!model;
+      if(model)renderSamples(buttons,model);
+    },
+    exporting(busy) {
+      buttons.find(b=>b.dataset.output==='relief').disabled=busy;
+    }
   };
-  choice.onchange();
 }
