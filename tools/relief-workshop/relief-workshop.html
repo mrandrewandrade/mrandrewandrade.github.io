@@ -258,10 +258,49 @@ dialog::backdrop { background:#11182f70 }
 .patternControls .invert { justify-content:flex-start }
 .patternControls input[type=number] { width:72px }
 #patternReset { margin-top:15px; width:100% }
-.outputBar { display:flex; gap:10px; align-items:center; padding:12px 16px; border-top:1px solid var(--line); flex-wrap:wrap; background:var(--ivory) }
-.outputBar label { font-weight:700; margin:0 }
-.outputBar select { flex:1 1 190px; margin:0; min-width:0; width:0; background:var(--surface) }
-.outputBar button { flex:1 0 auto }
+.outputGallery { padding:12px 14px 14px; border-top:1px solid var(--line); container-type:inline-size }
+#makeHeading { font-size:17px; margin:0 0 9px }
+.sampleGrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px }
+#makeSamples { grid-template-columns:repeat(20,minmax(0,1fr)) }
+#makeSamples button { grid-column:span 4 }
+#makeSamples button:nth-child(-n+4) { grid-column:span 5 }
+.sampleGrid button {
+  padding:0; flex-direction:column; gap:0; overflow:hidden; justify-content:flex-start;
+  font-size:14px; font-weight:650; line-height:1.15; border-color:var(--line)
+}
+.sampleGrid span { display:flex; align-items:center; justify-content:center; min-height:30px; padding:5px 2px; flex:1 }
+.sampleGrid canvas {
+  display:block; position:static; width:100%; height:clamp(52px,7.4vh,82px);
+  background:var(--ivory); touch-action:auto; pointer-events:none
+}
+.sampleGrid button:enabled:hover { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); background:#eef4fa }
+.sampleGrid button[aria-pressed=true] { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); background:var(--ink); color:white }
+.sampleGrid button:disabled canvas { opacity:.45 }
+.patternSamples { margin:0 0 16px }
+.patternSamples canvas { height:clamp(50px,8vh,84px) }
+#patternHint { margin-top:0 }
+@media(min-width:721px) {
+  .preview { height:clamp(680px,calc(100dvh - 154px),900px); min-height:min-content }
+  .viewport { min-height:370px }
+  .info { padding:10px 15px }
+}
+@media(min-width:721px) and (max-width:1150px) { .preview { height:max(800px,calc(100dvh - 210px)); position:static } }
+@media(min-width:721px) and (max-height:710px) { .preview { position:static } }
+@container (max-width:475px) {
+  #makeSamples { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+  #makeSamples button:nth-child(n) { grid-column:auto; font-size:13px }
+  #makeSamples canvas { height:clamp(45px,15cqw,66px) }
+}
+@container (max-width:300px) {
+  #makeSamples button:nth-child(n) { font-size:12px }
+}
+@media(max-width:560px) {
+  .outputGallery { padding:10px }
+  .patternSamples { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px }
+  .patternSamples button { grid-column:span 2; font-size:13px }
+  .patternSamples button:nth-last-child(-n+2) { grid-column:span 3 }
+  .patternSamples canvas { height:43px }
+}
 #lithoDialog { width:min(910px,96vw) }
 #lithoDialog>.row { margin:0 0 14px }
 #lithoHeading { font-size:22px }
@@ -446,6 +485,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </dialog>
 <dialog id="patternDialog" aria-labelledby="patternHeading">
   <div class="row"><h2 id="patternHeading">Engraving patterns</h2><button id="closePattern" aria-label="Close patterns">×</button></div>
+  <div class="sampleGrid patternSamples" id="patternSamples" role="group" aria-label="Choose an engraving pattern"></div>
   <div class="patternGrid">
     <div class="patternProof">
       <div id="patternPaper"><canvas id="patternCanvas" aria-label="Top view of the engraving marks"></canvas></div>
@@ -453,14 +493,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <p id="patternNote" class="hint"></p>
     </div>
     <div class="patternControls">
-      <label for="methodPattern">Pattern</label>
-      <select id="methodPattern">
-        <option value="dots">Halftone dots</option>
-        <option value="hatch">Hatching</option>
-        <option value="cross">Crosshatching</option>
-        <option value="burst">Starburst</option>
-        <option value="test">Spacing test</option>
-      </select>
       <p class="hint" id="patternHint"></p>
       <label for="patternSource">Mark density</label>
       <select id="patternSource"><option value="height">Higher areas get more marks</option><option value="ink">Darker artwork gets more marks</option></select>
@@ -596,24 +628,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p id="stagehelp">Select a layer · Drag to rotate · Scroll to zoom</p>
       </div>
       <div class="info"><strong id="dimensions"></strong><span id="status" aria-atomic="true" role="status">Preparing example...</span></div>
-      <div class="outputBar">
-        <label for="makeChoice">Make</label>
-        <select id="makeChoice">
-          <optgroup label="3D models">
-            <option value="relief">3D relief · STL</option>
-            <option value="litho">Flat lithophane · STL</option>
-            <option value="cam">V-bit relief preview</option>
-            <option value="map">Heightmap · PNG</option>
-          </optgroup>
-          <optgroup label="Flat engraving">
-            <option value="hatch">Diamond drag · Hatching</option>
-            <option value="cross">Diamond drag · Crosshatching</option>
-            <option value="dots">Drilled halftone dots</option>
-            <option value="burst">Starburst</option>
-            <option value="test">Spacing test</option>
-          </optgroup>
-        </select>
-        <button id="makeGo" class="primary" disabled>Export STL</button>
+      <div class="outputGallery">
+        <h2 id="makeHeading">Make from this design</h2>
+        <div class="sampleGrid" id="makeSamples" role="group" aria-labelledby="makeHeading"></div>
       </div>
     </section>
     <aside class="settings" aria-label="Model and export">
@@ -1856,6 +1873,158 @@ function patternDXF({height,marks}) {
 }
 
 // MIT License. Copyright (c) 2026 Andrew Andrade.
+// Small material studies based on the current preview. The actual output
+// settings and full-resolution geometry belong to the individual tools.
+const sampleMethods=[
+  ['relief','Relief STL','Download the 3D relief as STL'],
+  ['litho','Lithophane','Preview a backlit lithophane'],
+  ['cam','V-bit preview','Open the V-bit CAM preview'],
+  ['map','Heightmap PNG','Download a 16-bit heightmap PNG'],
+  ['hatch','Drag hatch','Diamond drag engraving with parallel hatching'],
+  ['cross','Crosshatch','Diamond drag engraving with crossed lines'],
+  ['dots','Drill dots','Preview drilled halftone dots'],
+  ['burst','Starburst','Preview radial engraving lines'],
+  ['test','Spacing test','Compare four line spacings']
+];
+const sampleH=144;
+
+function makeSamples(parent,choose,patternsOnly=false) {
+  return sampleMethods.slice(patternsOnly?4:0).map(([id,label,description])=>{
+    const b=document.createElement('button'),image=document.createElement('canvas');
+    b.type='button';
+    b.dataset.output=id;
+    b.title=description;
+    b.setAttribute('aria-label',label+' · '+description);
+    b.onclick=()=>choose(id);
+    b.disabled=!patternsOnly;
+    if(id!=='relief'&&id!=='map'&&!patternsOnly)b.setAttribute('aria-haspopup','dialog');
+    image.width=288;
+    image.height=sampleH;
+    image.setAttribute('aria-hidden','true');
+    const caption=document.createElement('span');
+    caption.textContent=label;
+    b.append(image,caption);
+    parent.append(b);
+    return b;
+  });
+}
+
+function lineSample(ctx,kind) {
+  const w=ctx.canvas.width,h=sampleH;
+  const burst=kind==='burst';
+  const ground=ctx.createLinearGradient(0,0,w,h);
+  ground.addColorStop(0,burst?'#522915':'#243148');
+  ground.addColorStop(.42,burst?'#c07b45':'#4c6173');
+  ground.addColorStop(1,burst?'#6f371d':'#17273c');
+  ctx.fillStyle=ground;
+  ctx.fillRect(0,0,w,h);
+  ctx.beginPath();
+  if(burst) {
+    for(let i=0;i<96;i++){
+      const angle=2*Math.PI*i/96,x=Math.cos(angle),y=Math.sin(angle);
+      ctx.moveTo(w/2+29*x,h/2+29*y);
+      ctx.lineTo(w/2+w*x,h/2+w*y);
+    }
+  } else {
+    for(let p=0;p<4;p++)for(let x=15+70*p;x<70+p*70;x+=[5,8,12,18][p]){
+      ctx.moveTo(x*w/300,24);
+      ctx.lineTo(x*w/300,120);
+    }
+  }
+  ctx.lineWidth=3;
+  ctx.strokeStyle=burst?'#693416':'#172533';
+  ctx.stroke();
+  ctx.translate(1,-1);
+  ctx.lineWidth=2;
+  ctx.strokeStyle=burst?'#ffe1a9':'#dceef2';
+  ctx.stroke();
+  ctx.resetTransform();
+}
+
+// Cards in a row share one resampling of the design. Refit after resizing
+// so that a long banner or a tall logo remains visible in every button.
+function renderSamples(buttons,model) {
+  if(!model)return;
+  const groups=new Map();
+  for(const b of buttons){
+    const image=b.firstChild;
+    if(!image.clientHeight)continue;
+    const w=Math.min(768,Math.max(128,8*Math.round(sampleH*image.clientWidth/image.clientHeight/8)));
+    if(!groups.has(w))groups.set(w,[]);
+    groups.get(w).push(b);
+  }
+  const floor=model.field.reduce((a,b)=>Math.min(a,b),model.top);
+  for(const [w,group] of groups)drawSampleRow(group,model,floor,w,sampleH);
+}
+
+function drawSampleRow(buttons,model,floor,w,h) {
+  const {nx,ny,field,ink,top,width,height}=model;
+  const scale=Math.min((w-4)/width,(h-2)/height);
+  const span=top-floor||1;
+  const dark=new Float32Array(w*h),rise=new Float32Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const u=((x+.5-w/2)/scale/width+.5)*nx;
+    const v=((y+.5-h/2)/scale/height+.5)*ny;
+    if(u<0||u>nx||v<0||v>ny)continue;
+    const i=Math.round(v)*(nx+1)+Math.round(u);
+    dark[y*w+x]=ink[i];
+    rise[y*w+x]=(field[i]-floor)/span;
+  }
+
+  for(const b of buttons){
+    const kind=b.dataset.output,image=b.firstChild,ctx=image.getContext('2d');
+    const resized=image.width!==w;
+    if(resized)image.width=w;
+    if(kind==='burst'||kind==='test'){
+      if(resized||!b.dataset.drawn)lineSample(ctx,kind);
+      b.dataset.drawn='true';
+      continue;
+    }
+    const frame=ctx.createImageData(w,h),p=frame.data;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const i=y*w+x,a=dark[i],z=rise[i];
+      const grain=3*Math.sin(.8*y+.03*x+Math.sin(.09*x))+1.8*Math.cos(2*y+x*.05);
+      let r,g,blue;
+      if(kind==='map') {
+        r=g=blue=255*z;
+      } else if(kind==='litho'){
+        const light=(1-.84*a)*(1-.23*((x-w/2)**2/(w*w/4)+(y-h/2)**2/(h*h/4)));
+        r=59+210*light;g=35+207*light;blue=29+152*light;
+      } else if(kind==='relief'||kind==='cam'){
+        const dx=rise[i+(x<w-2?2:0)]-rise[i-(x>=2?2:0)];
+        const dy=rise[i+(y<h-2?2*w:0)]-rise[i-(y>=2?2*w:0)];
+        const light=.54+.32*z+.48*(dx+dy)/Math.sqrt(.045+dx*dx+dy*dy);
+        if(kind==='relief'){
+          r=262*light+grain;g=189*light+grain;blue=112*light+grain;
+        } else {
+          const pass=(y%5===0?-25:y%5===1?25:0)+grain;
+          r=172*light+pass;g=212*light+pass;blue=232*light+pass;
+        }
+      } else if(kind==='dots') {
+        const u=x%8-4,v=y%8-4;
+        const radius=3.95*Math.sqrt(dark[(y-v)*w+x-u]);
+        const amount=radius?Math.min(1,Math.max(0,radius+.4-Math.sqrt(u*u+v*v))):0;
+        const edge=amount*(1-amount)*(u+v)*11;
+        r=239-217*amount+edge;g=216-182*amount+edge;blue=176-135*amount+edge;
+      } else {
+        const cross=kind==='cross';
+        const distance=Math.abs((x+2*y)%14-7);
+        const other=Math.abs((x-2*y+2*h*7)%14-7);
+        const strength=a?Math.min(1,Math.max(0,.5+Math.sqrt(a)*(cross?5:6.5)-
+          (cross?Math.min(distance,other):distance))):0;
+        if(cross){
+          r=242-202*strength;g=231-181*strength;blue=207-144*strength;
+        } else {
+          r=22+201*strength+grain;g=55+187*strength+grain;blue=69+170*strength+grain;
+        }
+      }
+      p[4*i]=r;p[4*i+1]=g;p[4*i+2]=blue;p[4*i+3]=255;
+    }
+    ctx.putImageData(frame,0,0);
+  }
+}
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
 const patternFields={
   pitch:'patternPitch',inset:'patternInset',minDot:'minDot',maxDot:'maxDot',
   angle:'patternAngle',rays:'patternRays',opening:'patternOpening'
@@ -1874,7 +2043,17 @@ function readPattern(p) {
 }
 
 function setupPatterns(el,getDesign,save,saveSettings) {
-  const dialog=el('patternDialog'),canvas=el('patternCanvas'),mode=el('methodPattern');
+  const dialog=el('patternDialog'),canvas=el('patternCanvas');
+  let mode;
+  const samples=makeSamples(el('patternSamples'),kind=>{
+    if(mode===kind)return;
+    mode=kind;
+    edited=true;
+    defaults();
+  },true);
+  new ResizeObserver(()=>{
+    if(dialog.open)renderSamples(samples,getDesign().model);
+  }).observe(el('patternSamples'));
   const hints={
     dots:'CSV gives centres from the bottom left and target diameters in mm. For centre drilling, verify mark size with your tool in CAM. A fixed drill at one depth makes equal dots.',
     hatch:'Diamond drag uses the lines as centre paths. Angle runs clockwise from horizontal.',
@@ -1885,7 +2064,7 @@ function setupPatterns(el,getDesign,save,saveSettings) {
   let result,settings,edited;
   function defaults() {
     const {model:{width,height}}=getDesign(),size=Math.min(width,height);
-    el('patternPitch').value=({dots:1.2,test:.5})[mode.value]??.4;
+    el('patternPitch').value=({dots:1.2,test:.5})[mode]??.4;
     el('patternInset').value=Math.min(2,size/10);
     el('minDot').value=.3;
     el('maxDot').value=1;
@@ -1897,7 +2076,8 @@ function setupPatterns(el,getDesign,save,saveSettings) {
     render();
   }
   function render() {
-    const {model,base}=getDesign(),kind=mode.value;
+    const {model,base}=getDesign(),kind=mode;
+    for(const button of samples)button.setAttribute('aria-pressed',button.dataset.output===kind);
     const dots=kind==='dots',burst=kind==='burst',test=kind==='test';
     const show=(id,on)=>el(id).closest('label').hidden=!on;
     show('patternPitch',!burst);
@@ -1952,7 +2132,7 @@ function setupPatterns(el,getDesign,save,saveSettings) {
     const {model,pattern}=getDesign();
     if(!model) return;
     edited=!!kind;
-    mode.value=kind||pattern?.mode||'dots';
+    mode=kind||pattern?.mode||'dots';
     const restore=pattern&&(!kind||kind===pattern.mode);
     el('patternSource').value=restore?pattern.source||'height':kind?'ink':'height';
     if(restore) {
@@ -1962,6 +2142,7 @@ function setupPatterns(el,getDesign,save,saveSettings) {
       render();
     } else defaults();
     dialog.showModal();
+    renderSamples(samples,model);
     dialog.scrollTop=0;
   };
   el('patterns').onclick=()=>open();
@@ -1971,7 +2152,7 @@ function setupPatterns(el,getDesign,save,saveSettings) {
   dialog.onclose=()=>{
     if(result&&edited) saveSettings(settings);
   };
-  mode.onchange=el('patternReset').onclick=()=>{edited=true;defaults();};
+  el('patternReset').onclick=()=>{edited=true;defaults();};
   for(const input of dialog.querySelectorAll('input')) input.oninput=()=>{edited=true;render();};
   el('patternSVG').onclick=()=>{if(result)save(patternSVG(result),'image/svg+xml','-'+result.mode+'.svg');};
   el('patternDXF').onclick=()=>{if(result)save(patternDXF(result),'application/dxf','-'+result.mode+'.dxf');};
@@ -2348,7 +2529,7 @@ function flatLitho(model,settings) {
 
 // MIT License. Copyright (c) 2026 Andrew Andrade.
 function setupOutputs(el,source,openPattern,save,commit) {
-  const choice=el('makeChoice'),go=el('makeGo'),dialog=el('lithoDialog'),canvas=el('lithoCanvas');
+  const dialog=el('lithoDialog'),canvas=el('lithoCanvas');
   const defaults={min:.8,max:3,cell:.4,step:0,invert:false,alpha:false};
   const fields={min:'lithoMin',max:'lithoMax',cell:'lithoCell',step:'lithoStep',invert:'lithoInvert',alpha:'lithoAlpha'};
   let panel,settings,edited;
@@ -2397,23 +2578,30 @@ function setupOutputs(el,source,openPattern,save,commit) {
     if(panel&&edited)commit(settings);
     panel=null;
   };
-  choice.onchange=()=>{
-    const labels={relief:'Export STL',map:'Save PNG',cam:'Preview cut',litho:'Preview panel'};
-    go.textContent=labels[choice.value]||'Preview pattern';
-  };
-  go.onclick=()=>{
+  function open(kind) {
     const {model,litho}=source();
     if(!model)return;
-    const id={relief:'export',map:'exportMap',cam:'openCam'}[choice.value];
+    const id={relief:'export',map:'exportMap',cam:'openCam'}[kind];
     if(id)el(id).click();
-    else if(choice.value==='litho') {
+    else if(kind==='litho') {
       edited=false;
       set(litho||defaults);
       dialog.showModal();
       dialog.scrollTop=0;
-    } else openPattern(choice.value);
+    } else openPattern(kind);
+  }
+  const buttons=makeSamples(el('makeSamples'),open);
+  new ResizeObserver(()=>renderSamples(buttons,source().model)).observe(el('makeSamples'));
+  return {
+    open,
+    update(model) {
+      for(const button of buttons)button.disabled=!model;
+      if(model)renderSamples(buttons,model);
+    },
+    exporting(busy) {
+      buttons.find(b=>b.dataset.output==='relief').disabled=busy;
+    }
   };
-  choice.onchange();
 }
 
 // MIT License. Copyright (c) 2026 Andrew Andrade.
@@ -2758,7 +2946,7 @@ async function update() {
   $('exportMap').disabled=true;
   $('patterns').disabled=true;
   $('openCam').disabled=true;
-  $('makeGo').disabled=true;
+  outputs.update(null);
   status('Building relief...');
   model=pick=null;
   notice();
@@ -2805,12 +2993,10 @@ async function update() {
     $('exportMap').disabled=false;
     $('patterns').disabled=false;
     $('openCam').disabled=false;
-    $('makeGo').disabled=false;
+    outputs.update(model);
     if(['litho','dots','hatch','cross','burst','test'].includes(launchOutput)){
-      $('makeChoice').value=launchOutput;
+      outputs.open(launchOutput);
       launchOutput='';
-      $('makeChoice').onchange();
-      $('makeGo').click();
     }
     if(launchCam) {launchCam=false;$('openCam').click();}
     if(launchPatterns) {launchPatterns=false;$('patterns').click();}
@@ -2838,6 +3024,7 @@ $('export').onclick=async()=>{
   const ticket=revision, cancelled=()=>revision!==ticket;
   const {field,nx,ny,width,height,bounds}=model;
   $('export').disabled=true;
+  outputs.exporting(true);
   try {
     let data,top=model.top;
     if (state.resolution>640) {
@@ -2853,7 +3040,10 @@ $('export').onclick=async()=>{
   } catch (err) {
     if (!cancelled()) {notice(err.message);status('Export stopped');}
   } finally {
-    if (!cancelled()) $('export').disabled=false;
+    if (!cancelled()) {
+      $('export').disabled=false;
+      outputs.exporting(false);
+    }
   }
 };
 $('save').onclick=()=>{
@@ -3109,7 +3299,7 @@ function saveOptions(key,value,label) {
   status(label+' updated · Save project to keep these settings');
 }
 const openPattern=setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,p=>saveOptions('pattern',p,'Pattern'));
-setupOutputs($,()=>({model,litho:state.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
+const outputs=setupOutputs($,()=>({model,litho:state.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
 setupCAM($,()=>({model,cam:state.cam}),download,c=>saveOptions('cam',c,'V-bit preview'));
 if(['#scallop','#patterns','#cam'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
 else install(projectFromSVG(demo,'Alpine lake',true),false);

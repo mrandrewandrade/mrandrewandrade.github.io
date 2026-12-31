@@ -56,6 +56,7 @@
 </dialog>
 <dialog id="patternDialog" aria-labelledby="patternHeading">
   <div class="row"><h2 id="patternHeading">Engraving patterns</h2><button id="closePattern" aria-label="Close patterns">×</button></div>
+  <div class="sampleGrid patternSamples" id="patternSamples" role="group" aria-label="Choose an engraving pattern"></div>
   <div class="patternGrid">
     <div class="patternProof">
       <div id="patternPaper"><canvas id="patternCanvas" aria-label="Top view of the engraving marks"></canvas></div>
@@ -63,14 +64,6 @@
       <p id="patternNote" class="hint"></p>
     </div>
     <div class="patternControls">
-      <label for="methodPattern">Pattern</label>
-      <select id="methodPattern">
-        <option value="dots">Halftone dots</option>
-        <option value="hatch">Hatching</option>
-        <option value="cross">Crosshatching</option>
-        <option value="burst">Starburst</option>
-        <option value="test">Spacing test</option>
-      </select>
       <p class="hint" id="patternHint"></p>
       <label for="patternSource">Mark density</label>
       <select id="patternSource"><option value="height">Higher areas get more marks</option><option value="ink">Darker artwork gets more marks</option></select>
@@ -206,24 +199,9 @@
         <p id="stagehelp">Select a layer · Drag to rotate · Scroll to zoom</p>
       </div>
       <div class="info"><strong id="dimensions"></strong><span id="status" aria-atomic="true" role="status">Preparing example...</span></div>
-      <div class="outputBar">
-        <label for="makeChoice">Make</label>
-        <select id="makeChoice">
-          <optgroup label="3D models">
-            <option value="relief">3D relief · STL</option>
-            <option value="litho">Flat lithophane · STL</option>
-            <option value="cam">V-bit relief preview</option>
-            <option value="map">Heightmap · PNG</option>
-          </optgroup>
-          <optgroup label="Flat engraving">
-            <option value="hatch">Diamond drag · Hatching</option>
-            <option value="cross">Diamond drag · Crosshatching</option>
-            <option value="dots">Drilled halftone dots</option>
-            <option value="burst">Starburst</option>
-            <option value="test">Spacing test</option>
-          </optgroup>
-        </select>
-        <button id="makeGo" class="primary" disabled>Export STL</button>
+      <div class="outputGallery">
+        <h2 id="makeHeading">Make from this design</h2>
+        <div class="sampleGrid" id="makeSamples" role="group" aria-labelledby="makeHeading"></div>
       </div>
     </section>
     <aside class="settings" aria-label="Model and export">
