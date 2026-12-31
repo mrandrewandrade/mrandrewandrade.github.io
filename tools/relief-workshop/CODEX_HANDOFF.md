@@ -1,5 +1,7 @@
 # Continue LayerCarve by TechEdu Commons
 
+The default project is the 1 mm Mississauga Firefighters Local 1212 photo relief in firefighters.js. Keep the layered Alpine lake example available, retain the scallop demonstration links and load the starter without overwriting the recovery copy.
+
 Version 0.6.1 replaces the Make and pattern selectors with visual buttons. Keep the renders local and responsive. samples.js illustrates methods using the current artwork and does not compute toolpaths. Check the two direct downloads, all preview buttons, and keyboard navigation in both builds.
 
 Version 0.6 adds the Make chooser after photo or SVG import. Keep the flat lithophane STL separate from relief export. Preserve older projects, the optional litho settings, and the pattern options for artwork density and constant diameter. The drilling CSV has the same origin as the DXF. Test the #litho, #hatch and #dots links. Keep the product named LayerCarve. For the LabVolt, the production 3D CAM workflow remains separate in FreeCAD. The local 1212 Surface experiment uses an STL adapter and an explicit V-bit cone, with simulated geometry only. No production postprocessing is validated.

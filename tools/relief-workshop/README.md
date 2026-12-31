@@ -22,7 +22,7 @@ The flat panel is an independent JavaScript implementation informed by the [Free
 
 ## Try a relief
 
-Open [LayerCarve](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser.
+Open [LayerCarve](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser. Both start with the Mississauga Firefighters Local 1212 photo relief. Choose **Alpine lake** for the layered SVG example and **Firefighters** to switch back. Opening the editor preserves the recovery copy.
 
 1. Start with **Alpine lake**, choose **Import SVG**, or select several **PNG layers**. In a vector editor such as Vectorpea, name filled paths and groups and outline type and strokes. In Photoshop or Photopea, export one transparent PNG per layer at full canvas size. Number files from 01 at the bottom. Keep transparent margins. Check letter openings in **2D artwork**.
 2. Click a layer in either view or search by name. Move it forward or backward with the arrows. The top layer is in front. The eye button hides a layer. Drag the 3D model or use the arrow keys to rotate it.
@@ -84,7 +84,7 @@ The study omits stock outside the design, roughing, entries, links between rows,
 
 The editor exports the design. Import it manually into [Sienci CAMLab](https://camlab.sienci.com/). Opening the link does not transfer any files.
 
-- Confirm millimetres and check all three dimensions against LayerCarve. STL has no standard unit declaration. At Standard detail, the unmodified example should measure **160 × 121 × 11 mm**, including the base.
+- Confirm millimetres and check all three dimensions against LayerCarve. STL has no standard unit declaration. The firefighters example measures **63.5 × 57.05 × 12.7 mm** with 1 mm of relief. The Alpine lake example measures **160 × 121 × 11 mm**, including the base.
 - With the operator, identify the exact machine, controller, usable travel, material, measured stock, fixture locations and work zero. Confirm cutter geometry, stickout, feeds, speeds, depths and clearances for that setup.
 - Prepare roughing and finishing in CAMLab. Inspect the toolpath preview for missed detail, collisions, stock removal and remaining base thickness. Generate G-code for the confirmed setup there. Review it with the operator before running it through gSender.
 
@@ -112,7 +112,7 @@ The editor is a separate static tool with one screen. Apply the Commons UX check
 
 The static site serves `index.html` and its relative modules. From this directory, run `python3 -m http.server 8080` and open `http://localhost:8080/`. On Windows, use `python` if that is the installed Python 3 command.
 
-- `app.js` handles interaction, history and project files. `art.js` contains the example and icons.
+- `app.js` handles interaction, history and project files. `art.js` contains Alpine lake and icons. `firefighters.js` contains the starter relief. The Local 1212 emblem is separate from the software's MIT licence.
 - `svg.js` rebuilds supported SVG geometry and renders per-region masks. `preview.js` draws the depth-buffered model and maps clicks to regions.
 - `core.js` handles dimensions and rectangular grid export. `surface.js` estimates distances to antialiased boundaries, composes heights and builds compact closed solids.
 - `layers.js` handles PNG stacks and full-resolution export.

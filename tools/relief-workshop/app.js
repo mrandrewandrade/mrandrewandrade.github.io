@@ -5,6 +5,7 @@ import {pngStack,pngBox,exportSurface} from './layers.js';
 import {cleanSVG,rasterize} from './svg.js';
 import {makePreview,drawModel} from './preview.js';
 import {demo,icons} from './art.js';
+import {firefighters} from './firefighters.js';
 import {fourLights,shellMap} from './depth.js';
 import {packMap,unpackMap,readPhoto,depthPNG} from './map-io.js';
 import {estimateDepth} from './estimate.js';
@@ -157,6 +158,7 @@ function install({project,parsed,index},save=true) {
   selected=index??state.layers.length-1;
   if (save) persist();
   $('title').textContent=state.title;
+  $('demo').textContent=state.example&&!state.map?'Firefighters':'Alpine lake';
   $('origin').textContent=state.map?state.map.mode:state.example?'Example':state.pngs?'PNG':'SVG';
   $('search').value='';
   fillInputs();
@@ -472,7 +474,8 @@ $('pngFiles').onchange=async e=>{
 };
 $('import').onclick=()=>$('file').click();
 $('open').onclick=()=>$('project').click();
-$('demo').onclick=()=>replaceProject(projectFromSVG(demo,'Alpine lake',true));
+$('demo').onclick=()=>replaceProject(state.example&&!state.map?
+  readProject(firefighters):projectFromSVG(demo,'Alpine lake',true));
 for (const id of ['file','project']) $(id).onchange=async e=>{
   const file=e.target.files[0];
   if (!file) return;
@@ -711,4 +714,4 @@ const openPattern=setupPatterns($,()=>({model,base:state.base,pattern:state.patt
 const outputs=setupOutputs($,()=>({model,litho:state.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
 setupCAM($,()=>({model,cam:state.cam}),download,c=>saveOptions('cam',c,'V-bit preview'));
 if(['#scallop','#patterns','#cam'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
-else install(projectFromSVG(demo,'Alpine lake',true),false);
+else install(readProject(firefighters),false);
