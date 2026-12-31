@@ -243,6 +243,26 @@ dialog::backdrop { background:#11182f70 }
 #mapControls .invert { justify-content:flex-start }
 #mapControls output { font-weight:500; color:var(--blue) }
 #overlay,#exportMap { margin-top:8px; width:100% }
+#patterns { margin-top:8px; width:100%; background:var(--ivory); font-weight:700 }
+#patternDialog { width:min(900px,96vw) }
+#patternDialog>.row { margin:0 0 14px }
+#patternHeading { font-size:23px }
+#closePattern { min-width:36px; padding:0; font-size:23px }
+.patternGrid { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:22px; margin-bottom:18px }
+.patternProof,.patternControls { min-width:0 }
+#patternPaper { display:grid; place-items:center; background:var(--white); padding:10px; border:1px solid var(--line); border-radius:8px }
+#patternCanvas { display:block; position:static; width:100%; height:auto; max-height:46vh; object-fit:contain; cursor:default; touch-action:auto }
+#patternSummary { display:block; margin-top:10px; color:var(--blue) }
+.patternControls label:first-child { margin:0 }
+.patternControls .invert { justify-content:flex-start }
+.patternControls input[type=number] { width:72px }
+#patternReset { margin-top:15px; width:100% }
+@media(max-width:680px){
+  .patternGrid { grid-template-columns:1fr; gap:14px }
+  #patternCanvas { max-height:26vh }
+  #patternHeading { font-size:19px }
+  .patternControls label { margin-top:8px }
+}
 @media(max-width:460px) {
   #inputPhotos input { width:100% }
   .mapChoices button { flex-basis:45% }
@@ -393,6 +413,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <p id="processInfo" role="status"></p>
   <div class="mapActions"><button id="tryShell">Try a scallop</button><button class="primary" id="processMap">Import heightmap</button></div>
 </dialog>
+<dialog id="patternDialog" aria-labelledby="patternHeading">
+  <div class="row"><h2 id="patternHeading">Engraving patterns</h2><button id="closePattern" aria-label="Close patterns">×</button></div>
+  <div class="patternGrid">
+    <div class="patternProof">
+      <div id="patternPaper"><canvas id="patternCanvas" aria-label="Top view of the engraving marks"></canvas></div>
+      <strong id="patternSummary" role="status"></strong>
+      <p id="patternNote" class="hint"></p>
+    </div>
+    <div class="patternControls">
+      <label for="methodPattern">Pattern</label>
+      <select id="methodPattern">
+        <option value="dots">Halftone dots</option>
+        <option value="hatch">Hatching</option>
+        <option value="cross">Crosshatching</option>
+        <option value="burst">Starburst</option>
+        <option value="test">Spacing test</option>
+      </select>
+      <p class="hint" id="patternHint"></p>
+      <label>Edge margin (mm)<span class="unit"><input id="patternInset" type="number" step="any" min="0" value="2"></span></label>
+      <label>Spacing (mm)<span class="unit"><input id="patternPitch" type="number" step="any" min="0.05" max="100"></span></label>
+      <label>Min diameter (mm)<span class="unit"><input id="minDot" type="number" step="any" min="0.01"></span></label>
+      <label>Max diameter (mm)<span class="unit"><input id="maxDot" type="number" step="any" min="0.01"></span></label>
+      <label>Angle (°)<span class="unit"><input id="patternAngle" type="number" min="0" max="360" value="30"></span></label>
+      <label>Rays<span class="unit"><input id="patternRays" type="number" min="3" max="720" value="96"></span></label>
+      <label>Centre Ø (mm)<span class="unit"><input id="patternOpening" type="number" min="0.1" step="any"></span></label>
+      <label class="invert"><input id="patternInvert" type="checkbox">Invert tones</label>
+      <button id="patternReset">Reset pattern</button>
+    </div>
+  </div>
+  <p class="hint">Flat artwork only. Import in mm and verify size, placement and tools in CAM. Line widths are illustrative. Diamond drag requires the spindle off.</p>
+  <div class="mapActions"><button id="patternSVG" data-icon="download">Save SVG</button><button class="primary" id="patternDXF" data-icon="download">Save DXF</button></div>
+</dialog>
 <main>
   <div class="title">
     <div><h1 id="title">Alpine lake</h1><span id="origin">Example</span></div>
@@ -487,6 +539,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p id="sampling" class="hint"></p>
         <button class="primary" id="export" data-icon="download" disabled>Export STL</button>
         <button id="exportMap" data-icon="download" disabled>Save heightmap PNG</button>
+        <button id="patterns" data-icon="art" aria-haspopup="dialog" disabled>Engraving patterns</button>
         <p class="hint">Import the STL in <strong>mm</strong>. The 16-bit PNG records the preview heights above the base.</p>
       </section>
       <section class="cam">
@@ -1540,6 +1593,244 @@ function drawModel(canvas, model, camera, selection, flat) {
 }
 
 // MIT License. Copyright (c) 2026 Andrew Andrade.
+// Artwork coordinates are mm from the top left. DXF uses a bottom-left origin.
+const numberText=n=>String(+n.toFixed(5));
+
+function makePattern(model,base,options) {
+  const {width:w,height:h,nx,ny,field,top}=model;
+  const {mode,pitch,angle,minDot,maxDot,inset,invert,opening,rays}=options;
+  const dots=mode==='dots',test=mode==='test',burst=mode==='burst';
+  const marks=[],cx=w/2,cy=h/2;
+  const valid=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
+  if(!['dots','hatch','cross','burst','test'].includes(mode)) throw Error('Choose a pattern.');
+  if(model.bounds) throw Error('Use a rectangular base for pattern exports. The pattern needs a flat blank.');
+  if(!valid(inset,0,Math.min(cx,cy))||Math.min(cx,cy)-inset<.5)
+    throw Error('Reduce the edge margin to leave room for artwork.');
+  if(!burst&&!valid(pitch,.05,100)) throw Error('Set spacing between 0.05 and 100 mm.');
+  if(!dots&&!test&&!valid(angle,0,360)) throw Error('Set the angle from 0 to 360 degrees.');
+  if(dots&&(!valid(minDot,.01,100)||!valid(maxDot,minDot,100)||maxDot>=pitch))
+    throw Error('Use positive diameters, smallest first. Keep the largest below the spacing.');
+  const tooMany='Pattern too dense. Increase spacing or reduce the model size.';
+  function add(mark) {
+    if(marks.length>=20000) throw Error(tooMany);
+    marks.push(mark);
+  }
+  const span=top-Math.fround(base);
+  // Sample the combined relief before display lighting, including all visible layers.
+  function level(x,y) {
+    const u=Math.min(nx,Math.max(0,x*nx/w)),v=Math.min(ny,Math.max(0,y*ny/h));
+    const i=Math.min(nx-1,Math.floor(u)),j=Math.min(ny-1,Math.floor(v));
+    const k=j*(nx+1)+i, f=u-i,g=v-j;
+    const z=(field[k]*(1-f)+field[k+1]*f)*(1-g)+(field[k+nx+1]*(1-f)+field[k+nx+2]*f)*g;
+    const a=Math.max(0,Math.min(1,(z-Math.fround(base))/span));
+    return invert?1-a:a;
+  }
+  const rad=angle*Math.PI/180;
+  let note='';
+  if(burst) {
+    const radius=Math.min(cx,cy)-inset;
+    if(!Number.isInteger(rays)||!valid(rays,3,720)||!valid(opening,.1,2*radius-.1))
+      throw Error('Use 3 to 720 rays and a centre diameter smaller than the ring.');
+    for(let i=0;i<rays;i++) {
+      const a=rad+i*2*Math.PI/rays,dx=Math.cos(a),dy=Math.sin(a);
+      add([cx+opening*dx/2,cy+opening*dy/2,cx+radius*dx,cy+radius*dy]);
+    }
+    note='Inner spacing '+numberText(opening*Math.sin(Math.PI/rays))+' mm. Check for overlapping grooves.';
+  } else if(test) {
+    const gap=Math.min(2,(w-2*inset)/14),size=Math.min(h-2*inset,(w-2*inset-3*gap)/4);
+    const steps=[1,1.5,2,3].map(f=>f*pitch);
+    if(size<steps[3]*2) throw Error('Reduce spacing or edge margin to fit all four samples.');
+    steps.forEach((step,i)=>{
+      const x=cx+(i-1.5)*(size+gap),n=Math.floor(size/step);
+      for(let j=0;j<n;j++) {
+        const y=cy+(j-(n-1)/2)*step;
+        add([x-size/2,y,x+size/2,y]);
+      }
+    });
+    note='Left to right · '+steps.map(numberText).join(' / ')+' mm between lines.';
+  } else if(span<=0) throw Error('Show a layer with some height to create a pattern.');
+  else if(dots) {
+    const cols=1+Math.floor((w-inset*2-maxDot)/pitch),rows=1+Math.floor((h-inset*2-maxDot)/pitch);
+    if(cols*rows>100000) throw Error(tooMany);
+    for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+      const x=cx+(i-(cols-1)/2)*pitch,y=cy+(j-(rows-1)/2)*pitch;
+      const tone=level(x,y);
+      if(tone>.005) {
+        // Circle area, rather than diameter, is linear in tone.
+        const diameter=Math.sqrt(minDot**2+tone*(maxDot**2-minDot**2));
+        add([x,y,diameter/2]);
+      }
+    }
+    note='Minimum gap '+numberText(pitch-maxDot)+' mm. Check the smallest circle against your cutter.';
+  } else {
+    // Clip infinite parallel lines to the inset rectangle. Stagger the tone
+    // thresholds across each group of four to vary density without tiny dots.
+    const rx=cx-inset,ry=cy-inset,step=.5*Math.min(w/nx,h/ny);
+    let budget=4000000;
+    function hatch(a,second) {
+      const u=Math.cos(a),v=Math.sin(a),n=Math.floor((rx*Math.abs(v)+ry*Math.abs(u))/pitch);
+      for(let i=-n;i<=n;i++) {
+        const x=-i*pitch*v,y=i*pitch*u;
+        let lo=-Infinity,hi=Infinity;
+        for(const [p,d,r] of [[x,u,rx],[y,v,ry]]) {
+          if(Math.abs(d)<1e-10) {if(Math.abs(p)>r) hi=-Infinity; continue;}
+          const a=(-r-p)/d,b=(r-p)/d;
+          lo=Math.max(lo,Math.min(a,b)); hi=Math.min(hi,Math.max(a,b));
+        }
+        if(hi-lo<.05) continue;
+        const count=Math.ceil((hi-lo)/step);
+        budget-=count;
+        if(budget<0) throw Error(tooMany);
+        const threshold=[.08,.6,.34,.85][(i%4+4)%4];
+        const cut=mode==='cross'?(second ? .5+threshold/2 : threshold/2):threshold;
+        let start=null;
+        for(let j=0;j<=count;j++) {
+          const t=lo+(hi-lo)*j/count;
+          const on=j<count&&level(cx+x+u*(t+(hi-lo)/count/2),cy+y+v*(t+(hi-lo)/count/2))>=cut;
+          if(on&&start===null) start=t;
+          if(!on&&start!==null) {
+            if(t-start>=.05) add([cx+x+u*start,cy+y+v*start,cx+x+u*t,cy+y+v*t]);
+            start=null;
+          }
+        }
+      }
+    }
+    hatch(rad,false);
+    if(mode==='cross') hatch(rad+Math.PI/2,true);
+    note='Smallest line spacing '+numberText(pitch)+' mm. Dark marks show engraving.';
+  }
+  if(!marks.length) throw Error('No marks fit. Reduce spacing or margin, or try inverting the tones.');
+  return {width:w,height:h,mode,marks,note};
+}
+
+function patternSVG({width,height,marks}) {
+  const w=numberText(width),h=numberText(height);
+  const shapes=marks.map(m=>{
+    const [x,y,a,b]=m.map(numberText);
+    return m.length===3?'<circle cx="'+x+'" cy="'+y+'" r="'+a+'"/>':
+      '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="black" stroke-width="0.1"/>';
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'mm" height="'+h+'mm" viewBox="0 0 '+w+' '+h+'">\n'+shapes.join('\n')+'\n</svg>\n';
+}
+
+function patternDXF({height,marks}) {
+  // R2000, millimetres. No frame entities or implicit perimeter operation.
+  const data=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,4,0,'ENDSEC',
+    0,'SECTION',2,'ENTITIES'];
+  let id=256;
+  for(const mark of marks) {
+    const [x,y,a,b]=mark,dot=mark.length===3;
+    data.push(0,dot?'CIRCLE':'LINE',5,(id++).toString(16).toUpperCase(),100,'AcDbEntity',8,'0',
+      100,dot?'AcDbCircle':'AcDbLine',10,numberText(x),20,numberText(height-y),30,0);
+    if(dot) data.push(40,numberText(a));
+    else data.push(11,numberText(a),21,numberText(height-b),31,0);
+  }
+  return data.concat([0,'ENDSEC',0,'EOF','']).join('\r\n');
+}
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
+const patternFields={
+  pitch:'patternPitch',inset:'patternInset',minDot:'minDot',maxDot:'maxDot',
+  angle:'patternAngle',rays:'patternRays',opening:'patternOpening'
+};
+
+function readPattern(p) {
+  if(!p||!['dots','hatch','cross','burst','test'].includes(p.mode)||typeof p.invert!=='boolean') return;
+  const copy={mode:p.mode,invert:p.invert};
+  for(const key of Object.keys(patternFields)) {
+    if(!Number.isFinite(p[key])||p[key]<0||p[key]>10000) return;
+    copy[key]=p[key];
+  }
+  return copy;
+}
+
+function setupPatterns(el,getDesign,save,saveSettings) {
+  const dialog=el('patternDialog'),canvas=el('patternCanvas'),mode=el('methodPattern');
+  const hints={
+    dots:'Higher areas make larger circles. Use two-colour stock for contrasting dots. Set the pocket depth in CAM.',
+    hatch:'Higher areas get more lines. Angle runs clockwise from horizontal. Import lines as centre paths.',
+    cross:'Higher areas add a second set of lines at right angles. Import lines as centre paths.',
+    burst:'Make a separate radial background with a clear circular centre. The current artwork sets the page size only.',
+    test:'Compare four patches on a flat offcut. The current artwork sets the page size only. Spacing starts at the value below.'
+  };
+  let result,settings,edited;
+  function defaults() {
+    const {model:{width,height}}=getDesign(),size=Math.min(width,height);
+    el('patternPitch').value=({dots:1.2,test:.5})[mode.value]??.4;
+    el('patternInset').value=Math.min(2,size/10);
+    el('minDot').value=.3;
+    el('maxDot').value=1;
+    el('patternAngle').value=30;
+    el('patternRays').value=96;
+    el('patternOpening').value=+(size*.45).toFixed(3);
+    el('patternInvert').checked=false;
+    render();
+  }
+  function render() {
+    const {model,base}=getDesign(),kind=mode.value;
+    const dots=kind==='dots',burst=kind==='burst',test=kind==='test';
+    const show=(id,on)=>el(id).closest('label').hidden=!on;
+    show('patternPitch',!burst);
+    show('minDot',dots);
+    show('maxDot',dots);
+    show('patternAngle',!dots&&!test);
+    show('patternRays',burst);
+    show('patternOpening',burst);
+    show('patternInvert',!burst&&!test);
+    el('patternHint').textContent=hints[kind];
+    const ctx=canvas.getContext('2d');
+    result=null;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    try {
+      settings={mode:kind,invert:el('patternInvert').checked};
+      for(const [key,id] of Object.entries(patternFields)) settings[key]=el(id).valueAsNumber;
+      result=makePattern(model,base,settings);
+      const {width,height,marks,note}=result,scale=1400/Math.max(width,height);
+      canvas.width=Math.round(width*scale);
+      canvas.height=Math.round(height*scale);
+      ctx.scale(canvas.width/width,canvas.height/height);
+      ctx.fillStyle=ctx.strokeStyle='#11182f';
+      ctx.lineWidth=Math.max(.1,1/scale);
+      ctx.beginPath();
+      for(const [x,y,a,b] of marks) {
+        if(dots) {ctx.moveTo(x+a,y);ctx.arc(x,y,a,0,Math.PI*2);}
+        else {ctx.moveTo(x,y);ctx.lineTo(a,b);}
+      }
+      if(dots) ctx.fill(); else ctx.stroke();
+      el('patternSummary').textContent=marks.length.toLocaleString()+(dots?' circles':' lines')+
+        ' · '+(+width.toFixed(3))+' × '+(+height.toFixed(3))+' mm';
+      el('patternNote').textContent=note;
+    } catch(e) {
+      result=null;
+      el('patternSummary').textContent=e.message;
+      el('patternNote').textContent='';
+    }
+    el('patternSVG').disabled=el('patternDXF').disabled=!result;
+  }
+  el('patterns').onclick=()=>{
+    const {model,pattern}=getDesign();
+    if(!model) return;
+    edited=false;
+    mode.value=pattern?.mode||'dots';
+    if(pattern) {
+      for(const [key,id] of Object.entries(patternFields)) el(id).value=pattern[key];
+      el('patternInvert').checked=pattern.invert;
+      render();
+    } else defaults();
+    dialog.showModal();
+    dialog.scrollTop=0;
+  };
+  el('closePattern').onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    if(result&&edited) saveSettings(settings);
+  };
+  mode.onchange=el('patternReset').onclick=()=>{edited=true;defaults();};
+  for(const input of dialog.querySelectorAll('input')) input.oninput=()=>{edited=true;render();};
+  el('patternSVG').onclick=()=>{if(result)save(patternSVG(result),'image/svg+xml','-'+result.mode+'.svg');};
+  el('patternDXF').onclick=()=>{if(result)save(patternDXF(result),'application/dxf','-'+result.mode+'.dxf');};
+}
+
+// MIT License. Copyright (c) 2026 Andrew Andrade.
 const $ = id => document.getElementById(id);
 const sizes = ['width','base','margin','resolution'];
 const defaults = {width:160,base:4,margin:5,resolution:256,units:'mm',outline:false};
@@ -1549,6 +1840,7 @@ const initialView = () => ({yaw:-.32,tilt:.69,zoom:1});
 const undo = [], redo = [];
 let state, art, model, cached, selected=0, flat=false, camera=initialView();
 let revision=0, animation, pick, drag, backup, request=0;
+let launchPatterns=location.hash==='#patterns';
 
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1653,7 +1945,7 @@ function readProject(p) {
   });
   return {parsed,project:{format:p.format,version:map?3:2,map:map?{w:map.w,h:map.h,data:p.map.data,mode:p.map.mode}:undefined,units:p.units==='in'?'in':'mm',outline:p.outline===true,pngs:p.pngs,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
     example:p.example===true,source:parsed.source,layers,skipped:parsed.skipped||p.skipped===true,
-    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution}};
+    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution,pattern:readPattern(p.pattern)}};
 }
 
 function snapshot() {
@@ -1701,6 +1993,7 @@ function travel(from,to) {
 $('undo').onclick=()=>travel(undo,redo);
 $('redo').onclick=()=>travel(redo,undo);
 document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')) return;
   if (e.target.matches('input,select,textarea') || !(e.ctrlKey||e.metaKey) || e.key.toLowerCase()!=='z') return;
   e.preventDefault();
   (e.shiftKey?$('redo'):$('undo')).click();
@@ -1875,6 +2168,7 @@ async function update() {
   $('redo').disabled=!redo.length;
   $('export').disabled=true;
   $('exportMap').disabled=true;
+  $('patterns').disabled=true;
   status('Building relief...');
   model=pick=null;
   notice();
@@ -1917,6 +2211,8 @@ async function update() {
     notice(warnings.join(' '));
     $('export').disabled=false;
     $('exportMap').disabled=false;
+    $('patterns').disabled=false;
+    if(launchPatterns) {launchPatterns=false;$('patterns').click();}
     status('Ready to export');
   } catch (e) {
     if (ticket!==revision) return;
@@ -2202,7 +2498,16 @@ $('recover').onclick=()=>{
     $('recover').hidden=true;
   } catch { notice('Could not recover the last edit. Open a downloaded project.'); }
 };
-if(location.hash==='#scallop') createMap(shellMap(),'Scallop','Scallop shell','new',true);
+setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,pattern=>{
+  if(JSON.stringify(pattern)===JSON.stringify(state.pattern)) return;
+  remember();
+  state.pattern=pattern;
+  $('undo').disabled=false;
+  $('redo').disabled=true;
+  persist();
+  status('Pattern updated · Save project to keep these settings');
+});
+if(['#scallop','#patterns'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
 else install(projectFromSVG(demo,'Alpine lake',true),false);
 
 })();

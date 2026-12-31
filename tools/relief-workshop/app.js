@@ -8,6 +8,7 @@ import {demo,icons} from './art.js';
 import {fourLights,shellMap} from './depth.js';
 import {packMap,unpackMap,readPhoto,depthPNG} from './map-io.js';
 import {estimateDepth} from './estimate.js';
+import {setupPatterns,readPattern} from './pattern-panel.js';
 
 const $ = id => document.getElementById(id);
 const sizes = ['width','base','margin','resolution'];
@@ -18,6 +19,7 @@ const initialView = () => ({yaw:-.32,tilt:.69,zoom:1});
 const undo = [], redo = [];
 let state, art, model, cached, selected=0, flat=false, camera=initialView();
 let revision=0, animation, pick, drag, backup, request=0;
+let launchPatterns=location.hash==='#patterns';
 
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -122,7 +124,7 @@ function readProject(p) {
   });
   return {parsed,project:{format:p.format,version:map?3:2,map:map?{w:map.w,h:map.h,data:p.map.data,mode:p.map.mode}:undefined,units:p.units==='in'?'in':'mm',outline:p.outline===true,pngs:p.pngs,title:typeof p.title==='string'?p.title.slice(0,120):'My relief',
     example:p.example===true,source:parsed.source,layers,skipped:parsed.skipped||p.skipped===true,
-    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution}};
+    width:p.width,base:p.base,margin:p.margin,resolution:p.resolution,pattern:readPattern(p.pattern)}};
 }
 
 function snapshot() {
@@ -170,6 +172,7 @@ function travel(from,to) {
 $('undo').onclick=()=>travel(undo,redo);
 $('redo').onclick=()=>travel(redo,undo);
 document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')) return;
   if (e.target.matches('input,select,textarea') || !(e.ctrlKey||e.metaKey) || e.key.toLowerCase()!=='z') return;
   e.preventDefault();
   (e.shiftKey?$('redo'):$('undo')).click();
@@ -344,6 +347,7 @@ async function update() {
   $('redo').disabled=!redo.length;
   $('export').disabled=true;
   $('exportMap').disabled=true;
+  $('patterns').disabled=true;
   status('Building relief...');
   model=pick=null;
   notice();
@@ -386,6 +390,8 @@ async function update() {
     notice(warnings.join(' '));
     $('export').disabled=false;
     $('exportMap').disabled=false;
+    $('patterns').disabled=false;
+    if(launchPatterns) {launchPatterns=false;$('patterns').click();}
     status('Ready to export');
   } catch (e) {
     if (ticket!==revision) return;
@@ -671,5 +677,14 @@ $('recover').onclick=()=>{
     $('recover').hidden=true;
   } catch { notice('Could not recover the last edit. Open a downloaded project.'); }
 };
-if(location.hash==='#scallop') createMap(shellMap(),'Scallop','Scallop shell','new',true);
+setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,pattern=>{
+  if(JSON.stringify(pattern)===JSON.stringify(state.pattern)) return;
+  remember();
+  state.pattern=pattern;
+  $('undo').disabled=false;
+  $('redo').disabled=true;
+  persist();
+  status('Pattern updated · Save project to keep these settings');
+});
+if(['#scallop','#patterns'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
 else install(projectFromSVG(demo,'Alpine lake',true),false);

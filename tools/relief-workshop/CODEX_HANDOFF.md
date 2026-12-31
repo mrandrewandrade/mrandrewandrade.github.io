@@ -1,5 +1,7 @@
 # Continue LayerCarve by TechEdu Commons
 
+Version 0.4 adds a flat-stock pattern dialog at #patterns with locally generated SVG and DXF. Retain the optional pattern settings on existing project versions. Patterns are independent of the STL and contain no controller commands. Keep a separate CAM handoff. For the LabVolt 5600 with Mach3, use the HDPE practice blank, validate 2D geometry separately from the unresolved 3D surface workflow and verify the actual setup before generating runnable code. Preserve the existing CAMLab link for Sienci users.
+
 Use the tagline “Turn layered artwork into 3D reliefs.” Preserve the existing public path, project format identifier and local storage key so earlier Relief Workshop projects and links keep working.
 
 Version 0.3 adds heightmaps, brightness relief, four-light photometric stereo, optional single-photo depth estimation and a scallop demo at #scallop. Version 3 project files embed the editable map alongside optional SVG regions. Keep v1 and v2 readable. Preserve full offline use for all methods except the opt-in model download. Keep the model and runtime pinned and digest-checked, run inference locally and never upload artwork. See README.md for the practical limits and test instructions.

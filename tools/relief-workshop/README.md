@@ -37,6 +37,22 @@ Use images under 24 MB each. Non-interlaced 16-bit grayscale PNGs retain their d
 
 **AI depth** only requests files when you choose **Download and estimate**. A current browser with WebAssembly and Web Crypto downloads about 39 MB from Hugging Face and jsDelivr, subject to browser caching. The app checks the files against pinned SHA-256 digests and runs inference in a local worker. Other modes work entirely offline.
 
+## Engraving patterns for flat stock
+
+Open the [pattern demo](https://andrewandrade.ca/tools/relief-workshop/#patterns) or choose **Engraving patterns** below the STL controls. Use a rectangular base. The pattern has the same page dimensions as the relief. Pattern controls and downloads always use millimetres. Close the dialog and choose **Save project** to keep the last valid pattern settings with your artwork.
+
+1. Try **Spacing test** on a flat offcut first. It draws four groups of lines. With a 0.5 mm starting value, the groups are spaced 0.5, 0.75, 1 and 1.5 mm apart. Compare gaps, burrs and readability before choosing a spacing. These values describe the drawing only.
+2. For **Halftone dots**, circle area varies with the height of visible artwork. Set minimum and maximum diameters and leave room between circles. A two-colour sheet can expose a contrasting core. On single-colour stock the marks rely on texture and shadows.
+3. **Hatching** adds parallel lines in steps as the relief rises. **Crosshatching** adds a perpendicular set at higher tones. **Invert tones** reverses this relationship and can mark the background. Dots and hatching use the sampled relief preview before lighting. Inspect fine details and try increasing surface detail.
+4. **Starburst** draws radial lines around a clear circular centre. Adjust the opening, ray count and rotation. Like the spacing test, it makes an independent pattern based on the page size. Overlay other artwork in CAD if needed.
+5. Use **Save DXF** for LINE or CIRCLE entities, or **Save SVG** for an SVG with physical dimensions. DXF uses a lower-left origin with positive Y up. The page boundary is omitted. Confirm placement against the original page dimensions if a program fits to the marks. Compare entity counts with the preview. Dense patterns can overwhelm some CAM programs. The editor stops at 20,000 marks.
+
+The patterns are 2D designs for separate CAM operations. They do not change the STL. Import lines as centre paths. Choose a suitable operation for circles and verify that your tool can form the smallest mark. Control cut depth, offsets and tool selection in CAM. The 0.1 mm SVG strokes are display widths. Use the saved project to resume editing because the relief importer reads filled shapes only.
+
+Rotary V-engraving and diamond drag are different operations. A [diamond drag tool](https://shop.carbide3d.com/products/mcetcher-diamond-cnc-drag-bit) requires the spindle off. Have the operator verify that the controller and post cannot start it unexpectedly. Check the workholding, tool reach, travel, offsets and clearance for the installed machine. A spacing test gives no guarantee of machine safety.
+
+Design references include the Carbide 3D community's [two-tone HDPE halftones](https://community.carbide3d.com/t/its-hdpe-halftone-saturday/23484), [spacing tests](https://community.carbide3d.com/t/critique-my-first-time-with-mcetcher/104489), [drag engraving example](https://community.carbide3d.com/t/mc-etcher-90-first-cut/32926) and [radial pendant finish](https://community.carbide3d.com/t/brass-fist-pendants/38232). LayerCarve generates its own artwork. A radial line drawing approximates the look of the pendant's machining marks.
+
 ## First carving with Sienci CAMLab
 
 The editor exports the design. Import it manually into [Sienci CAMLab](https://camlab.sienci.com/). Opening the link does not transfer any files.
@@ -73,6 +89,7 @@ The static site serves `index.html` and its relative modules. From this director
 - `svg.js` rebuilds supported SVG geometry and renders per-region masks. `preview.js` draws the depth-buffered model and maps clicks to regions.
 - `core.js` handles dimensions and rectangular grid export. `surface.js` estimates distances to antialiased boundaries, composes heights and builds compact closed solids.
 - `layers.js` handles PNG stacks and full-resolution export.
+- `patterns.js` creates 2D marks and SVG/DXF files. `pattern-panel.js` handles the dialog, preview and pattern settings.
 - `depth.js` processes heightfields and reconstructs shape from light pairs. `map-io.js` reads and writes images and project data. `estimate.js` handles optional single-photo depth estimation.
 
 Run `npm test` with Node 22 for geometry and binary mesh checks. Run `python3 build.py` after edits. Commit both generated files, `relief-workshop.html` and `source.zip`. The archive includes source, tests, documentation and the MIT licence. Add new source files to the build list.
