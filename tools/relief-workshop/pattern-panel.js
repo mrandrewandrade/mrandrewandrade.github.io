@@ -41,7 +41,9 @@ export function setupPatterns(el,getDesign,save,saveSettings) {
   let result,settings,edited;
   function defaults() {
     const {model:{width,height}}=getDesign(),size=Math.min(width,height);
-    el('patternPitch').value=({dots:1.2,test:.5})[mode]??.4;
+    // Keep the initial lattice under the mark budget even on large panels.
+    const pitch=Math.max(1.2,Math.ceil(10*Math.sqrt(width*height/18000))/10);
+    el('patternPitch').value=({dots:pitch,test:.5})[mode]??.4;
     el('patternInset').value=Math.min(2,size/10);
     el('minDot').value=.3;
     el('maxDot').value=1;

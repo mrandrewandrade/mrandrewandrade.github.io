@@ -6,6 +6,8 @@ import {cleanSVG,rasterize} from './svg.js';
 import {makePreview,drawModel} from './preview.js';
 import {demo,icons} from './art.js';
 import {firefighters} from './firefighters.js';
+import {logoProject,logoExample,setupExamples} from './examples.js';
+import {setupCompare} from './compare-panel.js';
 import {fourLights,shellMap} from './depth.js';
 import {packMap,unpackMap,readPhoto,depthPNG} from './map-io.js';
 import {estimateDepth} from './estimate.js';
@@ -158,8 +160,12 @@ function install({project,parsed,index},save=true) {
   selected=index??state.layers.length-1;
   if (save) persist();
   $('title').textContent=state.title;
-  $('demo').textContent=state.example&&!state.map?'Firefighters':'Alpine lake';
-  $('origin').textContent=state.map?state.map.mode:state.example?'Example':state.pngs?'PNG':'SVG';
+  const local=state.example&&state.title===firefighters.title;
+  const active=state.pngs?'stack':state.map?.mode==='Heightmap'?'heightmap':state.map?'photo':'svg';
+  for(const button of document.querySelectorAll('[data-example]'))
+    button.setAttribute('aria-pressed',local&&button.dataset.example===active);
+  $('demo').textContent=state.example&&!local?'Firefighters':'Alpine lake';
+  $('origin').textContent=state.map?state.map.mode:state.pngs?'PNG':state.example&&!local?'Example':'SVG';
   $('search').value='';
   fillInputs();
   renderLayers();
@@ -357,6 +363,7 @@ async function update() {
   $('exportMap').disabled=true;
   $('patterns').disabled=true;
   $('openCam').disabled=true;
+  $('compareBits').disabled=true;
   outputs.update(null);
   status('Building relief...');
   model=pick=null;
@@ -404,7 +411,12 @@ async function update() {
     $('exportMap').disabled=false;
     $('patterns').disabled=false;
     $('openCam').disabled=false;
+    $('compareBits').disabled=false;
     outputs.update(model);
+    if(launchOutput==='compare'){
+      launchOutput='';
+      $('compareBits').click();
+    }
     if(['litho','dots','hatch','cross','burst','test'].includes(launchOutput)){
       outputs.open(launchOutput);
       launchOutput='';
@@ -474,8 +486,25 @@ $('pngFiles').onchange=async e=>{
 };
 $('import').onclick=()=>$('file').click();
 $('open').onclick=()=>$('project').click();
-$('demo').onclick=()=>replaceProject(state.example&&!state.map?
-  readProject(firefighters):projectFromSVG(demo,'Alpine lake',true));
+$('demo').onclick=()=>replaceProject(state?.example&&state.title!==firefighters.title?
+  readProject(logoProject()):projectFromSVG(demo,'Alpine lake',true));
+async function openExample(kind,initial=false){
+  const ticket=++request;
+  status('Preparing Local 1212…');
+  try {
+    const example=await logoExample(kind);
+    if(ticket!==request)return;
+    const next=readProject(example);
+    if(!initial&&state)remember();
+    camera=initialView();
+    install(next,false);
+    setView(false);
+  } catch(error) {
+    if(ticket!==request)return;
+    if(!state)install(readProject(firefighters),false);
+    notice(error.message);
+  }
+}
 for (const id of ['file','project']) $(id).onchange=async e=>{
   const file=e.target.files[0];
   if (!file) return;
@@ -711,7 +740,14 @@ function saveOptions(key,value,label) {
   status(label+' updated · Save project to keep these settings');
 }
 const openPattern=setupPatterns($,()=>({model,base:state.base,pattern:state.pattern}),download,p=>saveOptions('pattern',p,'Pattern'));
-const outputs=setupOutputs($,()=>({model,litho:state.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
+const outputs=setupOutputs($,()=>({model,litho:state?.litho}),openPattern,download,v=>saveOptions('litho',v,'Lithophane'));
 setupCAM($,()=>({model,cam:state.cam}),download,c=>saveOptions('cam',c,'V-bit preview'));
+setupCompare($,()=>model);
+setupExamples($,openExample);
 if(['#scallop','#patterns','#cam'].includes(location.hash)) createMap(shellMap(),'Scallop','Scallop shell','new',true);
-else install(readProject(firefighters),false);
+else if(['photo','litho','dots','hatch','cross','burst','test'].includes(launchOutput))install(readProject(firefighters),false);
+else if(['stack','heightmap'].includes(launchOutput)){
+  install(readProject(logoProject()),false);
+  openExample(launchOutput,true);
+}
+else install(readProject(logoProject()),false);

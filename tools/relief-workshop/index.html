@@ -103,6 +103,43 @@
   </div>
   <div class="camFooter"><span class="hint">Uses the visible artwork and preview detail, up to 640 intervals. Panel thickness replaces the relief settings for this download only.</span><button class="primary" id="lithoSave" data-icon="download">Save lithophane STL</button></div>
 </dialog>
+<dialog id="bitDialog" aria-labelledby="bitHeading">
+  <div class="row"><h2 id="bitHeading">Compare cutters</h2><button id="closeBits" aria-label="Close cutter comparison">×</button></div>
+  <div id="bitOptions">
+    <label>Shared study depth (mm)<span class="unit"><input id="bitDepth" type="number" step="any" min="0.01"></span></label>
+    <span class="hint" id="bitRange"></span>
+    <label class="invert"><input type="checkbox" id="bitZoom">Zoom 3×</label>
+    <label class="invert"><input type="checkbox" id="bitHeat">Show leftover material</label>
+  </div>
+  <p id="bitError" role="alert" hidden></p>
+  <div class="bitPair"></div>
+  <div id="bitSection">
+    <label for="bitSlice">Cross section <span id="bitY"></span></label>
+    <input id="bitSlice" type="range" min="0" max="100" value="50">
+    <canvas id="bitPlot" aria-label="Exaggerated vertical section with target, left and right finishes"></canvas>
+    <div class="bitLegend"><b>Target</b><b>Left</b><b>Right</b><span id="bitDelta"></span></div>
+  </div>
+  <div class="camFooter"><span class="hint"><strong>Tap either preview to focus both.</strong> These estimates sample horizontal rows and can miss small ridges and gaps. Study depth scales both previews only. Check actual paths, stock and fixtures in FreeCAD CAM.</span>
+    <button id="resetBits">Reset comparison</button></div>
+</dialog>
+<template id="bitSide">
+  <section>
+    <div class="bitSideTitle"><h3></h3><button class="copyBit"></button></div>
+    <div class="bitTypes" role="group" aria-label="Cutter profile">
+      <button data-bit="flat"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M13 2H35V33H13Z"/><path d="M13 12L35 22M13 21L35 31"/></svg>Flat end mill</button>
+      <button data-bit="ball"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M13 2H35V22A11 11 0 0 1 13 22Z"/><path d="M13 10L35 20M13 19L32 29"/></svg>Ball nose</button>
+      <button data-bit="v"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M16 2H32V11H37L24 34L11 11H16Z"/><path d="M11 11H37M24 11V34"/></svg>V-bit</button>
+    </div>
+    <div class="bitInputs">
+      <label>Diameter (mm)<span class="unit"><input type="number" data-key="diameter" min=".1" max="100" step="any"></span></label>
+      <label>Stepover (mm)<span class="unit"><input type="number" data-key="step" min=".01" max="100" step="any"></span></label>
+      <label>Angle (°)<span class="unit"><input type="number" data-key="angle" min="10" max="150" step="any"></span></label>
+    </div>
+    <canvas class="bitFinish"></canvas>
+    <p class="bitStats" role="status"></p>
+    <p class="bitDetail hint"></p>
+  </section>
+</template>
 <dialog id="camDialog" aria-labelledby="camHeading">
   <div class="row"><h2 id="camHeading">V-bit CAM preview</h2><button id="camClose" aria-label="Close preview">×</button></div>
   <div class="patternGrid">
@@ -137,13 +174,21 @@
 </dialog>
 <main>
   <div class="title">
-    <div><h1 id="title">Mississauga Firefighters Local 1212</h1><span id="origin">Photo</span></div>
+    <div><h1 id="title">Mississauga Firefighters Local 1212</h1><span id="origin">SVG</span></div>
     <div class="tools">
       <span id="backup"></span>
       <button id="undo" data-icon="undo" aria-label="Undo edit" title="Undo edit" disabled></button>
       <button id="redo" data-icon="redo" aria-label="Redo edit" title="Redo edit" disabled></button>
     </div>
   </div>
+  <section class="examples" aria-label="Local 1212 examples">
+    <h2>Local 1212<br> examples</h2>
+    <button data-example="svg"><img id="exampleVector" alt=""><span>Layered SVG<small>24 editable shapes</small></span></button>
+    <button data-example="photo"><canvas id="examplePhoto" aria-hidden="true"></canvas><span>PNG photo<small>Brightness to height</small></span></button>
+    <button data-example="stack"><img id="exampleStack" alt=""><span>PNG layers<small>24 transparent masks</small></span></button>
+    <button data-example="heightmap"><canvas id="exampleHeights" aria-hidden="true"></canvas><span>Heightmap<small>Combined heights</small></span></button>
+    <a id="exampleSvg" download="Local-1212-layered.svg" data-icon="download">Get example SVG</a>
+  </section>
   <p id="notice" role="alert" hidden></p>
   <div class="workspace">
     <aside class="regions" aria-label="Layers">
@@ -200,7 +245,9 @@
       </div>
       <div class="info"><strong id="dimensions"></strong><span id="status" aria-atomic="true" role="status">Preparing example...</span></div>
       <div class="outputGallery">
-        <h2 id="makeHeading">Make from this design</h2>
+        <div class="makeTitle"><h2 id="makeHeading">Make from this design</h2>
+          <button id="compareBits" aria-haspopup="dialog" disabled>Compare cutters</button>
+        </div>
         <div class="sampleGrid" id="makeSamples" role="group" aria-labelledby="makeHeading"></div>
       </div>
     </section>

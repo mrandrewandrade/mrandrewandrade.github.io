@@ -22,7 +22,16 @@ The flat panel is an independent JavaScript implementation informed by the [Free
 
 ## Try a relief
 
-Open [LayerCarve](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser. Both start with the Mississauga Firefighters Local 1212 photo relief. Choose **Alpine lake** for the layered SVG example and **Firefighters** to switch back. Opening the editor preserves the recovery copy.
+Open [LayerCarve](https://andrewandrade.ca/tools/relief-workshop/) or download [the offline edition](relief-workshop.html) and open it directly in a browser. Both start with the Mississauga Firefighters Local 1212 plaque. Opening an example preserves the recovery copy.
+
+## Explore the same badge four ways
+
+- [Layered SVG](https://andrewandrade.ca/tools/relief-workshop/#svg) opens the original traced artwork with 24 editable regions. Try hiding the stars or changing the height of the centre F. Download the SVG to edit its paths. Save the project to keep heights and edge profiles.
+- [PNG layers](https://andrewandrade.ca/tools/relief-workshop/#stack) renders those same regions into 24 aligned transparent images locally. It demonstrates the workflow for exported Photoshop or Photopea layers.
+- [Heightmap](https://andrewandrade.ca/tools/relief-workshop/#heightmap) combines the regions into one grayscale surface. Lighter pixels are higher.
+- [Photo](https://andrewandrade.ca/tools/relief-workshop/#photo) opens the earlier small practice design, which uses brightness from the original PNG in a single layer.
+
+Choose **Alpine lake** to try a second SVG or **Firefighters** to return to the layered badge.
 
 1. Start with **Alpine lake**, choose **Import SVG**, or select several **PNG layers**. In a vector editor such as Vectorpea, name filled paths and groups and outline type and strokes. In Photoshop or Photopea, export one transparent PNG per layer at full canvas size. Number files from 01 at the bottom. Keep transparent margins. Check letter openings in **2D artwork**.
 2. Click a layer in either view or search by name. Move it forward or backward with the arrows. The top layer is in front. The eye button hides a layer. Drag the 3D model or use the arrow keys to rotate it.
@@ -67,6 +76,14 @@ Rotary V-engraving and diamond drag are different operations. A [diamond drag to
 
 Design references include the Carbide 3D community's [two-tone HDPE halftones](https://community.carbide3d.com/t/its-hdpe-halftone-saturday/23484), [spacing tests](https://community.carbide3d.com/t/critique-my-first-time-with-mcetcher/104489), [drag engraving example](https://community.carbide3d.com/t/mc-etcher-90-first-cut/32926) and [radial pendant finish](https://community.carbide3d.com/t/brass-fist-pendants/38232). LayerCarve generates its own artwork. A radial line drawing approximates the look of the pendant's machining marks.
 
+## Compare cutters
+
+Open [Compare cutters](https://andrewandrade.ca/tools/relief-workshop/#compare) or choose it under the preview of any rectangular relief. Copy one side to the other, then vary just the diameter, stepover, cutter shape or included V angle. Tap the lettering on either side and choose **Zoom 3×**. Both views and the section follow the same area. The percentages cover the whole design. Orange highlights material left above the target.
+
+The comparison scales the height range to a shared study depth, initially up to 3 mm. It leaves the model and STL unchanged. Each side samples a flat end mill, hemispherical ball nose or sharp V-bit along horizontal rows, including both edges. The row spacing rounds down to fit. For each placement the highest contact across nearby grid points limits the tip. The lowest cutting surface at each sample estimates the finish. The flat-floor ridge is an ideal geometric estimate between rows.
+
+The preview grid can miss small details and tool marks. Zoom enlarges the current samples. This quick comparison is separate from the detailed V-bit study below. Neither models machine motion, holders, tool deflection or workholding. Prepare and verify actual paths in CAM software such as FreeCAD CAM. LayerCarve produces no G-code.
+
 ## V-bit CAM preview
 
 Open the [scallop study](https://andrewandrade.ca/tools/relief-workshop/#cam) or choose **V-bit CAM preview** on a rectangular relief. This local geometry experiment helps compare tool shapes and pass spacing before setting up a CAM job.
@@ -84,7 +101,7 @@ The study omits stock outside the design, roughing, entries, links between rows,
 
 The editor exports the design. Import it manually into [Sienci CAMLab](https://camlab.sienci.com/). Opening the link does not transfer any files.
 
-- Confirm millimetres and check all three dimensions against LayerCarve. STL has no standard unit declaration. The firefighters example measures **63.5 × 57.05 × 12.7 mm** with 1 mm of relief. The Alpine lake example measures **160 × 121 × 11 mm**, including the base.
+- Confirm millimetres and check all three dimensions against LayerCarve. STL has no standard unit declaration. The layered Local 1212 plaque measures **210 × 252 × 12.5 mm** with a 5 mm base. The small photo example measures **63.5 × 57.05 × 12.7 mm** with 1 mm of relief. The Alpine lake example measures **160 × 121 × 11 mm**, including the base.
 - With the operator, identify the exact machine, controller, usable travel, material, measured stock, fixture locations and work zero. Confirm cutter geometry, stickout, feeds, speeds, depths and clearances for that setup.
 - Prepare roughing and finishing in CAMLab. Inspect the toolpath preview for missed detail, collisions, stock removal and remaining base thickness. Generate G-code for the confirmed setup there. Review it with the operator before running it through gSender.
 
@@ -112,7 +129,8 @@ The editor is a separate static tool with one screen. Apply the Commons UX check
 
 The static site serves `index.html` and its relative modules. From this directory, run `python3 -m http.server 8080` and open `http://localhost:8080/`. On Windows, use `python` if that is the installed Python 3 command.
 
-- `app.js` handles interaction, history and project files. `art.js` contains Alpine lake and icons. `firefighters.js` contains the starter relief. The Local 1212 emblem is separate from the software's MIT licence.
+- `app.js` handles interaction, history and project files. `art.js` contains Alpine lake and icons. `examples.js` builds the badge examples from `local1212.js` and `firefighters.js`. The Local 1212 emblem is separate from the software's MIT licence.
+- `compare.js` calculates sampled cutter finishes. `compare-panel.js` manages the two views and shared section.
 - `svg.js` rebuilds supported SVG geometry and renders per-region masks. `preview.js` draws the depth-buffered model and maps clicks to regions.
 - `core.js` handles dimensions and rectangular grid export. `surface.js` estimates distances to antialiased boundaries, composes heights and builds compact closed solids.
 - `layers.js` handles PNG stacks and full-resolution export.

@@ -1,7 +1,7 @@
 // MIT License. Copyright (c) 2026 Andrew Andrade.
 import {vPreview} from './vbit.js';
 
-function shadedStudy(canvas,field,grid,heat) {
+export function shadedStudy(canvas,field,grid,heat) {
   const {nx,ny,width,height}=grid,n=nx+1;
   canvas.width=n;
   canvas.height=ny+1;
