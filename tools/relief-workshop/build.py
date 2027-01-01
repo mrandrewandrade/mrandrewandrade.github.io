@@ -5,7 +5,9 @@ import re
 import zipfile
 
 root = Path(__file__).resolve().parent
-modules = ['core.js', 'depth.js', 'map-io.js', 'estimate.js', 'surface.js', 'layers.js', 'art.js', 'firefighters.js', 'svg.js', 'preview.js', 'patterns.js', 'samples.js', 'pattern-panel.js', 'vbit.js', 'cam-panel.js', 'lithophane.js', 'output-panel.js', 'app.js']
+modules = ['core.js', 'depth.js', 'map-io.js', 'estimate.js', 'surface.js', 'layers.js', 'art.js', 'firefighters.js',
+           'svg.js', 'preview.js', 'patterns.js', 'samples.js', 'pattern-panel.js', 'vbit.js', 'cam-panel.js',
+           'lithophane.js', 'output-panel.js', 'local1212.js', 'examples.js', 'compare.js', 'compare-panel.js', 'app.js']
 
 
 def read(name):
@@ -36,7 +38,7 @@ for name in ['source.zip', 'LICENSE', 'README.md', 'relief-workshop.html']:
 
 sources = [font, licence, 'index.html', 'style.css', 'build.py', 'package.json', 'LICENSE', 'README.md',
            'CODEX_HANDOFF.md', 'relief-workshop.html', 'tests/core.test.mjs', 'tests/depth.test.mjs',
-           'tests/patterns.test.mjs', 'tests/vbit.test.mjs', 'tests/outputs.test.mjs', 'tests/workflow.py']
+           'tests/patterns.test.mjs', 'tests/vbit.test.mjs', 'tests/outputs.test.mjs', 'tests/compare.test.mjs', 'tests/workflow.py']
 with zipfile.ZipFile(root / 'source.zip', 'w') as archive:
     for path in sorted(sources + modules):
         info = zipfile.ZipInfo(path)

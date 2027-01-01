@@ -318,6 +318,90 @@ dialog::backdrop { background:#11182f70 }
 .camFooter { display:flex; gap:14px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:14px }
 .camFooter span { flex:1 1 310px; margin:0 }
 #camDialog .hint { line-height:1.4 }
+.examples {
+  display:grid; grid-template-columns:auto repeat(4,minmax(0,1fr)) auto;
+  align-items:center; gap:10px; margin-bottom:15px
+}
+.examples h2 { font-size:16px; line-height:1.15; margin-right:6px }
+.examples button { justify-content:flex-start; text-align:left; padding:6px 10px; border-color:var(--line); gap:12px; font-weight:700; line-height:1.2 }
+.examples small { display:block; font-size:13px; font-weight:400; color:var(--slate); margin-top:3px }
+.examples button[aria-pressed=true] { border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); background:#eef4fa }
+.examples canvas,.examples img { position:static; width:42px; height:44px; flex:none; object-fit:contain; pointer-events:none }
+#exampleStack { transform:scale(.82) rotate(-9deg); filter:drop-shadow(3px 3px 0 #ba9876) drop-shadow(3px 3px 0 #606f88) }
+#exampleSvg { font-size:14px; padding:8px }
+.makeTitle { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px }
+.makeTitle #makeHeading { margin:0 }
+#compareBits { min-height:33px; padding:4px 12px; color:white; background:var(--blue); font-weight:700; border-color:transparent }
+#compareBits:enabled:hover { background:var(--navy) }
+#compareBits:disabled { opacity:.6 }
+#bitDialog { width:min(1100px,97vw); padding:clamp(12px,2vw,22px) }
+#bitDialog>.row { margin:0 }
+#bitHeading { font-size:23px }
+#closeBits { min-width:36px; font-size:23px }
+#bitOptions,.bitLegend,.bitSideTitle,.bitInputs,.bitTypes { display:flex; align-items:center; gap:10px }
+#bitOptions { margin:10px 0 14px; flex-wrap:wrap }
+#bitOptions .hint { margin-right:auto }
+#bitOptions label,#bitOptions .hint { margin-block:0 }
+#bitDialog input[type=number] { width:68px }
+#bitError { color:var(--warning); margin-bottom:12px }
+.bitPair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(6,auto); column-gap:18px }
+.bitPair>section { display:grid; grid-row:span 6; grid-template-rows:subgrid }
+.bitPair section { min-width:0; border:1px solid var(--line); border-radius:10px; padding:10px 14px 12px }
+.bitSideTitle { justify-content:space-between; margin-bottom:8px }
+.bitSideTitle h3,.bitLegend b:nth-child(2) { color:#096582 }
+.bitPair section+section h3,.bitLegend b:nth-child(3) { color:#aa481e }
+.copyBit { border:0; font-size:13px; color:var(--link); min-height:26px; padding:1px 5px }
+.bitTypes { gap:6px; align-items:stretch }
+.bitTypes button { flex:1; padding:5px; line-height:1.15; font-weight:600; border-color:var(--line) }
+.bitTypes svg { width:36px; flex:none; stroke:currentColor; stroke-width:2; fill:none; stroke-linejoin:round }
+.bitTypes button[aria-pressed=true] { background:var(--navy); border-color:var(--navy); color:white }
+.bitInputs { margin:8px 0; gap:8px; align-items:flex-start }
+.bitInputs label { margin:0; display:block; flex:1; min-width:0; font-size:13px }
+.bitInputs .unit { display:flex; margin-top:3px; min-width:0 }
+#bitDialog .bitInputs input[type=number] { width:100% }
+#bitDialog canvas { position:static; display:block; background:#f5f2ec; border-radius:6px; width:100%; touch-action:auto }
+#bitDialog .bitFinish { height:clamp(165px,29vh,340px); object-fit:contain; cursor:crosshair }
+.bitStats { margin-top:7px; font-weight:650; font-size:15px }
+.bitDetail.hint { margin:2px 0 0; font-size:13px }
+#bitDialog #bitPlot { height:92px; cursor:default }
+#bitSlice { margin:6px 0 }
+.bitLegend { font-size:14px; gap:16px; flex-wrap:wrap; margin:3px 0 10px }
+#bitDelta { color:var(--slate); margin-left:auto }
+@media(max-width:1100px) {
+  .examples { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px }
+  .examples h2 { grid-column:1/3; display:block }
+  .examples br { display:none }
+  #exampleSvg { grid-column:3/5; grid-row:1; justify-self:end; padding:0 }
+  .examples button { padding:5px; gap:6px }
+}
+@media(max-width:850px) {
+  .examples { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .examples h2 { grid-column:1 }
+  #exampleSvg { grid-column:2 }
+  .bitPair { column-gap:6px }
+  .bitPair section { padding:7px }
+  .bitTypes button { flex-direction:column; gap:3px; font-size:13px }
+  .bitInputs { flex-wrap:wrap; gap:5px; align-content:flex-start }
+  .bitInputs label { flex-basis:45% }
+}
+@media(max-width:600px) {
+  .examples small { font-size:12px }
+  .examples img,.examples canvas { width:32px; height:38px }
+  #bitOptions .invert { margin-left:0 }
+  .bitTypes button { padding:4px 0; font-size:11px; overflow-wrap:anywhere }
+  .bitTypes svg { width:28px }
+  .bitTypes { gap:3px }
+  .bitInputs label { flex-basis:100%; font-size:12px }
+  .bitInputs .unit { margin:1px 0; padding:0 4px }
+  .bitSideTitle { flex-wrap:wrap; gap:2px }
+  #bitDialog .bitFinish { height:145px }
+  .bitStats { font-size:13px }
+  .bitLegend { gap:6px }
+  .bitLegend #bitDelta { margin:0 }
+  .makeTitle { gap:4px }
+  .makeTitle #makeHeading { font-size:14px }
+  #compareBits { padding:4px 6px; font-size:13px }
+}
 @media(max-width:680px){
   .patternGrid { grid-template-columns:1fr; gap:14px }
   #patternCanvas { max-height:26vh }

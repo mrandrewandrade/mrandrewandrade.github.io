@@ -1,6 +1,8 @@
 # Continue LayerCarve by TechEdu Commons
 
-The default project is the 1 mm Mississauga Firefighters Local 1212 photo relief in firefighters.js. Keep the layered Alpine lake example available, retain the scallop demonstration links and load the starter without overwriting the recovery copy.
+The default project is the 24-region Mississauga Firefighters Local 1212 SVG plaque in local1212.js. Preserve the original 1 mm photo relief at #photo, the transparent layers at #stack and the combined field at #heightmap. Keep Alpine lake, the scallop demonstration links and the recovery copy available.
+
+The #compare study uses two independent sampled cutters on one rectangular design. Keep comparison settings transient, preserve the source STL and distinguish this educational view from the detailed #cam solver. Leave toolpaths and machine setup to separate CAM software.
 
 Version 0.6.1 replaces the Make and pattern selectors with visual buttons. Keep the renders local and responsive. samples.js illustrates methods using the current artwork and does not compute toolpaths. Check the two direct downloads, all preview buttons, and keyboard navigation in both builds.
 

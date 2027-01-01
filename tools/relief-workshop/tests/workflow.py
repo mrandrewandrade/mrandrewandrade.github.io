@@ -120,16 +120,20 @@ def workflow(browser, url):
     ready(page)
     check_appearance(page)
     expect(page.locator('#title')).to_have_text('Mississauga Firefighters Local 1212')
-    expect(page.locator('#dimensions')).to_have_text('63.5 × 57.05 × 12.7 mm')
-    expect(page.locator('#origin')).to_have_text('Photo')
+    expect(page.locator('#dimensions')).to_have_text('210 × 252 × 12.5 mm')
+    expect(page.locator('#origin')).to_have_text('SVG')
     starter = json.loads(download(page,'save'))
-    assert starter['layers'][0]['height'] == 1 and starter['map']['mode'] == 'Photo'
+    assert len(starter['layers'])==24 and starter['layers'][19]['name']=='Centre F'
+    assert starter['layers'][19]['height']==7.5
+    expect(page.locator('#notice')).to_be_hidden()
+    logo_workflow(page)
     assert not page.evaluate("localStorage.getItem('relief-workshop:backup:v1')")
     page.locator('#demo').click()
     expect(page.locator('#dimensions')).to_have_text('160 × 121 × 11 mm')
     expect(page.locator('#demo')).to_have_text('Firefighters')
     page.locator('#demo').click()
-    expect(page.locator('#dimensions')).to_have_text('63.5 × 57.05 × 12.7 mm')
+    expect(page.locator('#dimensions')).to_have_text('210 × 252 × 12.5 mm')
+    ready(page)
     assert json.loads(download(page,'save')) == starter
     page.locator('#demo').click()
     ready(page)
@@ -211,6 +215,51 @@ def workflow(browser, url):
     assert not errors and not external, (errors, external)
     page.close()
     print('Passed', url)
+
+
+def logo_workflow(page):
+    svg = download(page,'exampleSvg')
+    assert svg.count(b'<path ')==24 and b'<image' not in svg and b'Centre F' in svg
+    for mode,kind,count in [('photo','Photo',1),('stack','PNG',24),('heightmap','Heightmap',1),('svg','SVG',24)]:
+        page.locator(f'[data-example={mode}]').click()
+        expect(page.locator('#origin')).to_have_text(kind,timeout=10000)
+        ready(page)
+        expect(page.locator('#regionCount')).to_have_text(str(count))
+        saved=json.loads(download(page,'save'))
+        if mode=='stack':
+            assert len(saved['pngs'])==24 and all(p.startswith('data:image/png;base64,') for p in saved['pngs'])
+        if mode=='photo':
+            assert saved['map']['mode']=='Photo' and saved['layers'][0]['height']==1
+            expect(page.locator('#dimensions')).to_have_text('63.5 × 57.05 × 12.7 mm')
+    page.locator('#compareBits').click()
+    left,right=page.locator('[data-side=left]'),page.locator('[data-side=right]')
+    for side in [left,right]:
+        expect(side.locator('.bitStats')).to_contain_text('samples',timeout=15000)
+    def image(side):
+        return side.locator('canvas').evaluate('c=>c.toDataURL()')
+    orig=image(left)
+    assert orig!=image(right)
+    left.locator('.copyBit').click()
+    expect(right.locator('.bitStats')).to_contain_text('samples',timeout=15000)
+    assert image(left)==image(right)==orig
+    page.locator('#bitZoom').check()
+    assert image(left)==image(right)!=orig
+    page.locator('#bitZoom').uncheck()
+    assert image(left)==orig
+    right.locator('[data-bit=v]').click()
+    right.locator('[data-key=angle]').fill('90')
+    right.locator('[data-key=step]').fill('0.4')
+    expect(right.locator('.bitStats')).to_contain_text('samples',timeout=15000)
+    assert image(left)==orig and image(right)!=orig
+    right.locator('[data-key=diameter]').fill('0.5')
+    expect(right.locator('.bitStats')).to_contain_text('too short')
+    page.locator('#resetBits').click()
+    expect(right.locator('.bitStats')).to_contain_text('samples',timeout=15000)
+    page.locator('#bitHeat').check()
+    page.locator('#bitSlice').fill('0')
+    expect(page.locator('#bitY')).to_have_text('0.00 mm from top')
+    assert image(left)!=orig
+    page.locator('#closeBits').click()
 
 
 def output_workflow(page, url):
